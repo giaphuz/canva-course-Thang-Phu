@@ -29,7 +29,7 @@ $errorcode = optional_param('errorcode', 0, PARAM_INT);
 $loggedin = isloggedin() && !isguestuser();
 
 if ($loggedin && !$view) {
-    redirect(new moodle_url('/course/view.php', ['id' => util::courseid()]));
+    redirect(new moodle_url('/local/edtech/home.php'));
 }
 
 $PAGE->set_url(new moodle_url('/local/edtech/index.php'));

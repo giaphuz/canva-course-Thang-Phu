@@ -1,0 +1,185 @@
+{{!
+    @template local_edtech/app
+
+    Khung giao diện học viên: thanh bên (máy tính), vùng chính, cột phải, thanh tab dưới (điện thoại).
+    Trang Tổng quan và Lộ trình dùng chung khung này.
+}}
+{{> local_edtech/icons}}
+<div class="ea-app" data-page="{{#ishome}}home{{/ishome}}{{#ispath}}path{{/ispath}}">
+
+    <aside class="ea-side" aria-label="Menu">
+        <a class="ea-brand" href="{{homeurl}}"><img src="{{logo}}" alt="CLB EdTech Bách Khoa" height="48"></a>
+        <nav class="ea-nav" aria-label="Điều hướng chính">
+            <a class="ea-nav__i {{#ishome}}is-on{{/ishome}}" href="{{homeurl}}" {{#ishome}}aria-current="page"{{/ishome}}>
+                <svg class="ea-i" aria-hidden="true"><use href="#edt-i-house"/></svg><span>Tổng quan</span></a>
+            <a class="ea-nav__i {{#ispath}}is-on{{/ispath}}" href="{{pathurl}}" {{#ispath}}aria-current="page"{{/ispath}}>
+                <svg class="ea-i" aria-hidden="true"><use href="#edt-i-graduation-cap"/></svg><span>Lộ trình</span></a>
+            <a class="ea-nav__i" href="{{boardurl}}">
+                <svg class="ea-i" aria-hidden="true"><use href="#edt-i-trophy"/></svg><span>Xếp hạng</span></a>
+            <a class="ea-nav__i" href="{{profileurl}}">
+                <svg class="ea-i" aria-hidden="true"><use href="#edt-i-user-round"/></svg><span>Hồ sơ</span></a>
+        </nav>
+        <div class="ea-side__foot">
+            <img class="ea-side__frog" src="{{frogside}}" alt="" width="120" height="120">
+            {{#canedit}}<a class="ea-link" href="{{editurl}}">Biên soạn trong Moodle</a>{{/canedit}}
+            <a class="ea-link ea-link--quiet" href="{{logouturl}}">Đăng xuất</a>
+        </div>
+    </aside>
+
+    <main class="ea-main" id="ea-main">
+        {{#ishome}}
+        <section class="ea-hero" aria-labelledby="ea-hello">
+            <div class="ea-hero__txt">
+                <h1 id="ea-hello">Chào {{name}}!</h1>
+                <p class="ea-hero__say">{{{bubble}}}</p>
+                {{#hasnext}}
+                <a class="ea-btn" href="{{nexturl}}">{{ctalabel}}</a>
+                <p class="ea-hero__next"><small>Bài tiếp theo</small> <strong>{{nextname}}</strong></p>
+                {{/hasnext}}
+                {{^hasnext}}
+                <a class="ea-btn" href="{{pathurl}}">Xem lộ trình</a>
+                {{/hasnext}}
+            </div>
+            <img class="ea-hero__frog" src="{{frog}}" alt="" width="220" height="220">
+        </section>
+
+        <div class="ea-only-small">{{> local_edtech/app_stats}}</div>
+
+        <section class="ea-sec" aria-labelledby="ea-h-mod">
+            <header class="ea-sec__head">
+                <h2 id="ea-h-mod">Lộ trình của bạn</h2>
+                <a class="ea-link" href="{{pathurl}}">Xem tất cả</a>
+            </header>
+            {{#hasmodules}}
+            <div class="ea-cards">
+                {{#modules}}
+                <a class="ea-card ea-tone-{{tone}} {{#locked}}is-locked{{/locked}} {{#current}}is-current{{/current}}" href="{{pathurl}}#mod-{{num}}">
+                    {{#code}}<span class="ea-card__code">{{code}}</span>{{/code}}
+                    <strong class="ea-card__title">{{title}}</strong>
+                    <span class="ea-card__meta">{{#locked}}Sắp mở{{/locked}}{{^locked}}{{#hasprogress}}{{done}}/{{total}} hoạt động{{/hasprogress}}{{^hasprogress}}{{itemcount}} tài liệu{{/hasprogress}}{{/locked}}</span>
+                    {{#hasprogress}}
+                    <span class="ea-ring" role="img" aria-label="Hoàn thành {{percent}}%">
+                        <svg viewBox="0 0 52 52" aria-hidden="true"><circle class="ea-ring__bg" cx="26" cy="26" r="22"/><circle class="ea-ring__fg" cx="26" cy="26" r="22" stroke-dasharray="138.23" stroke-dashoffset="{{ring}}"/></svg>
+                        <b>{{#locked}}<svg class="ea-i" aria-hidden="true"><use href="#edt-i-lock"/></svg>{{/locked}}{{^locked}}{{percent}}%{{/locked}}</b>
+                    </span>
+                    {{/hasprogress}}
+                </a>
+                {{/modules}}
+            </div>
+            {{/hasmodules}}
+        </section>
+
+        <section class="ea-sec" aria-labelledby="ea-h-next">
+            <header class="ea-sec__head"><h2 id="ea-h-next">Việc tiếp theo</h2></header>
+            {{#hasupcoming}}
+            <div class="ea-list">
+                {{#upcoming}}{{> local_edtech/app_row}}{{/upcoming}}
+            </div>
+            {{/hasupcoming}}
+            {{^hasupcoming}}
+            <p class="ea-empty">Bạn đã làm hết phần đang mở. Phần tiếp theo sẽ mở khi ban quản trị cập nhật khoá.</p>
+            {{/hasupcoming}}
+        </section>
+        {{/ishome}}
+
+        {{#ispath}}
+        <header class="ea-pagehead">
+            <h1>Lộ trình</h1>
+            <p>{{done}}/{{total}} hoạt động đã xong. {{#haspath}}Mục tiêu: {{pathlabel}}.{{/haspath}}</p>
+            <div class="ea-bar" role="progressbar" aria-valuenow="{{percent}}" aria-valuemin="0" aria-valuemax="100"><i style="width:{{percent}}%"></i></div>
+        </header>
+
+        {{#modules}}
+        <details class="ea-mod ea-tone-{{tone}} {{#locked}}is-locked{{/locked}}" id="mod-{{num}}" {{#open}}open{{/open}}>
+            <summary class="ea-mod__head">
+                <span class="ea-ring" role="img" aria-label="Hoàn thành {{percent}}%">
+                    <svg viewBox="0 0 52 52" aria-hidden="true"><circle class="ea-ring__bg" cx="26" cy="26" r="22"/><circle class="ea-ring__fg" cx="26" cy="26" r="22" stroke-dasharray="138.23" stroke-dashoffset="{{ring}}"/></svg>
+                    <b>{{#locked}}<svg class="ea-i" aria-hidden="true"><use href="#edt-i-lock"/></svg>{{/locked}}{{^locked}}{{percent}}%{{/locked}}</b>
+                </span>
+                <span class="ea-mod__txt">
+                    {{#code}}<small>{{code}}</small>{{/code}}
+                    <strong>{{title}}</strong>
+                    <em>{{#locked}}Sắp mở{{/locked}}{{^locked}}{{#hasprogress}}{{done}}/{{total}} hoạt động{{#lessoncount}} · {{lessoncount}} bài{{/lessoncount}}{{/hasprogress}}{{^hasprogress}}{{itemcount}} tài liệu{{/hasprogress}}{{/locked}}</em>
+                </span>
+                <svg class="ea-i ea-mod__chev" aria-hidden="true"><use href="#edt-i-chevron-down"/></svg>
+            </summary>
+            <div class="ea-mod__body">
+                {{#items}}
+                {{#islesson}}
+                <details class="ea-les {{#locked}}is-locked{{/locked}} {{#complete}}is-done{{/complete}} {{#current}}is-current{{/current}}" {{#open}}open{{/open}}>
+                    <summary class="ea-les__head">
+                        <span class="ea-state {{#complete}}ea-state--done{{/complete}}{{^complete}}{{#locked}}ea-state--lock{{/locked}}{{^locked}}ea-state--go{{/locked}}{{/complete}}">
+                            <svg class="ea-i" aria-hidden="true"><use href="#edt-i-{{#complete}}check{{/complete}}{{^complete}}{{#locked}}lock{{/locked}}{{^locked}}play{{/locked}}{{/complete}}"/></svg>
+                        </span>
+                        <span class="ea-les__txt"><small>{{code}}</small><strong>{{title}}</strong></span>
+                        <span class="ea-les__n">{{done}}/{{total}}</span>
+                        <svg class="ea-i ea-les__chev" aria-hidden="true"><use href="#edt-i-chevron-down"/></svg>
+                    </summary>
+                    <div class="ea-les__body">
+                        {{#acts}}{{> local_edtech/app_row}}{{/acts}}
+                    </div>
+                </details>
+                {{/islesson}}
+                {{^islesson}}
+                <div class="ea-loose">{{> local_edtech/app_row}}</div>
+                {{/islesson}}
+                {{/items}}
+            </div>
+        </details>
+        {{/modules}}
+        {{^hasmodules}}<p class="ea-empty">Khoá chưa có nội dung.</p>{{/hasmodules}}
+        {{/ispath}}
+    </main>
+
+    <aside class="ea-rail" aria-label="Thống kê của bạn">
+        <section class="ea-me">
+            {{{avatar}}}
+            <div>
+                <strong>{{fullname}}</strong>
+                <small>{{#haspath}}{{pathlabel}}{{/haspath}}{{^haspath}}Chưa chọn lộ trình{{/haspath}}{{#haslevel}} · Cấp {{level}}{{/haslevel}}</small>
+            </div>
+        </section>
+
+        <section class="ea-sec">
+            <header class="ea-sec__head"><h2>Thống kê</h2></header>
+            {{> local_edtech/app_stats}}
+        </section>
+
+        <section class="ea-sec">
+            <header class="ea-sec__head"><h2>Mục tiêu hôm nay</h2></header>
+            <div class="ea-goal">
+                <span class="ea-ring ea-ring--lg" role="img" aria-label="{{todaypercent}}%">
+                    <svg viewBox="0 0 52 52" aria-hidden="true"><circle class="ea-ring__bg" cx="26" cy="26" r="22"/><circle class="ea-ring__fg" cx="26" cy="26" r="22" stroke-dasharray="138.23" stroke-dashoffset="{{todayring}}"/></svg>
+                    <b>{{todaypercent}}%</b>
+                </span>
+                <p>{{#hastarget}}<strong>{{todaymin}}/{{needmin}} phút</strong> để giữ chuỗi ngày hôm nay.{{/hastarget}}{{^hastarget}}{{#haspath}}Chỉ cần vào học là giữ được chuỗi.{{/haspath}}{{^haspath}}Chọn lộ trình để có mục tiêu mỗi ngày.{{/haspath}}{{/hastarget}}</p>
+            </div>
+        </section>
+
+        <section class="ea-sec">
+            <header class="ea-sec__head"><h2>Tuần này</h2><small>{{totalweek}} phút</small></header>
+            <div class="ea-chart" role="img" aria-label="Số phút học 7 ngày gần nhất, tổng {{totalweek}} phút">
+                {{#week}}
+                <div class="ea-chart__c {{#today}}is-today{{/today}}">
+                    <span class="ea-chart__bar {{#has}}has{{/has}}" style="height:{{h}}%" title="{{min}} phút"></span>
+                    <small>{{label}}</small>
+                </div>
+                {{/week}}
+            </div>
+        </section>
+
+        {{#hasbadges}}
+        <section class="ea-sec">
+            <header class="ea-sec__head"><h2>Huy hiệu</h2><small>{{badgecount}} đã nhận</small></header>
+            <div class="ea-badges">{{#badges}}<img src="{{image}}" alt="{{name}}" title="{{name}}" width="52" height="52">{{/badges}}</div>
+        </section>
+        {{/hasbadges}}
+    </aside>
+
+    <nav class="ea-tabs" aria-label="Điều hướng chính">
+        <a class="{{#ishome}}is-on{{/ishome}}" href="{{homeurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-house"/></svg><span>Tổng quan</span></a>
+        <a class="{{#ispath}}is-on{{/ispath}}" href="{{pathurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-graduation-cap"/></svg><span>Lộ trình</span></a>
+        <a href="{{boardurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-trophy"/></svg><span>Xếp hạng</span></a>
+        <a href="{{profileurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-user-round"/></svg><span>Hồ sơ</span></a>
+    </nav>
+</div>

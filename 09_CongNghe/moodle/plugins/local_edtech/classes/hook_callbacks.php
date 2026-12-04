@@ -89,7 +89,7 @@ class hook_callbacks {
      * Trước khi gửi trang: giáo viên đang chờ duyệt và người đăng nhập bằng Google chưa chọn vai trò được đưa tới trang phù hợp.
      */
     public static function before_http_headers(\core\hook\output\before_http_headers $hook): void {
-        global $PAGE, $USER, $DB;
+        global $PAGE, $USER, $DB, $SESSION;
         if (self::skip()) {
             return;
         }
@@ -98,9 +98,17 @@ class hook_callbacks {
         if (strpos($pagetype, 'login-signup') === 0) {
             redirect(new \moodle_url('/local/edtech/index.php', ['auth' => 'signup']));
         }
-        // Trang chủ Moodle: học viên vào thẳng khoá.
-        if ($pagetype === 'site-index' && isloggedin() && !isguestuser() && util::is_student((int) $USER->id)) {
-            redirect(new \moodle_url('/course/view.php', ['id' => util::courseid()]));
+        // Mọi người đăng nhập vào giao diện học viên (Tổng quan) thay cho trang chủ, Bảng điều khiển và trang khoá của Moodle.
+        // Biên soạn vẫn vào được: bật chế độ chỉnh sửa, hoặc dùng liên kết "Biên soạn trong Moodle" (?classic=1).
+        if (optional_param('classic', 0, PARAM_BOOL)) {
+            $SESSION->edtech_classic = true;
+        }
+        if (isloggedin() && !isguestuser() && empty($SESSION->edtech_classic)) {
+            $maincourse = !empty($PAGE->course->id) && (int) $PAGE->course->id === util::courseid();
+            $coursehome = $maincourse && $pagetype === 'course-view-' . $PAGE->course->format && !$PAGE->user_is_editing();
+            if ($pagetype === 'site-index' || $pagetype === 'my-index' || $coursehome) {
+                redirect(new \moodle_url('/local/edtech/home.php'));
+            }
         }
         if (!isloggedin() || isguestuser() || is_siteadmin() || \core\session\manager::is_loggedinas()) {
             return;
