@@ -13,3 +13,5 @@ $string['submitallandfinish'] = 'Nộp tất cả và kết thúc';
 $string['finishreview'] = 'Xem xong';
 $string['questionname'] = 'Câu hỏi';
 $string['quizquestion'] = 'Câu hỏi';
+$string['previewquizstart'] = 'Xem thử bài kiểm tra';
+$string['previewquiznow'] = 'Xem thử bài kiểm tra ngay';

@@ -1232,3 +1232,29 @@ body.edtech-skin .cv-next {
 body.edtech-skin .cv-memo{background:none !important;border:0 !important;padding:0 !important;box-shadow:none !important}
 body.edtech-skin .cv-memo > div{background:none !important;border:0 !important;box-shadow:none !important;padding:.45rem 0 !important;color:var(--edt-ink,#0f2a44) !important;display:flex;gap:.7rem;align-items:flex-start;border-radius:0 !important}
 body.edtech-skin .cv-memo > div > span{flex:0 0 auto;width:1.6rem;height:1.6rem;border-radius:50%;background:#3a55bd !important;color:#fff !important;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem}
+
+/* Chữ nội bộ của đội làm khoá, không để người học thấy. */
+body.edtech-skin .edtech-demo{display:none !important}
+/* Chữ phụ đủ tương phản (tối thiểu 4,5:1). */
+body.edtech-skin .text-muted,body.edtech-skin .muted,body.edtech-skin small.text-muted{color:#4a5877 !important}
+/* Bảng không tràn màn hình: cuộn ngang trong khung. */
+body.edtech-skin #region-main table.generaltable,body.edtech-skin #region-main .edt-lb table{display:block;max-width:100%;overflow-x:auto}
+body.edtech-skin .cv-tick,body.edtech-skin .checklist input[type=checkbox]{width:22px;height:22px;accent-color:#3a55bd}
+/* Phiếu hướng dẫn trên điện thoại: mỗi dòng của bảng thành một thẻ có ô tick. */
+@media (max-width:640px){
+  body.edtech-skin .cv-table,body.edtech-skin .cv-table tbody,body.edtech-skin .cv-table tr,body.edtech-skin .cv-table td{display:block;width:100% !important;border:0}
+  body.edtech-skin .cv-table tr:first-child{display:none}
+  body.edtech-skin .cv-table tr{position:relative;padding:.8rem .6rem .8rem 3rem;border-bottom:1px solid #e3e9f6 !important}
+  body.edtech-skin .cv-table td{padding:.1rem 0 !important;background:none !important}
+  body.edtech-skin .cv-table td:nth-child(1){display:none}
+  body.edtech-skin .cv-table td:nth-child(2){font-weight:800;color:#17233f}
+  body.edtech-skin .cv-table td:nth-child(3)::before{content:"Đạt khi: ";font-weight:800;color:#3a55bd}
+  body.edtech-skin .cv-table td:nth-child(4){font-size:.88em;color:#4a5877}
+  body.edtech-skin .cv-table td:nth-child(4)::before{content:"Lưu ý: ";font-weight:800}
+  body.edtech-skin .cv-table td:nth-child(5){position:absolute;left:.6rem;top:.85rem;width:auto !important}
+  body.edtech-skin .cv-table td:nth-child(5) .cv-tick{width:26px;height:26px}
+}
+
+/* Chừa chỗ cho thanh trên cố định: không để tiêu đề trang nằm dưới thanh. */
+body.edtech-skin.edtech-has-bar #topofscroll{padding-top:76px !important}
+@media (max-width:640px){body.edtech-skin.edtech-has-bar #topofscroll{padding-top:72px !important}}

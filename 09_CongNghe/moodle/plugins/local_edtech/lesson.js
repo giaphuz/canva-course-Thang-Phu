@@ -51,6 +51,13 @@
         s.textContent = s.textContent.replace(/^\s*(Connect|Concept|Concrete|Conclusion)\s*·\s*/i, '');
     });
 
+    /* Bỏ nhãn nội bộ ([ẢNH MINH HOẠ SẼ BỔ SUNG]...) và dấu chấm giữa đứng ngay trước nó. */
+    $$('.edtech-demo').forEach(function(d) {
+        var p = d.previousSibling;
+        if (p && p.nodeType === 3) { p.nodeValue = p.nodeValue.replace(/\s*[·•-]\s*$/, ''); }
+        d.remove();
+    });
+
     /* 2. Bỏ phần dành cho đội sản xuất và ghi chú nháp. */
     $$('details').forEach(function(d) {
         if (/đội sản xuất|Lesson Mapping/i.test(d.textContent)) { d.remove(); }
@@ -95,10 +102,17 @@
         cv.appendChild(head);
     } else {
         var holder = root;
+        if (root.children.length === 1 && root.firstElementChild.tagName === 'DIV' && !root.firstElementChild.querySelector('.cv')) {
+            holder = root.firstElementChild;
+        }
         var kids = Array.prototype.slice.call(holder.childNodes);
         var heads = kids.filter(function(n) { return n.nodeType === 1 && /^H[2-4]$/.test(n.nodeName); });
         if (heads.length < 2 || root.textContent.length < 1200) { return; }
-        var lvl = heads[0].nodeName;
+        var lvl = null;
+        ['H2', 'H3', 'H4'].forEach(function(L) {
+            if (!lvl && heads.filter(function(h) { return h.nodeName === L; }).length >= 3) { lvl = L; }
+        });
+        if (!lvl) { return; }
         head = el('div', 'cv-head');
         var cur2 = null;
         kids.forEach(function(n) {
