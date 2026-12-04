@@ -24,6 +24,9 @@ if ($hassiteconfig) {
     $settings->add(new admin_setting_configtext('local_edtech/courseid', 'ID khoá học chính',
         'Khoá dùng cho ếch Tếch, chuỗi ngày học, ghi danh tự động khi đăng ký.', 5, PARAM_INT));
 
+    $settings->add(new admin_setting_configcheckbox('local_edtech/selfsignup', 'Cho phép tự đăng ký',
+        'Khung Đăng ký 4 ô trên trang giới thiệu (học viên vào học ngay, giáo viên chờ duyệt). Tắt để tạm đóng đăng ký.', 1));
+
     $settings->add(new admin_setting_heading('local_edtech/h2', 'Lộ trình (phút học mục tiêu mỗi ngày)',
         'Học đủ 50% số phút này trong ngày thì giữ được chuỗi. Lộ trình không giới hạn: chỉ cần vào học.'));
     $settings->add(new admin_setting_configtext('local_edtech/target1m', 'Lộ trình 1 tháng', '', 25, PARAM_INT));

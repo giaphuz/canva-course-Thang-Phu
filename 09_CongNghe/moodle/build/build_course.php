@@ -169,7 +169,12 @@ function contentbank_h5p(string $name, string $path): int {
 say('1. Cài đặt site');
 set_config('enablecolourmodes', 1, 'theme_boost');
 set_config('defaultcolourmode', 'light', 'theme_boost');
-set_config('registerauth', 'email');
+// Đăng ký/đăng nhập do trang giới thiệu (local/edtech/index.php) đảm nhận: form 4 ô, học viên vào học ngay.
+// Tắt đăng ký gốc của Moodle (cần email xác nhận). Admin vẫn vào được trang gốc: /login/index.php?loginredirect=0
+set_config('registerauth', '');
+set_config('alternateloginurl', '/local/edtech/index.php');
+set_config('authloginviaemail', 1);
+set_config('selfsignup', 1, 'local_edtech');
 set_config('allowemailaddresses', 'gmail.com');
 $auths = array_filter(explode(',', $CFG->auth));
 if (!in_array('email', $auths)) {
@@ -180,7 +185,7 @@ set_config('customusermenuitems', "Trang cá nhân & thành tích|/local/edtech/
     . "profile,moodle|/user/profile.php\ngrades,grades|/grade/report/mygrades.php\ncalendar,core_calendar|/calendar/view.php?view=month\n"
     . "privatefiles,moodle|/user/files.php");
 set_config('custommenuitems', "Khoá học Canva|/course/view.php?id=" . COURSEID . "\nBảng xếp hạng|/local/edtech/leaderboard.php\n"
-    . "Giới thiệu khoá|/local/edtech/landing/index.html");
+    . "Giới thiệu khoá|/local/edtech/index.php?view=1");
 
 // Trường hồ sơ "Bạn đăng ký với vai trò" hiện ở form đăng ký (không bắt buộc với tài khoản cũ để không bị kẹt).
 $catid = $DB->get_field('user_info_category', 'id', ['name' => 'Thông tin đăng ký']);
@@ -223,7 +228,7 @@ set_config('enablefooterbutton', 'enablefooterbuttonnone', 'theme_boost_union');
 set_config('footnote', '<footer class="edtech-footer">'
     . '<div><img src="/local/edtech/pix/logo-full.png" alt="CLB EdTech Bách Khoa"><p>Khoá học Canva miễn phí của CLB EdTech Bách Khoa: '
     . 'học thiết kế bằng cách làm ra sản phẩm của chính bạn.</p></div>'
-    . '<div><h4>Khoá học</h4><ul><li><a href="/course/view.php?id=' . COURSEID . '">Vào học</a></li><li><a href="/local/edtech/landing/index.html">Giới thiệu khoá</a></li>'
+    . '<div><h4>Khoá học</h4><ul><li><a href="/course/view.php?id=' . COURSEID . '">Vào học</a></li><li><a href="/local/edtech/index.php?view=1">Giới thiệu khoá</a></li>'
     . '<li><a href="/local/edtech/leaderboard.php">Bảng xếp hạng</a></li><li><a href="/local/edtech/profile.php">Trang cá nhân</a></li></ul></div>'
     . '<div><h4>Hỗ trợ</h4><ul><li>Hỏi bài: Diễn đàn Hỏi đáp trong khoá</li><li>Góp ý, báo lỗi: nút <b>Góp ý</b> góc dưới phải</li>'
     . '<li>Email: <span class="edtech-demo">ĐIỀN EMAIL KHOÁ</span></li><li>Fanpage CLB: <span class="edtech-demo">ĐIỀN LINK</span></li></ul></div>'

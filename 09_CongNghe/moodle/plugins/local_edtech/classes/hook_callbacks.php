@@ -69,12 +69,40 @@ class hook_callbacks {
         return self::$heropage = util::is_student((int) $USER->id);
     }
 
+    /** Ngay sau khi Moodle khởi động: "Giữ tôi đăng nhập" (cookie 30 ngày) đăng nhập lại tự động. */
+    public static function after_config(\core\hook\after_config $hook): void {
+        global $SCRIPT;
+        if (during_initial_install() || (defined('CLI_SCRIPT') && CLI_SCRIPT) || !empty($GLOBALS['CFG']->upgraderunning)) {
+            return;
+        }
+        if (empty($_COOKIE[\local_edtech\local\authflow::COOKIE]) || strpos((string) $SCRIPT, '/login/logout.php') !== false) {
+            return;
+        }
+        try {
+            \local_edtech\local\authflow::autologin();
+        } catch (\Throwable $e) {
+            debugging('local_edtech autologin: ' . $e->getMessage(), DEBUG_DEVELOPER);
+        }
+    }
+
     /**
      * Trước khi gửi trang: giáo viên đang chờ duyệt và người đăng nhập bằng Google chưa chọn vai trò được đưa tới trang phù hợp.
      */
     public static function before_http_headers(\core\hook\output\before_http_headers $hook): void {
         global $PAGE, $USER, $DB;
-        if (self::skip() || !isloggedin() || isguestuser() || is_siteadmin() || \core\session\manager::is_loggedinas()) {
+        if (self::skip()) {
+            return;
+        }
+        $pagetype = (string) $PAGE->pagetype;
+        // Form đăng ký gốc của Moodle không dùng nữa: chuyển sang khung Đăng ký 4 ô.
+        if (strpos($pagetype, 'login-signup') === 0) {
+            redirect(new \moodle_url('/local/edtech/index.php', ['auth' => 'signup']));
+        }
+        // Trang chủ Moodle: học viên vào thẳng khoá.
+        if ($pagetype === 'site-index' && isloggedin() && !isguestuser() && util::is_student((int) $USER->id)) {
+            redirect(new \moodle_url('/course/view.php', ['id' => util::courseid()]));
+        }
+        if (!isloggedin() || isguestuser() || is_siteadmin() || \core\session\manager::is_loggedinas()) {
             return;
         }
         if (!$PAGE->has_set_url()) {

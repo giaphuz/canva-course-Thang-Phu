@@ -193,18 +193,22 @@ H(1, "2. Đã làm thêm những gì")
 P("Đối chiếu từng yêu cầu trong file “yêu cầu cần có”. Trạng thái: **Xong** (dùng được ngay), **Demo** (chạy thật nhưng nội dung "
   "giữ chỗ, cần thay), **Chờ bạn** (cần thông tin/khoá của bạn), **Sau** (để giai đoạn 2).")
 
-H(2, "2.1 Đăng ký, đăng nhập")
+H(2, "2.1 Đăng ký, đăng nhập (làm lại 05/12/2026)")
 T(["Yêu cầu", "Đã làm", "Trạng thái"], [
-    ["Đăng ký bằng Gmail", "Bật tự đăng ký qua email, chỉ nhận địa chỉ @gmail.com. Gợi ý “dùng Gmail” ngay dưới ô email.", "Xong (gửi email xác nhận: Chờ bạn)"],
-    ["Đăng nhập bằng Google", "Đã chuẩn bị luồng: người đăng nhập Google lần đầu được hỏi vai trò ở trang chào mừng.", "Chờ bạn (OAuth)"],
-    ["Chỉ học viên hoặc giáo viên", "Hai thẻ chọn vai trò ở đầu form đăng ký. Học viên: tự ghi danh vào khoá. Giáo viên: chờ duyệt, "
-     "admin nhận thông báo; duyệt ở Quản trị site › Plugin › Khoá Canva (EdTech) › Duyệt giáo viên.", "Xong"],
-    ["Admin là tài khoản của bạn", "Giữ nguyên. Thêm admin: Quản trị site › Người dùng › Quyền › Quản trị viên site.", "Xong"],
-    ["Thông tin khoá trên màn hình", "Khung đăng nhập có tên khoá, 3 điểm chính, link trang giới thiệu.", "Xong"],
-    ["Giao diện đẹp, khung giữa", "Khung bo tròn giữa màn hình, nền lưới xanh Canva, logo EdTech + nhãn “Học thiết kế trên Canva”, "
-     "ếch Tếch có hoạt ảnh (nhún, nảy khi bấm, quay lưng khi bạn gõ mật khẩu, vẫy tay khi gõ tên).", "Xong"],
-    ["Nút sáng/tối, ô góp ý ở góc", "Nút mặt trăng/mặt trời góc trên; nút “Góp ý” có hình ếch góc dưới phải (dùng được cả khi chưa đăng nhập).", "Xong"],
-    ["Link công khai, GitHub", "Link qua Tailscale Funnel đã chạy. GitHub: đã sẵn .gitignore, chờ bạn tạo repo riêng tư (mục 6.5).", "Xong / Chờ bạn"],
+    ["Trang chủ cho người chưa đăng nhập", "Trang giới thiệu khoá (landing) giờ chạy trong Moodle tại /local/edtech/index.php và là trang đăng nhập "
+     "thay thế: vào link công khai hay mở bài học khi chưa đăng nhập đều về đây. Học viên đã đăng nhập vào thẳng khoá.", "Xong"],
+    ["Đăng nhập và đăng ký chung một chỗ", "Nút “Đăng nhập” và “Đăng ký học” trên landing mở cùng một khung trượt có 2 tab, cùng phong cách. "
+     "Máy tính: khung bên phải; điện thoại: tấm trượt từ dưới lên; có chế độ tối.", "Xong"],
+    ["Đăng ký 4 ô", "Vai trò (Học viên/Giáo viên) · Họ và tên · Gmail · Mật khẩu. Kiểm tra ngay khi gõ (Gmail hợp lệ, thanh độ mạnh mật khẩu). "
+     "Họ tên tự tách thành họ và tên.", "Xong"],
+    ["Học viên vào học ngay", "Bấm “Tạo tài khoản và vào học” là có tài khoản, tự đăng nhập, ghi danh vào khoá. Không cần email xác nhận.", "Xong"],
+    ["Giáo viên chờ duyệt", "Đăng ký xong thấy trang “Đang chờ duyệt”, không vào được khoá; admin nhận thông báo, duyệt ở Duyệt giáo viên.", "Xong"],
+    ["Đăng nhập bằng Gmail", "Đăng nhập bằng Gmail + mật khẩu; tài khoản cũ vẫn dùng tên đăng nhập cũ được. Sai mật khẩu báo lỗi ngay trong khung.", "Xong"],
+    ["Giữ tôi đăng nhập", "Cookie 30 ngày, CSDL chỉ lưu mã băm, mã đổi sau mỗi lần dùng, đăng xuất là xoá.", "Xong"],
+    ["Chống tài khoản rác", "Ô bẫy ẩn cho bot, phải điền ít nhất 3 giây, giới hạn 3 lượt/giờ mỗi phiên và 20 lượt/giờ mỗi địa chỉ, chỉ nhận Gmail.", "Xong"],
+    ["Đăng nhập bằng Google", "Nút tự hiện khi bạn tạo OAuth (mục 6.2). Bấm một lần là xong: tài khoản mới nhận vai trò đã chọn ở tab Đăng ký "
+     "(mặc định học viên), thông tin cá nhân bổ sung sau.", "Chờ bạn (OAuth)"],
+    ["Admin vào trang đăng nhập gốc", "/login/index.php?loginredirect=0 (phòng khi trang giới thiệu lỗi).", "Xong"],
 ], [4, 10, 3])
 
 H(2, "2.2 Giao diện chính")

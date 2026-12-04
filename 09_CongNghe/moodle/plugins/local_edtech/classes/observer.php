@@ -37,7 +37,15 @@ class observer {
             "SELECT d.data FROM {user_info_data} d JOIN {user_info_field} f ON f.id = d.fieldid
               WHERE d.userid = ? AND f.shortname = ?", [$userid, self::ROLEFIELD]);
         if ($value === false || $value === null || $value === '') {
-            return; // Tài khoản do admin tạo hoặc đăng nhập Google: chọn vai trò ở trang chào mừng.
+            // Đăng nhập Google lần đầu: dùng vai trò đã chọn ở khung Đăng ký (mặc định học viên), không hỏi thêm.
+            global $SESSION;
+            $auth = $DB->get_field('user', 'auth', ['id' => $userid]);
+            if ($auth === 'oauth2') {
+                $role = ($SESSION->edtech_prerole ?? 'student') === 'teacher' ? 'teacher' : 'student';
+                unset($SESSION->edtech_prerole);
+                self::apply_role($userid, $role);
+            }
+            return; // Tài khoản do admin tạo: không tự ghi danh.
         }
         self::apply_role($userid, \core_text::strpos(\core_text::strtolower($value), 'giáo viên') !== false ? 'teacher' : 'student');
     }
@@ -113,6 +121,10 @@ class observer {
         $userid = (int) $event->objectid;
         if (isguestuser($userid)) {
             return;
+        }
+        // Ô "Giữ tôi đăng nhập" ở khung Đăng nhập.
+        if (optional_param('edtech_remember', 0, PARAM_BOOL) && !(defined('CLI_SCRIPT') && CLI_SCRIPT)) {
+            \local_edtech\local\authflow::remember($userid);
         }
         try {
             if (util::is_student($userid)) {
@@ -241,6 +253,11 @@ class observer {
         if (get_user_preferences('drawer-open-index', null, $userid) === null) {
             set_user_preference('drawer-open-index', 1, $userid);
         }
+    }
+
+    /** Đăng xuất: bỏ "Giữ tôi đăng nhập" trên mọi máy của người này. */
+    public static function user_loggedout(\core\event\user_loggedout $event): void {
+        \local_edtech\local\authflow::forget((int) $event->objectid);
     }
 
     /** Xoá dữ liệu khi xoá người dùng. */

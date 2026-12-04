@@ -28,5 +28,7 @@ $observers = [
     ['eventname' => '\mod_choice\event\answer_deleted', 'callback' => '\local_edtech\observer::choice_answered'],
     // Học viên mới được ghi danh: mở sẵn cột phải (ô ôn tập, chuỗi, bảng xếp hạng).
     ['eventname' => '\core\event\user_enrolment_created', 'callback' => '\local_edtech\observer::user_enrolled'],
+    // Đăng xuất: xoá mã "Giữ tôi đăng nhập".
+    ['eventname' => '\core\event\user_loggedout', 'callback' => '\local_edtech\observer::user_loggedout'],
     ['eventname' => '\core\event\user_deleted', 'callback' => '\local_edtech\observer::user_deleted'],
 ];
