@@ -49,7 +49,10 @@ def main() -> None:
         copy_plugin(src, dst)
     build_landing(PUBLIC / "local" / "edtech" / "landing")
     # Câu chữ tiếng Việt chỉnh riêng: Moodle đọc từ <moodledata>/lang/vi_local/.
-    data = Path(os.environ.get("MOODLE_DATA", str(MOODLE.parent / "moodledata")))
+    # moodledata: biến MOODLE_DATA, hoặc cạnh thư mục Moodle (www/moodledata), hoặc ở gốc WAMP (C:/wamp64/moodledata).
+    candidates = [Path(os.environ["MOODLE_DATA"])] if os.environ.get("MOODLE_DATA") else []
+    candidates += [MOODLE.parent / "moodledata", MOODLE.parent.parent / "moodledata"]
+    data = next((c for c in candidates if c.is_dir()), candidates[0])
     local_lang = HERE / "lang-vi-local"
     if data.is_dir() and local_lang.is_dir():
         out = data / "lang" / "vi_local"
@@ -57,6 +60,8 @@ def main() -> None:
         for f in local_lang.glob("*.php"):
             shutil.copy2(f, out / f.name)
         print("  lang-vi-local  ->", out)
+    elif local_lang.is_dir():
+        print("  cảnh báo: không thấy thư mục moodledata, chưa chép lang-vi-local (đặt biến MOODLE_DATA)")
     print("Xong. Chạy upgrade.php rồi purge_caches.php (xem đầu file).")
 
 

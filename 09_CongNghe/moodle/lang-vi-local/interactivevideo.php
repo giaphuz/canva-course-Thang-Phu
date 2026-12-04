@@ -99,3 +99,6 @@ $string['completiononcomplete'] = 'Hoàn thành hoạt động';
 $string['completiononview'] = 'Xem video';
 $string['completionwatchtillend'] = 'Xem đến hết video';
 $string['completionpercentage'] = 'Tỉ lệ tương tác đã làm (%)';
+
+// Câu đã có trên máy giaphuz (build/vi_local_strings.php), gộp vào để deploy.py không ghi đè mất.
+$string['chaptermetadata'] = 'Thông tin chương';

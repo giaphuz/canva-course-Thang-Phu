@@ -8,3 +8,6 @@ $string['percentcompleteall'] = 'Tất cả các mục';
 $string['percentcomplete'] = 'Các mục bắt buộc';
 $string['modulename'] = 'Phiếu tự kiểm tra';
 $string['pluginname'] = 'Phiếu tự kiểm tra';
+
+// Câu đã có trên máy giaphuz (build/vi_local_strings.php), gộp vào để deploy.py không ghi đè mất.
+$string['or'] = 'HOẶC';
