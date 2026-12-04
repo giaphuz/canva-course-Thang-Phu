@@ -77,6 +77,11 @@ $landing = file_get_contents(__DIR__ . '/landing/index.html');
 // Trang tĩnh nằm trong thư mục landing/: đổi đường dẫn tài nguyên cho đúng khi phục vụ từ local/edtech/.
 $landing = str_replace(['href="assets/', 'src="assets/', 'href="dang-ky.html"'],
     ['href="landing/assets/', 'src="landing/assets/', 'href="landing/dang-ky.html"'], $landing);
+// CSS/JS của landing kèm số phiên bản theo thời gian sửa file để trình duyệt không giữ bản cũ.
+$landing = preg_replace_callback('~(href|src)="landing/assets/([A-Za-z0-9_.-]+\.(?:css|js))"~', function ($m) {
+    $t = @filemtime(__DIR__ . '/landing/assets/' . $m[2]);
+    return $m[1] . '="landing/assets/' . $m[2] . ($t ? '?v=' . $t : '') . '"';
+}, $landing);
 // Liên kết tuyệt đối /local/edtech/... phải theo wwwroot (Moodle có thể nằm trong thư mục con, vd /moodle).
 $landing = str_replace('href="/local/edtech/', 'href="' . $CFG->wwwroot . '/local/edtech/', $landing);
 $rev = (int) get_config('local_edtech', 'version');

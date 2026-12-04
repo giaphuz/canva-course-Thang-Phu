@@ -250,3 +250,20 @@ footer .note { max-width: 62em; line-height: 1.55; }
     html { scroll-behavior: auto; }
     .btn, .mod summary .i, .faq summary .i { transition: none; }
 }
+
+/* Biến màu cho cửa sổ đăng nhập / đăng ký (auth.css của local_edtech dùng bộ biến của landing.css cũ). */
+:root {
+  --primary: #3a55bd; --primary-hover: #2f469f; --primary-edge: #26398a; --primary-shadow: #26398a; --on-primary: #ffffff;
+  --brand-text: #3a55bd; --brand-soft: #e8eefb;
+  --bg: #ffffff; --surface: #ffffff; --surface-2: #f3f6fc;
+  --text: #17233f; --text-muted: #566384; --border: #dce4f5; --border-strong: #b9c6e6;
+  --ruby-500: #d50d38; --ruby-50: #fdecf0; --success: #12b76a;
+  --shadow-sm: 0 2px 8px rgba(20, 35, 80, .12);
+  --focus-ring: 0 0 0 3px rgba(0, 192, 240, .45);
+  --font-sans: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; --font-display: "Nunito", system-ui, sans-serif;
+}
+.ea .ea__aside {
+  color: #fff;
+  background: radial-gradient(420px 260px at 20% 0%, rgba(255, 255, 255, .22), transparent 60%), linear-gradient(160deg, #4a67d4, #3a55bd 45%, #2b3f93) !important;
+}
+.ea .ea__aside::before { background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px); }
