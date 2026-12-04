@@ -107,6 +107,7 @@ $data = [
     'level' => $level,
     'haslevel' => $level !== null,
     'courseurl' => (new moodle_url('/course/view.php', ['id' => $courseid]))->out(false),
+    'logouturl' => (new moodle_url('/login/logout.php', ['sesskey' => sesskey()]))->out(false),
     'boardurl' => (new moodle_url('/local/edtech/leaderboard.php'))->out(false),
 ];
 
