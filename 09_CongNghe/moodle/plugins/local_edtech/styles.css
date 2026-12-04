@@ -1,13 +1,13 @@
 /* local_edtech: giao diện khoá Canva (CLB EdTech Bách Khoa), cùng ngôn ngữ thiết kế với trang landing.
- * Phông: Nunito (chữ), nút 3D, thẻ viền 2px bo 16px. Màu: teal #00C4CC (chính, chữ trên nền teal luôn là xanh đậm),
- * tím #5A32FA (phụ, liên kết), xanh đậm #100F3E (mực). Đỏ/cam/vàng chỉ cho nhãn nhỏ. Tối: nền #0B0A2C, thẻ #17164F.
+ * Phông: Nunito (chữ), nút 3D, thẻ viền 2px bo 16px. Màu: xanh logo cyan #00C0F0 (chính, chữ trên nền teal luôn là xanh đậm),
+ * xanh logo #3A55BD (chữ, liên kết), xanh đậm #100F3E (mực). Đỏ/cam/vàng chỉ cho nhãn nhỏ. Tối: nền #0B0A2C, thẻ #17164F.
  * Phần "Lớp phủ Moodle" ở cuối file đổi các thành phần lõi của Moodle (nút, thẻ, thanh điều hướng, biểu mẫu).
  */
 :root {
-    --edt-teal: #00c4cc;
-    --edt-teal-600: #00a6ad;
-    --edt-teal-800: #007178;
-    --edt-teal-50: #e6fafb;
+    --edt-teal: #00c0f0;
+    --edt-teal-600: #0098cc;
+    --edt-teal-800: #3a55bd;
+    --edt-teal-50: #e8efff;
     --edt-violet: #5a32fa;
     --edt-ruby: #d50d38;
     --edt-gold: #f2b01e;
@@ -26,11 +26,11 @@
     --bs-body-font-family: var(--edt-font);
     --bs-font-sans-serif: var(--edt-font);
     /* Bootstrap/Moodle: đổi xanh dương mặc định sang teal + tím của CLB */
-    --bs-primary: #00c4cc;
-    --bs-primary-rgb: 0, 196, 204;
-    --bs-link-color: #4d2ada;
-    --bs-link-color-rgb: 77, 42, 218;
-    --bs-link-hover-color: #3a1fb0;
+    --bs-primary: #00c0f0;
+    --bs-primary-rgb: 0, 192, 240;
+    --bs-link-color: #3a55bd;
+    --bs-link-color-rgb: 58, 85, 189;
+    --bs-link-hover-color: #2a409a;
     --bs-link-hover-color-rgb: 58, 31, 176;
     --bs-body-color: #100f3e;
     --bs-border-radius: 12px;
@@ -45,12 +45,12 @@
     --edt-paper: #0b0a2c;
     --edt-card: #17164f;
     --edt-line: #2d2c75;
-    --edt-teal-50: #0d2f4a;
-    --edt-teal-800: #38d1d7;
+    --edt-teal-50: #10305a;
+    --edt-teal-800: #8fd8ff;
     --edt-shadow: 0 3px 0 #0b0a2c;
-    --bs-link-color: #a690fc;
-    --bs-link-color-rgb: 166, 144, 252;
-    --bs-link-hover-color: #c4b5fd;
+    --bs-link-color: #8fb0ff;
+    --bs-link-color-rgb: 143, 176, 255;
+    --bs-link-hover-color: #b8ceff;
     --bs-body-color: #eef0ff;
 }
 
@@ -150,8 +150,8 @@ html[data-edtech-motion="reduce"] *::after {
 }
 
 @keyframes edt-ring {
-    0% { box-shadow: 0 0 0 0 rgba(0, 196, 204, .55); }
-    100% { box-shadow: 0 0 0 14px rgba(0, 196, 204, 0); }
+    0% { box-shadow: 0 0 0 0 rgba(0, 192, 240, .55); }
+    100% { box-shadow: 0 0 0 14px rgba(0, 192, 240, 0); }
 }
 
 @keyframes edt-nudge {
@@ -194,7 +194,7 @@ html[data-edtech-motion="reduce"] *::after {
 .edtech-btn--primary {
     background: var(--edt-teal);
     color: var(--edt-on-teal) !important;
-    box-shadow: 0 5px 0 var(--edt-teal-600), 0 14px 26px -10px rgba(0, 196, 204, .7);
+    box-shadow: 0 5px 0 var(--edt-teal-600), 0 14px 26px -10px rgba(0, 192, 240, .7);
 }
 
 .edtech-btn--primary:hover {
@@ -204,7 +204,7 @@ html[data-edtech-motion="reduce"] *::after {
 
 .edtech-btn--primary:active {
     transform: translateY(4px);
-    box-shadow: 0 1px 0 var(--edt-teal-600), 0 6px 14px -8px rgba(0, 196, 204, .7);
+    box-shadow: 0 1px 0 var(--edt-teal-600), 0 6px 14px -8px rgba(0, 192, 240, .7);
 }
 
 .edtech-btn--lg {
@@ -350,7 +350,7 @@ html[data-edtech-hero] #region-main .course-content-footer {
     border-radius: 28px;
     color: var(--edt-ink);
     background:
-        radial-gradient(900px 360px at 0% -20%, rgba(0, 196, 204, .2), transparent 60%),
+        radial-gradient(900px 360px at 0% -20%, rgba(0, 192, 240, .2), transparent 60%),
         radial-gradient(700px 300px at 110% 0%, rgba(90, 50, 250, .13), transparent 60%),
         var(--edt-card);
     box-shadow: var(--edt-shadow);
@@ -683,7 +683,7 @@ html[data-edtech-hero] #region-main .course-content-footer {
 
 .edtech-map__item.is-current .edtech-map__link {
     border-color: var(--edt-teal);
-    box-shadow: 0 0 0 3px rgba(0, 196, 204, .22);
+    box-shadow: 0 0 0 3px rgba(0, 192, 240, .22);
 }
 
 .edtech-map__item.is-current .edtech-map__badge {
@@ -765,7 +765,7 @@ html[data-edtech-hero] #region-main .course-content-footer {
 .edtech-pulse {
     position: relative;
     border-radius: 10px;
-    background: rgba(0, 196, 204, .16);
+    background: rgba(0, 192, 240, .16);
     animation: edt-ring 1.6s infinite;
 }
 
@@ -1000,7 +1000,7 @@ html[data-edtech-hero] #region-main .course-content-footer {
 
 .edtech-slot.is-filled {
     border: 0;
-    background: linear-gradient(160deg, #38d1d7, #007178);
+    background: linear-gradient(160deg, #38d1d7, #3a55bd);
     box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18);
 }
 
@@ -1334,7 +1334,7 @@ body:has(.stickyfooter) .edtech-fab {
 .edtech-field textarea:focus,
 .edtech-field input:focus {
     border-color: var(--edt-teal);
-    outline: 3px solid rgba(0, 196, 204, .25);
+    outline: 3px solid rgba(0, 192, 240, .25);
 }
 
 .edtech-settings__group {
@@ -1396,7 +1396,7 @@ body:has(.stickyfooter) .edtech-fab {
 }
 
 .edtech-switch input:focus-visible {
-    outline: 3px solid rgba(0, 196, 204, .45);
+    outline: 3px solid rgba(0, 192, 240, .45);
 }
 
 .edtech-sound {
@@ -1609,7 +1609,7 @@ html.edtech-auth body,
 html.edtech-auth #page-wrapper,
 html.edtech-auth #page {
     background:
-        radial-gradient(800px 420px at 8% 0%, rgba(0, 196, 204, .22), transparent 60%),
+        radial-gradient(800px 420px at 8% 0%, rgba(0, 192, 240, .22), transparent 60%),
         radial-gradient(700px 380px at 100% 100%, rgba(90, 50, 250, .16), transparent 60%),
         var(--edt-paper) !important;
 }
@@ -1725,7 +1725,7 @@ html:not([data-bs-theme="dark"]) .edtech-iconbtn .i-sun {
 
 .edtech-authcard .form-control:focus {
     border-color: var(--edt-teal);
-    box-shadow: 0 0 0 4px rgba(0, 196, 204, .2);
+    box-shadow: 0 0 0 4px rgba(0, 192, 240, .2);
 }
 
 .edtech-authcard .btn-primary,
@@ -1895,7 +1895,7 @@ html:not([data-bs-theme="dark"]) .edtech-iconbtn .i-sun {
 .edtech-role[aria-checked="true"] {
     border-color: var(--edt-teal);
     background: var(--edt-teal-50);
-    box-shadow: 0 0 0 4px rgba(0, 196, 204, .16);
+    box-shadow: 0 0 0 4px rgba(0, 192, 240, .16);
 }
 
 .edtech-hidden-field {
@@ -1934,7 +1934,7 @@ html:not([data-bs-theme="dark"]) .edtech-iconbtn .i-sun {
     border: 1px solid var(--edt-line);
     border-radius: 26px;
     background:
-        radial-gradient(600px 240px at 0% 0%, rgba(0, 196, 204, .2), transparent 60%),
+        radial-gradient(600px 240px at 0% 0%, rgba(0, 192, 240, .2), transparent 60%),
         radial-gradient(500px 240px at 100% 0%, rgba(90, 50, 250, .14), transparent 60%),
         var(--edt-card);
 }
@@ -2035,7 +2035,7 @@ html:not([data-bs-theme="dark"]) .edtech-iconbtn .i-sun {
 }
 
 .edtech-heat__cell.is-some {
-    background: rgba(0, 196, 204, .35);
+    background: rgba(0, 192, 240, .35);
 }
 
 .edtech-heat__cell.is-earned {
@@ -2250,7 +2250,7 @@ html:not([data-bs-theme="dark"]) .edtech-iconbtn .i-sun {
     border: 1px solid var(--edt-line);
     border-radius: 24px;
     background:
-        radial-gradient(600px 220px at 0% 0%, rgba(0, 196, 204, .18), transparent 60%),
+        radial-gradient(600px 220px at 0% 0%, rgba(0, 192, 240, .18), transparent 60%),
         radial-gradient(500px 220px at 100% 0%, rgba(90, 50, 250, .12), transparent 60%),
         var(--edt-card);
 }
@@ -2348,7 +2348,7 @@ html:not([data-bs-theme="dark"]) .edtech-iconbtn .i-sun {
 
 .edtech-doc__callout {
     padding: 14px 16px;
-    border: 1px solid rgba(0, 196, 204, .4);
+    border: 1px solid rgba(0, 192, 240, .4);
     border-radius: 16px;
     background: var(--edt-teal-50);
 }
@@ -2467,7 +2467,7 @@ html:not([data-bs-theme="dark"]) .edtech-iconbtn .i-sun {
 
 /* Trang bài học cũ (class cv-*): đổi sang bảng màu của khoá, chạy được cả chế độ tối. */
 #region-main .cv { color: var(--edt-ink); }
-#region-main .cv-hero { background: linear-gradient(120deg, #06222a, #007178); }
+#region-main .cv-hero { background: linear-gradient(120deg, #06222a, #3a55bd); }
 #region-main .cv-hero .cv-kicker { color: #75dfe3; }
 #region-main .cv-goal { border-left-color: var(--edt-teal); background: var(--edt-teal-50); }
 #region-main .cv-step b { background: var(--edt-teal); color: var(--edt-on-teal); }
@@ -2547,17 +2547,17 @@ body .btn.btn-primary {
     --bs-btn-bg: var(--edt-teal);
     --bs-btn-border-color: var(--edt-teal);
     --bs-btn-color: var(--edt-on-teal);
-    --bs-btn-hover-bg: #00a8b0;
-    --bs-btn-hover-border-color: #00a8b0;
+    --bs-btn-hover-bg: #00a0d4;
+    --bs-btn-hover-border-color: #00a0d4;
     --bs-btn-hover-color: var(--edt-on-teal);
-    --bs-btn-active-bg: #00a8b0;
-    --bs-btn-active-border-color: #00a8b0;
+    --bs-btn-active-bg: #00a0d4;
+    --bs-btn-active-border-color: #00a0d4;
     --bs-btn-active-color: var(--edt-on-teal);
     --bs-btn-disabled-bg: var(--edt-teal);
     --bs-btn-disabled-border-color: var(--edt-teal);
     --bs-btn-disabled-color: var(--edt-on-teal);
-    --bs-btn-focus-shadow-rgb: 0, 196, 204;
-    box-shadow: 0 4px 0 #008d94;
+    --bs-btn-focus-shadow-rgb: 0, 192, 240;
+    box-shadow: 0 4px 0 #0086b3;
 }
 
 body .btn.btn-primary:active,
@@ -2597,7 +2597,7 @@ body .btn.btn-outline-primary:active {
 }
 
 body .btn.btn-sm.btn-primary {
-    box-shadow: 0 3px 0 #008d94;
+    box-shadow: 0 3px 0 #0086b3;
 }
 
 .btn:focus-visible,
@@ -2677,7 +2677,7 @@ a:focus-visible,
 .form-control:focus,
 .form-select:focus {
     border-color: var(--edt-teal);
-    box-shadow: 0 0 0 4px rgba(0, 196, 204, .22);
+    box-shadow: 0 0 0 4px rgba(0, 192, 240, .22);
 }
 
 .form-check-input:checked {
@@ -2752,12 +2752,12 @@ a:focus-visible,
 
 .edtech-btn--primary {
     border-color: var(--edt-teal);
-    box-shadow: 0 4px 0 #008d94;
+    box-shadow: 0 4px 0 #0086b3;
 }
 
 .edtech-btn--primary:hover {
-    background: #00a8b0;
-    border-color: #00a8b0;
+    background: #00a0d4;
+    border-color: #00a0d4;
     transform: none;
 }
 
@@ -2789,7 +2789,7 @@ a:focus-visible,
 /* Chế độ tối: Moodle 5 đặt data-bs-theme trên <html> */
 [data-bs-theme="dark"] body .btn.btn-primary,
 [data-bs-theme="dark"] .btn.btn-primary {
-    box-shadow: 0 4px 0 #006a70;
+    box-shadow: 0 4px 0 #00587a;
 }
 
 [data-bs-theme="dark"] .navbar,
@@ -2803,11 +2803,11 @@ a:focus-visible,
     position: relative;
     overflow: hidden;
     background:
-        radial-gradient(520px 360px at 15% 12%, rgba(0, 196, 204, .45), transparent 65%),
+        radial-gradient(520px 360px at 15% 12%, rgba(0, 192, 240, .45), transparent 65%),
         radial-gradient(480px 360px at 90% 95%, rgba(90, 50, 250, .55), transparent 65%),
         #100f3e !important;
     background-image:
-        radial-gradient(520px 360px at 15% 12%, rgba(0, 196, 204, .45), transparent 65%),
+        radial-gradient(520px 360px at 15% 12%, rgba(0, 192, 240, .45), transparent 65%),
         radial-gradient(480px 360px at 90% 95%, rgba(90, 50, 250, .55), transparent 65%) !important;
     align-items: center;
     justify-content: center;
@@ -2924,11 +2924,11 @@ a:focus-visible,
 .edtech-tile__icon--flame { background: #fff0e6; color: #d94f00; }
 .edtech-tile__icon--star,
 .edtech-tile__icon--trophy { background: #fff6dc; color: #a87400; }
-.edtech-tile__icon--target { background: #efeaff; color: #4d2ada; }
+.edtech-tile__icon--target { background: #efeaff; color: #3a55bd; }
 [data-bs-theme="dark"] .edtech-tile__icon--flame { background: #3a2216; color: #ff9a5c; }
 [data-bs-theme="dark"] .edtech-tile__icon--star,
 [data-bs-theme="dark"] .edtech-tile__icon--trophy { background: #3a3012; color: #f2b01e; }
-[data-bs-theme="dark"] .edtech-tile__icon--target { background: #2a2370; color: #a690fc; }
+[data-bs-theme="dark"] .edtech-tile__icon--target { background: #2a2370; color: #8fb0ff; }
 
 .edtech-role__icon {
     width: 52px;
@@ -3025,4 +3025,268 @@ body .form-select,
 body .dropdown-menu,
 body .nav-link {
     font-family: var(--edt-font);
+}
+
+/* =====================================================================
+ * Trang khoá: gọn, rõ cấp bậc (Mục lớn > Bài > Hoạt động)
+ * Mục lớn là thẻ trắng; bài là thẻ con; hoạt động là hàng 1 dòng với icon nhỏ,
+ * tên đậm, trạng thái hoàn thành ở bên phải. Điều kiện mở khoá chỉ là một dòng nhỏ.
+ * ===================================================================== */
+body.path-course-view #region-main .course-content > ul,
+body.path-course-view #region-main ul.topics,
+body.path-course-view #region-main ul.weeks {
+    display: grid;
+    gap: 12px;
+    padding: 0;
+}
+
+/* Mục lớn: thẻ là .section-item của Boost, li chỉ là khung chứa */
+body.path-course-view li.course-section.main {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.path-course-view li.course-section.main > .section-item {
+    padding: 6px 14px 12px;
+    border: 2px solid var(--edt-line);
+    border-radius: 18px;
+    background: var(--edt-card);
+    box-shadow: 0 3px 0 var(--edt-line);
+}
+
+/* Bài (mục con): thẻ con nhạt hơn, nằm gọn trong mục lớn */
+body.path-course-view li.course-section.delegated-section > .section-item {
+    padding: 2px 10px 8px;
+    border: 2px solid var(--edt-line);
+    border-radius: 14px;
+    background: var(--edt-paper);
+    box-shadow: none;
+}
+
+body.path-course-view li.course-section .summary,
+body.path-course-view li.course-section .section-summary,
+body.path-course-view li.course-section .content > .summary {
+    margin: 0 0 6px;
+    padding: 0;
+}
+
+body.path-course-view li.course-section .course-content-item-content {
+    padding: 0;
+}
+
+body.path-course-view li.course-section .course-section-header {
+    align-items: center;
+    padding: 6px 0;
+}
+
+body.path-course-view li.course-section .icons-collapse-expand {
+    width: 34px;
+    height: 34px;
+    margin-right: 10px !important;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--edt-line);
+    border-radius: 10px;
+    background: var(--edt-card);
+    color: var(--edt-teal-800);
+    box-shadow: 0 2px 0 var(--edt-line);
+}
+
+body.path-course-view li.course-section .icons-collapse-expand .icon-no-margin {
+    padding: 0 !important;
+}
+
+body.path-course-view li.course-section .sectionname {
+    font-size: 1.05rem;
+    font-weight: 900;
+    line-height: 1.3;
+    color: var(--edt-ink);
+}
+
+body.path-course-view li.course-section .sectionname a {
+    color: inherit;
+    text-decoration: none;
+}
+
+body.path-course-view li.course-section .section-summary,
+body.path-course-view li.course-section .summarytext {
+    color: var(--edt-muted);
+    font-size: .92rem;
+    line-height: 1.5;
+}
+
+/* Hoạt động: một hàng gọn */
+body.path-course-view li.activity {
+    margin: 0;
+    padding: 0;
+}
+
+body.path-course-view li.activity:not(.subsection) .activity-item {
+    padding: 10px 4px;
+    border: 0;
+    border-bottom: 2px solid var(--edt-line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.path-course-view li.activity:not(.subsection):last-child .activity-item {
+    border-bottom: 0;
+}
+
+body.path-course-view .activity-grid {
+    column-gap: 10px;
+    align-items: center;
+}
+
+body.path-course-view .activityiconcontainer {
+    width: 34px;
+    height: 34px;
+    margin: 0;
+    padding: 6px;
+    border-radius: 10px;
+    background: var(--edt-teal-50);
+}
+
+body.path-course-view .activityiconcontainer img {
+    width: 20px;
+    height: 20px;
+}
+
+body.path-course-view .activityname,
+body.path-course-view .activityname a,
+body.path-course-view .instancename {
+    color: var(--edt-ink);
+    font-weight: 800;
+    font-size: .98rem;
+    line-height: 1.35;
+    text-decoration: none;
+}
+
+body.path-course-view .activityname a:hover {
+    color: var(--edt-teal-800);
+}
+
+/* Nút trạng thái hoàn thành: viên thuốc nhỏ */
+body.path-course-view .completion-dropdown .btn {
+    padding: 3px 12px;
+    border: 2px solid var(--edt-line);
+    border-radius: 999px;
+    background: var(--edt-card);
+    color: var(--edt-muted);
+    font-size: .8rem;
+    font-weight: 800;
+    box-shadow: none;
+    white-space: nowrap;
+}
+
+body.path-course-view .completion-dropdown .btn-success,
+body.path-course-view .completion-dropdown .btn.btn-success {
+    border-color: transparent;
+    background: var(--edt-teal-50);
+    color: var(--edt-teal-800);
+}
+
+/* Điều kiện mở khoá: một dòng nhỏ, không khung xám */
+body.path-course-view .activity-availability,
+body.path-course-view .availabilityinfo {
+    margin: 4px 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--edt-muted);
+    font-size: .8rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+body.path-course-view .availabilityinfo > div {
+    display: block;
+}
+
+body.path-course-view .availabilityinfo .icon {
+    margin-right: 4px;
+    color: var(--edt-muted);
+}
+
+body.path-course-view .availabilityinfo strong,
+body.path-course-view .availabilityinfo a {
+    color: var(--edt-ink-2);
+    font-weight: 800;
+}
+
+body.path-course-view .showmore-button {
+    padding: 0 !important;
+    font-size: .8rem;
+    font-weight: 800;
+    color: var(--edt-teal-800);
+    text-decoration: none;
+}
+
+/* Hoạt động đang khoá mờ nhẹ để mắt đi thẳng vào chỗ đang học */
+body.path-course-view li.activity .isrestricted ~ *,
+body.path-course-view li.activity:has(.isrestricted) .activityname {
+    opacity: .78;
+}
+
+/* Thanh "Thu gọn toàn bộ" */
+body.path-course-view .collapsible-actions,
+body.path-course-view #collapsesections {
+    font-size: .85rem;
+    font-weight: 800;
+    color: var(--edt-muted);
+}
+
+/* Nhãn nhỏ trên đầu thẻ chào: chữ thường, đậm, không dàn chữ */
+.edtech-doc__eyebrow {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: .85rem;
+}
+
+[data-bs-theme="dark"] body.path-course-view li.course-section.delegated-section > .section-item {
+    background: #12113f;
+}
+
+/* Tinh chỉnh sau lần xem đầu: tên bài vừa cỡ, nút hoàn thành co theo chữ */
+body.path-course-view li.course-section .sectionname,
+body.path-course-view li.course-section .sectionname a {
+    font-size: 1.05rem !important;
+    line-height: 1.3 !important;
+}
+
+body.path-course-view li.course-section.delegated-section .sectionname,
+body.path-course-view li.course-section.delegated-section .sectionname a {
+    font-size: .98rem !important;
+}
+
+body.path-course-view li.activity [data-region="completion-info"],
+body.path-course-view li.activity .completion-dropdown {
+    width: auto;
+    justify-self: start;
+}
+
+body.path-course-view li.activity .completion-dropdown > .btn {
+    width: auto;
+    min-width: 0;
+}
+
+body.path-course-view li.activity .activity-name-area,
+body.path-course-view li.activity .activityname {
+    min-width: 0;
+}
+
+/* Mô tả mục: thẳng hàng với tên mục, không thụt 64px của Boost */
+body.path-course-view li.course-section [data-for="sectioninfo"] {
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+    margin-bottom: 8px;
+    color: var(--edt-muted);
+    font-size: .92rem;
+    line-height: 1.5;
 }

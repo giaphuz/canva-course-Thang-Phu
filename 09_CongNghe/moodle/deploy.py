@@ -48,6 +48,15 @@ def main() -> None:
     for src, dst in TARGETS.items():
         copy_plugin(src, dst)
     build_landing(PUBLIC / "local" / "edtech" / "landing")
+    # Câu chữ tiếng Việt chỉnh riêng: Moodle đọc từ <moodledata>/lang/vi_local/.
+    data = Path(os.environ.get("MOODLE_DATA", str(MOODLE.parent / "moodledata")))
+    local_lang = HERE / "lang-vi-local"
+    if data.is_dir() and local_lang.is_dir():
+        out = data / "lang" / "vi_local"
+        out.mkdir(parents=True, exist_ok=True)
+        for f in local_lang.glob("*.php"):
+            shutil.copy2(f, out / f.name)
+        print("  lang-vi-local  ->", out)
     print("Xong. Chạy upgrade.php rồi purge_caches.php (xem đầu file).")
 
 

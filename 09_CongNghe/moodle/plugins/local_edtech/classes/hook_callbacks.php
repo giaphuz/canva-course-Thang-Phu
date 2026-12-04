@@ -148,10 +148,29 @@ class hook_callbacks {
         $hook->add_html('<link rel="preconnect" href="https://fonts.googleapis.com">'
             . '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
             . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&amp;display=swap">'
-            . '<meta name="theme-color" content="#00C4CC">'
+            . '<meta name="theme-color" content="#00C0F0">'
             // Logo CLB thay chữ tên site ở thanh trên (URL theo wwwroot nên đổi tên miền vẫn chạy).
             . '<style>.navbar .navbar-brand{display:block;width:96px;height:44px;margin-right:12px;font-size:0;color:transparent;'
-            . 'background:url("' . (new \moodle_url('/local/edtech/pix/logo-full.png'))->out(false) . '") left center/contain no-repeat}</style>');
+            . 'background:url("' . (new \moodle_url('/local/edtech/pix/logo-full.png'))->out(false) . '") left center/contain no-repeat}</style>'
+            . self::subpath_fixer());
+    }
+
+    /**
+     * Nội dung khoá (chân trang, ảnh ếch) ghi đường dẫn tuyệt đối /local/edtech/... Khi Moodle nằm trong thư mục con
+     * (vd http://localhost/moodle) ảnh sẽ vỡ: thêm tiền tố wwwroot cho ảnh. Ở tên miền gốc thì không in gì.
+     */
+    private static function subpath_fixer(): string {
+        global $CFG;
+        $path = rtrim((string) parse_url($CFG->wwwroot, PHP_URL_PATH), '/');
+        if ($path === '') {
+            return '';
+        }
+        return '<script>(function(p){function f(r){r.querySelectorAll("img[src^=\\"/local/edtech/\\"]").forEach(function(i){'
+            . 'i.setAttribute("src",p+i.getAttribute("src"));});}'
+            . 'function g(){f(document);new MutationObserver(function(m){m.forEach(function(x){x.addedNodes.forEach(function(n){'
+            . 'if(n.nodeType===1){f(n);}});});}).observe(document.body,{childList:true,subtree:true});}'
+            . 'if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",g);}else{g();}})('
+            . json_encode($path) . ');</script>';
     }
 
     /** Cuối trang: nút góp ý, bảng cài đặt, ếch Tếch, lời thoại video, cấu hình cho JavaScript. */
