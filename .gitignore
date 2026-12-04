@@ -38,3 +38,12 @@ __pycache__/
 *.log
 .vscode/
 .claude/settings.local.json
+
+# Moodle: cấu hình có mật khẩu CSDL, dữ liệu máy chủ, file dump CSDL. Không bao giờ đẩy lên.
+config.php
+config.php.*
+moodledata/
+*.sql
+*.sql.gz
+# Sao lưu khoá CÓ kèm người dùng: chỉ đẩy khi đã soát và đồng ý.
+09_CongNghe/moodle/khoa-hoc/*-users.mbz

@@ -119,6 +119,8 @@ h1, h2, h3, h4, p { margin: 0; }
 .nav-links a { font-size: 13px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; text-decoration: none; color: var(--text-muted); padding: 8px 12px; border-radius: 8px; transition: color .15s, background-color .15s; }
 .nav-links a:hover, .nav-links a.on { color: var(--primary-text); background: rgba(0, 196, 204, .1); }
 .icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; border: 2px solid var(--border); background: transparent; cursor: pointer; color: var(--text-muted); transition: border-color .15s, color .15s; }
+.nav-login { font-weight: 800; font-size: 14px; color: var(--text-strong); text-decoration: none; padding: 8px 12px; border-radius: 10px; }
+.nav-login:hover { background: var(--surface-2); color: var(--primary-text); }
 .icon-btn:hover { color: var(--primary-text); border-color: var(--primary); }
 .icon-btn .i { width: 18px; height: 18px; }
 .icon-btn .moon { display: none; }
