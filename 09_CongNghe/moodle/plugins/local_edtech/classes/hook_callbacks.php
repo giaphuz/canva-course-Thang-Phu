@@ -114,6 +114,9 @@ class hook_callbacks {
         }
         if (self::use_skin()) {
             $PAGE->add_body_class('edtech-skin');
+            if (self::activity_bar()) {
+                $PAGE->add_body_class('edtech-has-bar');
+            }
             $PAGE->requires->css(new \moodle_url('/local/edtech/app.css', ['v' => @filemtime(__DIR__ . '/../app.css')]));
             $PAGE->requires->css(new \moodle_url('/local/edtech/skin.css', ['v' => @filemtime(__DIR__ . '/../skin.css')]));
         }
@@ -179,6 +182,80 @@ class hook_callbacks {
         return self::$skin = true;
     }
 
+    /** @var array|null|false thanh hoạt động (thoát, tiến độ trong bài, trước/sau) */
+    protected static $bar = false;
+
+    /**
+     * Thanh trên cùng khi người học đang ở trong một hoạt động của khoá: nút thoát về Lộ trình,
+     * tiến độ trong bài (bước i/N) và nút trước/sau. Null nếu không phải trang hoạt động của khoá chính.
+     */
+    public static function activity_bar(): ?array {
+        global $PAGE;
+        if (self::$bar !== false) {
+            return self::$bar;
+        }
+        self::$bar = null;
+        $cm = $PAGE->cm;
+        if (!$cm || (int) $PAGE->course->id !== util::courseid()) {
+            return null;
+        }
+        try {
+            $modinfo = get_fast_modinfo($PAGE->course);
+            $items = assistant::ordered($modinfo);
+            $pos = null;
+            foreach ($items as $i => $item) {
+                if ((int) $item['cm']->id === (int) $cm->id) {
+                    $pos = $i;
+                    break;
+                }
+            }
+            if ($pos === null) {
+                return null;
+            }
+            $cur = $items[$pos]['cm'];
+            $top = $items[$pos]['top'];
+            $section = $cur->get_section_info();
+            $usable = fn($c) => $c->uservisible && $c->url && $c->is_visible_on_course_page();
+            $sibling = [];
+            foreach ($items as $item) {
+                if ($item['cm']->sectionnum == $cur->sectionnum && $usable($item['cm'])) {
+                    $sibling[] = (int) $item['cm']->id;
+                }
+            }
+            $step = array_search((int) $cur->id, $sibling, true);
+            $step = $step === false ? 1 : $step + 1;
+            $total = max(1, count($sibling));
+            $prev = $next = null;
+            for ($i = $pos - 1; $i >= 0; $i--) {
+                if ($usable($items[$i]['cm'])) {
+                    $prev = $items[$i]['cm'];
+                    break;
+                }
+            }
+            for ($i = $pos + 1; $i < count($items); $i++) {
+                if ($usable($items[$i]['cm'])) {
+                    $next = $items[$i]['cm'];
+                    break;
+                }
+            }
+            $title = \local_edtech\local\dashboard::clean_name(get_section_name($PAGE->course, $section));
+            return self::$bar = [
+                'exiturl' => (new \moodle_url('/local/edtech/path.php', [], 'mod-' . (int) $top->section))->out(false),
+                'title' => $title,
+                'step' => $step,
+                'total' => $total,
+                'percent' => (int) round(100 * $step / $total),
+                'hasprev' => (bool) $prev,
+                'prevurl' => $prev ? $prev->url->out(false) : '',
+                'hasnext' => (bool) $next,
+                'nexturl' => $next ? $next->url->out(false) : '',
+            ];
+        } catch (\Throwable $e) {
+            debugging('local_edtech bar: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            return null;
+        }
+    }
+
     /** Đầu thân trang: thanh bên (máy tính), thanh tab dưới (điện thoại) và nút quay lại. */
     public static function before_standard_top_of_body_html_generation(\core\hook\output\before_standard_top_of_body_html_generation $hook): void {
         global $PAGE, $USER, $OUTPUT;
@@ -205,8 +282,11 @@ class hook_callbacks {
                 'ispath' => $active === 'path',
                 'isboard' => $active === 'board',
                 'isprofile' => $active === 'profile',
-                'hasback' => $active === 'path' && !empty($PAGE->cm),
             ]));
+            $bar = self::activity_bar();
+            if ($bar) {
+                $hook->add_html($OUTPUT->render_from_template('local_edtech/skin_bar', $bar));
+            }
         } catch (\Throwable $e) {
             debugging('local_edtech nav: ' . $e->getMessage(), DEBUG_DEVELOPER);
         }

@@ -95,3 +95,7 @@ $string['timestamp'] = 'Mốc thời gian';
 $string['video'] = 'Video';
 $string['preview'] = 'Xem thử';
 $string['notstarted'] = 'Chưa bắt đầu';
+$string['completiononcomplete'] = 'Hoàn thành hoạt động';
+$string['completiononview'] = 'Xem video';
+$string['completionwatchtillend'] = 'Xem đến hết video';
+$string['completionpercentage'] = 'Tỉ lệ tương tác đã làm (%)';

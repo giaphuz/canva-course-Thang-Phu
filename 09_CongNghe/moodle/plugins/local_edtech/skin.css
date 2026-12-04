@@ -14,10 +14,12 @@ body.edtech-skin {
     --a-soft: #eef2ff;
     --a-shadow: 0 10px 30px -14px rgba(58, 85, 189, .35);
     --a-font: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    background:
+    background-color: var(--a-bg);
+    background-image:
         radial-gradient(900px 420px at 18% -8%, rgba(0, 192, 240, .14), transparent 70%),
-        radial-gradient(700px 380px at 86% 4%, rgba(148, 100, 255, .10), transparent 70%),
-        var(--a-bg);
+        radial-gradient(700px 380px at 86% 4%, rgba(148, 100, 255, .10), transparent 70%);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
     color: var(--a-ink);
     font-family: var(--a-font);
     padding-left: 232px;
@@ -502,37 +504,359 @@ body.edtech-skin .interactivevideo-container {
     box-shadow: var(--a-shadow);
 }
 
-/* ---------- Nút quay lại (trang hoạt động) ---------- */
-.es-back {
-    position: fixed;
-    z-index: 30;
-    top: 14px;
-    left: 252px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 14px 7px 8px;
+
+
+
+/* ---------- Nội dung bài học (.cv do giáo viên soạn): đổi sang màu và kiểu của CLB ---------- */
+body.edtech-skin:has(#region-main .cv) #page-header,
+body.edtech-skin:has(#region-main .cv) .activity-details {
+    display: none;
+}
+
+body.edtech-skin #region-main .box:has(.cv),
+body.edtech-skin #region-main .generalbox:has(.cv) {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.edtech-skin .cv {
+    max-width: 100%;
+    color: var(--a-ink);
+    font-family: var(--a-font);
+    font-size: 1.02rem;
+    line-height: 1.7;
+}
+
+body.edtech-skin .cv h2,
+body.edtech-skin .cv h3,
+body.edtech-skin .cv h4 {
+    margin-top: 0;
+    font-family: var(--a-font);
+    font-weight: 900;
+    letter-spacing: -.005em;
+}
+
+body.edtech-skin .cv-hero {
+    margin-bottom: 20px;
+    padding: 26px 30px;
+    border-radius: 26px;
+    background: linear-gradient(135deg, #3a55bd 0%, #2f86e6 55%, #00b6ea 100%);
+    box-shadow: 0 16px 34px -18px rgba(58, 85, 189, .7);
+}
+
+body.edtech-skin .cv-hero .cv-kicker {
+    color: #c6f3ff;
+    font-size: .78rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+}
+
+body.edtech-skin .cv-hero h2 {
+    margin: .25em 0 .5em;
+    color: #fff;
+    font-size: 1.75rem;
+    line-height: 1.25;
+}
+
+body.edtech-skin .cv-chips span {
+    padding: 4px 13px;
+    background: rgba(255, 255, 255, .2);
+    font-size: .84rem;
+    font-weight: 700;
+}
+
+body.edtech-skin .cv-hero p {
+    margin: 12px 0 0;
+}
+
+body.edtech-skin .cv-goal {
+    margin: 0 0 8px;
+    padding: 16px 20px;
+    border-left: 6px solid var(--a-cyan);
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--a-cyan) 11%, var(--a-card));
+}
+
+body.edtech-skin .cv-step {
+    gap: 12px;
+    margin: 34px 0 12px;
+}
+
+body.edtech-skin .cv-step b {
+    width: 38px;
+    height: 38px;
+    background: var(--a-cyan);
+    color: #07263a;
+    font-weight: 900;
+    box-shadow: 0 3px 0 var(--a-cyan-d);
+}
+
+body.edtech-skin .cv-step h3 {
+    color: var(--a-ink);
+    font-size: 1.35rem;
+}
+
+body.edtech-skin .cv-step small {
+    margin-left: 4px;
+    color: var(--a-mute);
+    font-weight: 700;
+}
+
+body.edtech-skin .cv-card {
+    margin: 12px 0;
+    padding: 16px 20px;
     border: 2px solid var(--a-line);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--a-card) 90%, transparent);
-    backdrop-filter: blur(8px);
-    color: var(--a-blue) !important;
-    font: 800 .9rem/1 var(--a-font);
-    text-decoration: none;
+    border-radius: 18px;
+    background: var(--a-card);
 }
 
-.es-back .ea-i {
-    width: 1.1em;
-    height: 1.1em;
-    transform: rotate(90deg);
-}
-
-.es-back:hover {
+body.edtech-skin .cv-scn {
+    border-color: transparent;
     background: var(--a-soft);
 }
 
-body.edtech-skin #page-header {
-    padding-top: 34px;
+body.edtech-skin .cv-ask {
+    padding: 14px 18px;
+    border: 2px dashed var(--a-cyan);
+    border-radius: 18px;
+    background: var(--a-card);
+}
+
+body.edtech-skin .cv-grid {
+    gap: 14px;
+}
+
+body.edtech-skin .cv-grid .cv-card h4 {
+    color: var(--a-blue);
+    font-size: 1.02rem;
+}
+
+body.edtech-skin .cv-pair figure svg {
+    max-width: 100%;
+    height: auto;
+    border: 2px solid var(--a-line);
+    border-radius: 16px;
+}
+
+body.edtech-skin .cv-pair figcaption {
+    color: var(--a-ink2);
+    font-weight: 700;
+}
+
+body.edtech-skin .cv-tag {
+    font-weight: 800;
+}
+
+body.edtech-skin .cv-video {
+    padding: 20px 22px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #14173f, #2a2f78);
+    color: #e6e9ff;
+}
+
+body.edtech-skin .cv-video .cv-play {
+    background: var(--a-cyan);
+    color: #07263a;
+    box-shadow: 0 3px 0 var(--a-cyan-d);
+}
+
+body.edtech-skin .cv-table {
+    overflow: hidden;
+    border-radius: 16px;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 2px solid var(--a-line);
+}
+
+body.edtech-skin .cv-table th {
+    background: var(--a-blue);
+    color: #fff;
+    font-weight: 800;
+}
+
+[data-bs-theme="dark"] body.edtech-skin .cv-table th {
+    color: #0b0a2c;
+}
+
+body.edtech-skin .cv-table td {
+    border: 0;
+    border-top: 2px solid var(--a-line);
+    background: var(--a-card);
+}
+
+body.edtech-skin .cv-table tr:nth-child(even) td {
+    background: var(--a-soft);
+}
+
+body.edtech-skin .cv-memo div {
+    border-radius: 18px;
+    background: linear-gradient(135deg, #3a55bd, #2f86e6);
+}
+
+body.edtech-skin .cv-memo div span {
+    color: #c6f3ff;
+}
+
+body.edtech-skin .cv-warn {
+    padding: 14px 18px;
+    border: 2px solid color-mix(in srgb, #f59e0b 35%, var(--a-card));
+    border-radius: 18px;
+    background: color-mix(in srgb, #f59e0b 12%, var(--a-card));
+}
+
+body.edtech-skin .cv-pro {
+    padding: 14px 18px;
+    border: 2px solid color-mix(in srgb, #8b5cf6 30%, var(--a-card));
+    border-radius: 18px;
+    background: color-mix(in srgb, #8b5cf6 10%, var(--a-card));
+}
+
+body.edtech-skin .cv-next {
+    margin-top: 22px;
+    padding: 16px 20px;
+    border: 2px solid var(--a-cyan);
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--a-cyan) 14%, var(--a-card));
+    color: var(--a-ink);
+    font-weight: 800;
+}
+
+body.edtech-skin .cv-muted,
+body.edtech-skin .cv-map {
+    color: var(--a-mute);
+}
+
+/* ---------- Thanh hoạt động: thoát, tiến độ trong bài, trước/sau ---------- */
+.es-bar {
+    position: fixed;
+    z-index: 35;
+    top: 0;
+    left: 232px;
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 64px;
+    padding: 0 28px;
+    background: color-mix(in srgb, var(--a-bg) 86%, transparent);
+    backdrop-filter: blur(12px);
+    font-family: var(--a-font);
+}
+
+.es-bar * {
+    box-sizing: border-box;
+}
+
+.es-bar a {
+    text-decoration: none;
+}
+
+.es-bar__x,
+.es-bar__btn {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 2px solid var(--a-line);
+    border-radius: 14px;
+    background: var(--a-card);
+    color: var(--a-mute) !important;
+    box-shadow: 0 4px 0 var(--a-line);
+    transition: transform .08s, box-shadow .08s, color .15s;
+}
+
+.es-bar__x:hover,
+.es-bar__btn:hover {
+    color: var(--a-blue) !important;
+}
+
+.es-bar__x:active,
+.es-bar__btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--a-line);
+}
+
+.es-bar__btn--go {
+    border-color: transparent;
+    background: var(--a-cyan);
+    color: #07263a !important;
+    box-shadow: 0 4px 0 var(--a-cyan-d);
+}
+
+.es-bar__btn--go:hover {
+    color: #07263a !important;
+    background: #20cdff;
+}
+
+.es-bar__btn.is-off {
+    opacity: .4;
+    box-shadow: none;
+}
+
+.es-flip {
+    transform: scaleX(-1);
+}
+
+.es-bar__mid {
+    display: grid;
+    flex: 1;
+    gap: 6px;
+    min-width: 0;
+}
+
+.es-bar__title {
+    overflow: hidden;
+    color: var(--a-ink2);
+    font-size: .88rem;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.es-bar__track {
+    height: 10px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--a-line);
+}
+
+.es-bar__track span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--a-cyan), #5b7bff);
+    transition: width .3s;
+}
+
+.es-bar__step {
+    flex: none;
+    color: var(--a-mute);
+    font-size: .88rem;
+    font-weight: 900;
+}
+
+.es-bar__nav {
+    display: flex;
+    flex: none;
+    gap: 8px;
+}
+
+body.edtech-has-bar #topofscroll,
+body.edtech-has-bar .main-inner,
+body.edtech-has-bar #page.drawers .main-inner {
+    padding-top: 78px;
+}
+
+body.edtech-has-bar #page-header {
+    padding-top: 0;
+}
+
+body.edtech-has-bar #page.drawers.show-drawer-right ~ .es-bar,
+body.edtech-has-bar.drawer-open-right .es-bar {
+    right: 0;
 }
 
 /* ---------- Thanh bên và thanh tab: dùng kiểu của app.css, ghim cố định ---------- */
@@ -575,9 +899,10 @@ body.edtech-skin [data-region="footer-container-popover"] {
         left: 208px !important;
     }
 
-    .es-back {
-        left: 228px;
+    .es-bar {
+        left: 208px;
     }
+
 }
 
 /* ---------- Điện thoại ---------- */
@@ -596,6 +921,29 @@ body.edtech-skin [data-region="footer-container-popover"] {
         bottom: 84px !important;
     }
 
+    .es-bar {
+        left: 0;
+        gap: 10px;
+        height: 58px;
+        padding: 0 14px;
+    }
+
+    .es-bar__step {
+        display: none;
+    }
+
+    .es-bar__x,
+    .es-bar__btn {
+        width: 38px;
+        height: 38px;
+    }
+
+    body.edtech-has-bar #topofscroll,
+    body.edtech-has-bar .main-inner,
+    body.edtech-has-bar #page.drawers .main-inner {
+        padding-top: 70px;
+    }
+
     /* Nút góp ý nằm trên thanh tab, không đè lên "Hồ sơ" */
     body.edtech-skin .edtech-fab {
         bottom: 168px !important;
@@ -612,10 +960,6 @@ body.edtech-skin [data-region="footer-container-popover"] {
         font-size: 1.35rem;
     }
 
-    .es-back {
-        left: 12px;
-        top: 10px;
-    }
 
     body.edtech-skin .que .info {
         border-right: 0;

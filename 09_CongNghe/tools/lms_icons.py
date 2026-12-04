@@ -18,7 +18,7 @@ ICONS = [
     "flame", "star", "shield", "shield-check", "medal", "trending-up", "timer", "trophy", "target", "brain",
     "party-popper", "graduation-cap", "presentation", "sparkles", "lock", "check", "sun", "moon", "monitor",
     "message-circle", "life-buoy", "bug", "hourglass", "undo-2", "circle-check", "chevron-right", "award",
-    "house", "book-open", "play", "list-checks", "pencil-ruler", "file-text", "user-round", "chart-column", "chevron-down", "arrow-right",
+    "house", "book-open", "play", "list-checks", "pencil-ruler", "file-text", "user-round", "chart-column", "chevron-down", "arrow-right", "x",
 ]
 
 symbols = []

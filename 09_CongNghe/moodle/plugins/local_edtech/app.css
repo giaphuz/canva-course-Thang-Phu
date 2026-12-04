@@ -64,10 +64,12 @@ body.edtech-app-page .edtech-footer {
     display: grid;
     grid-template-columns: 232px minmax(0, 1fr) 340px;
     min-height: 100vh;
-    background:
+    background-color: var(--a-bg);
+    background-image:
         radial-gradient(900px 420px at 18% -8%, rgba(0, 192, 240, .16), transparent 70%),
-        radial-gradient(700px 380px at 86% 4%, rgba(148, 100, 255, .12), transparent 70%),
-        var(--a-bg);
+        radial-gradient(700px 380px at 86% 4%, rgba(148, 100, 255, .12), transparent 70%);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
     color: var(--a-ink);
 }
 
@@ -407,7 +409,7 @@ body.edtech-app-page .edtech-footer {
     height: 54px;
 }
 
-.ea-ring svg {
+.ea-ring > svg {
     position: absolute;
     inset: 0;
     width: 100%;
