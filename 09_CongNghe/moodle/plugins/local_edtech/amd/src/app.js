@@ -439,8 +439,8 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
         if (chip) { chip.textContent = p.due + ' câu đến hạn'; }
         if (!p.hascard) {
             body.innerHTML = p.total
-                ? '<div class="edtech-empty is-done"><span aria-hidden="true"><svg class="edtech-i"><use href="#edt-i-party-popper"/></svg></span><p>Hết câu cần ôn rồi! ' + esc(p.nextdue || '') + '</p></div>'
-                : '<div class="edtech-empty"><span aria-hidden="true"><svg class="edtech-i"><use href="#edt-i-brain"/></svg></span><p>Làm <b>bài kiểm tra nhanh</b> trong mỗi bài học: câu hỏi sẽ vào đây để ôn lại đúng lúc sắp quên.</p></div>';
+                ? '<div class="edtech-empty is-done"><span aria-hidden="true">🎉</span><p>Hết câu cần ôn rồi! ' + esc(p.nextdue || '') + '</p></div>'
+                : '<div class="edtech-empty"><span aria-hidden="true">🧠</span><p>Làm <b>bài kiểm tra nhanh</b> trong mỗi bài học: câu hỏi sẽ vào đây để ôn lại đúng lúc sắp quên.</p></div>';
             return;
         }
         var c = p.card;
@@ -576,9 +576,9 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
                     updateStats(d);
                     if (d.justearned) {
                         Sound.sfx('streak'); confetti($('.edtech-flame') || null);
-                        toast('Giữ chuỗi thành công! ' + d.streak + ' ngày liên tiếp.', 'cheer');
+                        toast('Giữ chuỗi thành công! 🔥 ' + d.streak + ' ngày liên tiếp.', 'cheer');
                     }
-                    if (d.starsearned > 0) { Sound.sfx('star'); toast('+' + d.starsearned + ' sao từ câu hỏi trong video!', 'cheer'); }
+                    if (d.starsearned > 0) { Sound.sfx('star'); toast('+' + d.starsearned + ' ⭐ từ câu hỏi trong video!', 'cheer'); }
                     return d;
                 }).catch(function() { /* mạng chập chờn: bỏ qua nhịp này */ });
         };
@@ -712,13 +712,13 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
         wrap.setAttribute('role', 'radiogroup');
         wrap.setAttribute('aria-label', 'Bạn đăng ký với vai trò');
         var info = {
-            'học viên': ['graduation-cap', 'Vào học ngay sau khi xác nhận email.'],
-            'giáo viên': ['presentation', 'Gửi yêu cầu, ban quản trị duyệt rồi mới dạy được.']
+            'học viên': ['🎓', 'Vào học ngay sau khi xác nhận email.'],
+            'giáo viên': ['🧑‍🏫', 'Gửi yêu cầu, ban quản trị duyệt rồi mới dạy được.']
         };
         wrap.innerHTML = '<p class="edtech-roles__label">Bạn đăng ký với vai trò</p>' + opts.map(function(o) {
-            var k = o.text.toLowerCase(), d = info[k] || ['sparkles', ''];
+            var k = o.text.toLowerCase(), d = info[k] || ['✨', ''];
             return '<button type="button" role="radio" class="edtech-role" data-value="' + esc(o.value) + '" aria-checked="false">'
-                + '<span class="edtech-role__icon" aria-hidden="true"><svg class="edtech-i"><use href="#edt-i-' + d[0] + '"/></svg></span><b>' + esc(o.text) + '</b><small>' + esc(d[1]) + '</small></button>';
+                + '<span class="edtech-role__icon" aria-hidden="true">' + d[0] + '</span><b>' + esc(o.text) + '</b><small>' + esc(d[1]) + '</small></button>';
         }).join('');
         // Đưa lựa chọn vai trò lên đầu form đăng ký; nhóm "Thông tin đăng ký" cũ chỉ còn trường ẩn nên giấu luôn.
         var form = sel.closest('form');

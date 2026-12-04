@@ -19,7 +19,7 @@
     <section class="edtech-card edtech-streak" aria-labelledby="edtech-streak-title">
         <h3 id="edtech-streak-title" class="visually-hidden">Chuỗi ngày học</h3>
         <div class="edtech-streak__row">
-            <span class="edtech-flame{{#summary.earnedtoday}} is-lit{{/summary.earnedtoday}}" aria-hidden="true"><svg class="edtech-i" aria-hidden="true"><use href="#edt-i-flame"/></svg></span>
+            <span class="edtech-flame{{#summary.earnedtoday}} is-lit{{/summary.earnedtoday}}" aria-hidden="true">🔥</span>
             <div>
                 <p class="edtech-streak__num"><b data-region="edtech-streak">{{summary.streak}}</b> ngày liên tiếp</p>
                 <p class="edtech-muted">{{summary.pathlabel}} · kỷ lục {{summary.beststreak}} ngày</p>
@@ -34,14 +34,14 @@
         {{/hasthreshold}}
 
         <div class="edtech-wallet">
-            <p class="edtech-wallet__stars"><svg class="edtech-i edtech-i--star" aria-hidden="true"><use href="#edt-i-star"/></svg> <b data-region="edtech-stars">{{summary.stars}}</b> sao</p>
+            <p class="edtech-wallet__stars"><span aria-hidden="true">⭐</span> <b data-region="edtech-stars">{{summary.stars}}</b> sao</p>
             <p class="edtech-wallet__freeze" aria-label="Thẻ bảo vệ chuỗi: {{summary.freezes}} trên {{summary.maxfreezes}}">
-                <svg class="edtech-i" aria-hidden="true"><use href="#edt-i-shield"/></svg>
+                <span aria-hidden="true">🛡️</span>
                 {{#slots}}<span class="edtech-slot{{#filled}} is-filled{{/filled}}" data-region="edtech-slot"></span>{{/slots}}
             </p>
         </div>
         <button type="button" class="edtech-btn edtech-btn--soft edtech-btn--block" data-action="edtech-buyfreeze"{{^canbuy}} aria-disabled="true"{{/canbuy}}>
-            Đổi thẻ bảo vệ · {{summary.freezeprice}} <svg class="edtech-i edtech-i--star" aria-hidden="true"><use href="#edt-i-star"/></svg>
+            Đổi thẻ bảo vệ · {{summary.freezeprice}} ⭐
         </button>
         <p class="edtech-note" data-region="edtech-freeze-note">{{#freezefull}}Đang giữ tối đa {{summary.maxfreezes}} thẻ.{{/freezefull}}{{^freezefull}}{{#needsfreeze}}Còn thiếu {{needsfreeze}} sao.{{/needsfreeze}}{{^needsfreeze}}Lỡ một ngày, thẻ tự dùng.{{/needsfreeze}}{{/freezefull}}</p>
     </section>
@@ -84,10 +84,10 @@
             <ol class="edtech-lb">
                 {{#rows}}
                 <li class="edtech-lb__row{{#isme}} is-me{{/isme}}{{#top3}} is-top{{/top3}}">
-                    <span class="edtech-lb__rank">{{#medal}}<svg class="edtech-i edtech-i--medal edtech-i--rank{{medal}}" role="img" aria-label="Hạng {{medal}}"><use href="#edt-i-medal"/></svg>{{/medal}}{{^medal}}{{rank}}{{/medal}}</span>
+                    <span class="edtech-lb__rank">{{#medal}}{{medal}}{{/medal}}{{^medal}}{{rank}}{{/medal}}</span>
                     {{{avatar}}}
                     <span class="edtech-lb__name">{{name}}{{#isme}} <em>(bạn)</em>{{/isme}}</span>
-                    <span class="edtech-lb__streak" title="Chuỗi ngày học"><svg class="edtech-i" aria-hidden="true"><use href="#edt-i-flame"/></svg>{{streak}}</span>
+                    <span class="edtech-lb__streak" title="Chuỗi ngày học">🔥{{streak}}</span>
                 </li>
                 {{/rows}}
             </ol>
@@ -96,7 +96,7 @@
                 <li class="edtech-lb__row is-me">
                     <span class="edtech-lb__rank">{{rank}}</span>{{{avatar}}}
                     <span class="edtech-lb__name">{{name}} <em>(bạn)</em></span>
-                    <span class="edtech-lb__streak"><svg class="edtech-i" aria-hidden="true"><use href="#edt-i-flame"/></svg>{{streak}}</span>
+                    <span class="edtech-lb__streak">🔥{{streak}}</span>
                 </li>
             </ol>
             {{/me}}{{/hasme}}

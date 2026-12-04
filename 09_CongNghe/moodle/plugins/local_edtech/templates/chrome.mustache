@@ -6,7 +6,6 @@
 <script type="application/json" id="edtech-config">{{{configjson}}}</script>
 {{#transcriptjson}}<script type="application/json" id="edtech-transcript">{{{transcriptjson}}}</script>{{/transcriptjson}}
 
-{{> local_edtech/icons}}
 <div class="edtech-toasts" data-region="edtech-toasts" aria-live="polite" aria-atomic="false"></div>
 
 <button type="button" class="edtech-fab" data-action="edtech-feedback-toggle" aria-haspopup="dialog" aria-controls="edtech-feedback" aria-expanded="false">
@@ -62,9 +61,9 @@
     <section class="edtech-settings__group">
         <h3>Giao diện</h3>
         <div class="edtech-seg edtech-seg--3" data-region="edtech-theme" role="radiogroup" aria-label="Chế độ màu">
-            <button type="button" data-mode="light" role="radio" aria-checked="false"><svg class="edtech-i" aria-hidden="true"><use href="#edt-i-sun"/></svg> Sáng</button>
-            <button type="button" data-mode="dark" role="radio" aria-checked="false"><svg class="edtech-i" aria-hidden="true"><use href="#edt-i-moon"/></svg> Tối</button>
-            <button type="button" data-mode="auto" role="radio" aria-checked="false"><svg class="edtech-i" aria-hidden="true"><use href="#edt-i-monitor"/></svg> Theo máy</button>
+            <button type="button" data-mode="light" role="radio" aria-checked="false">☀️ Sáng</button>
+            <button type="button" data-mode="dark" role="radio" aria-checked="false">🌙 Tối</button>
+            <button type="button" data-mode="auto" role="radio" aria-checked="false">🖥️ Theo máy</button>
         </div>
         <div class="edtech-seg edtech-seg--3" data-region="edtech-font" role="radiogroup" aria-label="Cỡ chữ">
             <button type="button" data-font="md" role="radio" aria-checked="{{#fontmd}}true{{/fontmd}}{{^fontmd}}false{{/fontmd}}">A</button>

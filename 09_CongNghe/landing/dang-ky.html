@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Đăng ký học · Khoá học Canva · CLB EdTech Bách Khoa</title>
-<link rel="icon" href="assets/img/edtech-mark.png">
+<link rel="icon" href="../../06_TaiNguyenChung/ThuongHieu/Logo/edtech-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/landing.css">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../08_UXUI/DesignSystem/edtech-tokens.css">
 <script>
   // Địa chỉ Moodle của bản demo (Moodle trên WampServer, qua Tailscale). Đổi ở đây khi chuyển máy chủ.
   window.MOODLE_URL = "https://desktop-9kv485n.tail02f60b.ts.net/";
@@ -19,30 +19,78 @@
     document.documentElement.dataset.theme = t;
   })();
 </script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); font-size: 16px; line-height: 1.6; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 6px; }
+  h1, h2 { font-family: var(--font-display); margin: 0; letter-spacing: -0.03em; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .demo { background: var(--surface-2); border-bottom: 1px solid var(--border); font-size: 14px; color: var(--text-muted); padding: 10px 0; text-align: center; }
+  .demo b { color: var(--text); }
+  .top { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 800 19px var(--font-display); letter-spacing: -0.02em; }
+  .logo img { width: 30px; }
+  .back { font-size: 15px; color: var(--text-muted); text-decoration: none; }
+  .back:hover { color: var(--text); }
+  .grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; padding: 32px 0 96px; align-items: start; }
+  .eyebrow { font: var(--fw-label) var(--text-label)/1.4 var(--font-sans); color: var(--brand-text); display: inline-block; }
+  h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.02; font-weight: 800; margin: 6px 0 12px; }
+  .lede { margin: 0 0 28px; color: var(--text-muted); font-size: 17px; max-width: 48ch; }
+  form { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 28px; display: grid; gap: 20px; }
+  .field label, fieldset legend { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+  .field small { display: block; font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+  .field input[type=text], .field input[type=email] { width: 100%; height: 50px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); padding: 0 14px; font-size: 16px; transition: border-color .16s, box-shadow .16s; }
+  .field input::placeholder { color: var(--text-muted); opacity: .8; }
+  .field input:focus { outline: none; border-color: var(--focus-ring); box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus-ring) 22%, transparent); }
+  .field.err input { border-color: var(--danger); }
+  .msg { display: none; font-size: 13px; color: var(--danger); margin-top: 6px; font-weight: 600; }
+  .field.err .msg { display: block; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 99px; border: 1px solid var(--border-strong); background: var(--surface); cursor: pointer; font-size: 15px; font-weight: 500; margin: 0; transition: background-color .16s, border-color .16s; }
+  .chips input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .chips label:has(input:checked) { background: var(--brand-soft); border-color: var(--brand-text); color: var(--brand-text); font-weight: 600; }
+  .chips label:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--text-muted); }
+  .consent input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--teal-800); flex: none; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 24px; border-radius: 12px; font-weight: 700; font-size: 16px; border: 1px solid var(--primary-edge); background: var(--primary); color: var(--on-primary); box-shadow: 0 3px 0 var(--primary-edge); cursor: pointer; text-decoration: none; transition: background-color .16s, transform .16s; }
+  .btn:hover { background: var(--primary-hover); }
+  .btn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--primary-edge); }
+  .btn svg { width: 18px; height: 18px; }
+  .side { position: relative; padding: 28px; border-radius: 18px; background: var(--brand-soft); }
+  .side h2 { font-size: 26px; font-weight: 800; }
+  .side ol { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 14px; counter-reset: s; }
+  .side li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; gap: 14px; }
+  .side li::before { content: counter(s); width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font: 800 18px var(--font-display); background: var(--surface); color: var(--brand-text); }
+  .side li b { display: block; }
+  .side li span { font-size: 14px; color: var(--text-muted); }
+  .side img { width: 150px; margin: 18px 0 -10px auto; rotate: 6deg; }
+  .done { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 32px; text-align: left; }
+  .done.show { display: block; animation: pop .5s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes pop { from { opacity: 0; scale: .96; } to { opacity: 1; scale: 1; } }
+  .done img { width: 150px; margin-bottom: 8px; }
+  .done h2 { font-size: 34px; font-weight: 800; }
+  .done p { color: var(--text-muted); }
+  .done .note { font-size: 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); margin: 18px 0 22px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; gap: 28px; } .side img { display: none; } }
+  @media (max-width: 560px) { .wrap { padding: 0 16px; } form, .side, .done { padding: 20px; } .btn { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .done.show { animation: none; } }
+</style>
 </head>
 <body>
-<!--ICONS--><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol><symbol id="i-award" viewBox="0 0 24 24"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" /> <circle cx="12" cy="8" r="6" /></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol><symbol id="i-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /></symbol><symbol id="i-graduation-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol><symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /></symbol><symbol id="i-list-checks" viewBox="0 0 24 24"><path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /></symbol><symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol><symbol id="i-move-horizontal" viewBox="0 0 24 24"><path d="m18 8 4 4-4 4" /> <path d="M2 12h20" /> <path d="m6 8-4 4 4 4" /></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /> <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></symbol><symbol id="i-pencil-ruler" viewBox="0 0 24 24"><path d="M13 7 8.7 2.7a2.41 2.41 0 0 0-3.4 0L2.7 5.3a2.41 2.41 0 0 0 0 3.4L7 13" /> <path d="m8 6 2-2" /> <path d="m18 16 2-2" /> <path d="m17 11 4.3 4.3c.94.94.94 2.46 0 3.4l-2.6 2.6c-.94.94-2.46.94-3.4 0L11 17" /> <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-presentation" viewBox="0 0 24 24"><path d="M2 3h20" /> <path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /> <path d="m7 21 5-5 5 5" /></symbol><symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol><symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" /></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /> <path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /> <path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /> <path d="M4 22h16" /> <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /> <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol></svg><!--/ICONS-->
-<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<div class="demo"><b>Bản demo.</b> Thông tin bạn nhập không được gửi hay lưu ở đâu cả.</div>
+<div class="wrap top">
+  <a class="logo" href="index.html"><img src="../../06_TaiNguyenChung/ThuongHieu/Logo/edtech-mark.png" alt="">EdTech</a>
+  <a class="back" href="index.html">← Về trang giới thiệu</a>
+</div>
 
-<header class="nav">
-  <div class="nav-in">
-    <a class="brand" href="index.html" aria-label="EdTech, về trang giới thiệu"><img src="assets/img/logo-edtech-bach-khoa.png" alt="CLB EdTech Bách Khoa" width="112" height="52"></a>
-    <span class="nav-sep" aria-hidden="true"></span>
-    <span class="nav-tag">Khoá Canva</span>
-    <nav class="nav-links" aria-label="Điều hướng"><a href="index.html"><svg class="i" aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-arrow-left"/></svg> Về trang giới thiệu</a></nav>
-    <button class="icon-btn" id="themeBtn" aria-label="Đổi chế độ sáng / tối">
-      <svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg>
-      <svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg>
-    </button>
-  </div>
-</header>
-
-<div class="demo-note"><svg class="i" aria-hidden="true"><use href="#i-shield-check"/></svg><span><b>Bản demo.</b> Thông tin bạn nhập không được gửi hay lưu ở đâu cả.</span></div>
-
-<main id="main" class="signup">
-  <section class="panel">
-    <div class="label">Miễn phí, chỉ mất một phút</div>
-    <h1>đăng ký học canva cùng edtech</h1>
+<main class="wrap grid">
+  <div>
+    <span class="eyebrow">miễn phí, chỉ mất một phút</span>
+    <h1>Đăng ký học Canva cùng EdTech</h1>
     <p class="lede">Điền tên và email để nhận tài khoản vào lớp học. Bài đầu tiên là bài tự kiểm tra khoảng 12 phút để biết bạn nên bắt đầu từ đâu.</p>
 
     <form id="form" novalidate>
@@ -50,13 +98,13 @@
         <label for="name">Họ và tên</label>
         <input type="text" id="name" name="name" autocomplete="name" placeholder="Nguyễn Minh Anh" required>
         <small>Dùng để in lên chứng nhận nếu bạn hoàn thành khoá.</small>
-        <span class="msg" role="alert"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Bạn điền họ tên giúp mình nhé.</span>
+        <span class="msg" role="alert">Bạn điền họ tên giúp mình nhé.</span>
       </div>
       <div class="field" id="f-email">
         <label for="email">Email</label>
         <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder="ban@email.com" required>
         <small>Tài khoản vào lớp và kết quả thử thách sẽ gửi về email này.</small>
-        <span class="msg" role="alert"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Email chưa đúng định dạng, ví dụ: ban@email.com</span>
+        <span class="msg" role="alert">Email chưa đúng định dạng, ví dụ: ban@email.com</span>
       </div>
       <fieldset>
         <legend>Bạn đang là</legend>
@@ -67,7 +115,7 @@
         </div>
       </fieldset>
       <fieldset>
-        <legend>Bạn hay cần làm gì nhất? <span style="font-weight:600;color:var(--text-muted)">(chọn bao nhiêu cũng được)</span></legend>
+        <legend>Bạn hay cần làm gì nhất? <span style="font-weight:400;color:var(--text-muted)">(chọn bao nhiêu cũng được)</span></legend>
         <div class="chips">
           <label><input type="checkbox" name="need" value="slide">Slide thuyết trình</label>
           <label><input type="checkbox" name="need" value="poster">Poster, ấn phẩm CLB</label>
@@ -77,46 +125,32 @@
         </div>
       </fieldset>
       <label class="consent"><input type="checkbox" id="consent">Mình đồng ý nhận email về khoá học từ CLB EdTech Bách Khoa. Có thể huỷ bất cứ lúc nào.</label>
-      <button class="btn btn-primary" type="submit">Đăng ký học miễn phí <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+      <button class="btn" type="submit">Đăng ký học miễn phí <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </form>
 
     <div class="done" id="done" role="status" aria-live="polite" tabindex="-1">
-      <img src="assets/img/frog-cheer.webp" alt="" width="130" height="130">
+      <img src="../../06_TaiNguyenChung/ThuongHieu/LinhVat/Sticker/frog-cheer.png" alt="">
       <h2 id="doneTitle">Đăng ký xong rồi!</h2>
       <p>Bước tiếp theo: vào lớp học trên Moodle và làm bài tự kiểm tra đầu vào.</p>
       <div class="note">Đây là bản demo nên chưa có tài khoản thật được tạo. Khi khoá mở, tài khoản vào lớp sẽ được gửi về email bạn vừa nhập.</div>
-      <a class="btn btn-primary" id="goMoodle" href="#">Vào lớp học <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      <a class="btn" id="goMoodle" href="#">Vào lớp học <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
-  </section>
+  </div>
 
-  <aside class="panel dark">
-    <div class="label">Sau khi đăng ký</div>
-    <h2>Bốn bước tiếp theo</h2>
-    <ol class="side-steps">
-      <li><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></span><div><b>Nhận email có tài khoản</b><span>Đăng nhập lớp học trên Moodle bằng email của bạn.</span></div></li>
-      <li><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-timer"/></svg></span><div><b>Làm bài tự kiểm tra (12 phút)</b><span>Đạt từ 70 điểm thì bỏ qua Module 0.</span></div></li>
-      <li><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-book-open"/></svg></span><div><b>Học theo nhịp của bạn</b><span>10 bài, mỗi bài 10–14 phút, có file mẫu để làm theo.</span></div></li>
-      <li><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-graduation-cap"/></svg></span><div><b>Làm thử thách cuối khoá</b><span>Một infographic của riêng bạn, nhận chứng nhận của CLB.</span></div></li>
+  <aside class="side">
+    <h2>Sau khi đăng ký</h2>
+    <ol>
+      <li><div><b>Nhận email có tài khoản</b><span>Đăng nhập lớp học trên Moodle bằng email của bạn.</span></div></li>
+      <li><div><b>Làm bài tự kiểm tra (12 phút)</b><span>Đạt từ 70 điểm thì bỏ qua Module 0.</span></div></li>
+      <li><div><b>Học theo nhịp của bạn</b><span>10 bài, mỗi bài 10–14 phút, có file mẫu để làm theo.</span></div></li>
+      <li><div><b>Làm thử thách cuối khoá</b><span>Một infographic của riêng bạn, nhận chứng nhận của CLB.</span></div></li>
     </ol>
-    <img class="side-frog" src="assets/img/frog-letter.webp" alt="" width="140" height="140">
+    <img src="../../06_TaiNguyenChung/ThuongHieu/LinhVat/Sticker/frog-letter.png" alt="">
   </aside>
 </main>
 
-<footer>
-  <div class="foot">
-    <a class="brand" href="index.html"><img src="assets/img/logo-edtech-bach-khoa.png" alt="CLB EdTech Bách Khoa" width="112" height="52"></a>
-    <nav aria-label="Mạng xã hội"><a href="https://www.facebook.com/edtech.hust" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@edtechbk" rel="noopener">TikTok</a></nav>
-  </div>
-  <p class="disclaimer">Trang demo. Khoá học do CLB EdTech Bách Khoa thực hiện, không do Canva bảo trợ. Phông chữ: Nunito (SIL OFL) và Feather Bold từ <a href="http://www.onlinewebfonts.com/fonts" rel="noopener">Web Fonts</a> (CC BY 4.0). Biểu tượng: <a href="https://lucide.dev" rel="noopener">Lucide</a> (ISC).</p>
-</footer>
-
 <script>
 (() => {
-  const root = document.documentElement;
-  document.getElementById("themeBtn").addEventListener("click", () => {
-    const next = root.dataset.theme === "dark" ? "light" : "dark";
-    root.dataset.theme = next; try { localStorage.setItem("edtech-theme", next); } catch (e) {}
-  });
   const form = document.getElementById("form"), done = document.getElementById("done");
   const name = document.getElementById("name"), email = document.getElementById("email");
   document.getElementById("goMoodle").href = window.MOODLE_URL;

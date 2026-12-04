@@ -52,8 +52,8 @@ echo html_writer::div(
     html_writer::tag('h2', 'Chào ' . s($USER->firstname) . '! Bạn tham gia với vai trò nào?') .
     html_writer::tag('p', 'Chọn một lần, sau này ban quản trị có thể đổi giúp bạn.', ['class' => 'edtech-muted']) .
     html_writer::div(
-        $card('student', '<svg class="edtech-i" aria-hidden="true"><use href="#edt-i-graduation-cap"/></svg>', 'Học viên', 'Vào học ngay.') .
-        $card('teacher', '<svg class="edtech-i" aria-hidden="true"><use href="#edt-i-presentation"/></svg>', 'Giáo viên', 'Gửi yêu cầu, ban quản trị duyệt rồi mới dạy được.'),
+        $card('student', '🎓', 'Học viên', 'Vào học ngay.') .
+        $card('teacher', '🧑‍🏫', 'Giáo viên', 'Gửi yêu cầu, ban quản trị duyệt rồi mới dạy được.'),
         'edtech-roles'),
     'edtech-center');
 echo $OUTPUT->footer();
