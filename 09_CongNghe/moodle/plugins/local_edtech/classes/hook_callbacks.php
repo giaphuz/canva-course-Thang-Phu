@@ -119,6 +119,13 @@ class hook_callbacks {
             }
             $PAGE->requires->css(new \moodle_url('/local/edtech/app.css', ['v' => @filemtime(__DIR__ . '/../app.css')]));
             $PAGE->requires->css(new \moodle_url('/local/edtech/skin.css', ['v' => @filemtime(__DIR__ . '/../skin.css')]));
+            $pagecm = $PAGE->cm;
+            if ($pagecm && $pagecm->modname === 'page') {
+                $PAGE->requires->js(new \moodle_url('/local/edtech/lesson.js', ['v' => @filemtime(__DIR__ . '/../lesson.js')]));
+            }
+            if ($pagecm && $pagecm->modname === 'interactivevideo') {
+                $PAGE->requires->js(new \moodle_url('/local/edtech/video.js', ['v' => @filemtime(__DIR__ . '/../video.js')]));
+            }
         }
         if (!isloggedin() || isguestuser() || is_siteadmin() || \core\session\manager::is_loggedinas()) {
             return;

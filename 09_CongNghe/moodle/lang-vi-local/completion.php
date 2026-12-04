@@ -10,3 +10,4 @@ $string['completionusegrade_desc'] = 'Có điểm';
 $string['failed'] = 'Chưa đạt';
 $string['done'] = 'Xong';
 $string['todo'] = 'Cần làm';
+$string['completeactivity'] = 'Hoàn thành hoạt động này';

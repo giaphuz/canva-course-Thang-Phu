@@ -157,6 +157,22 @@ body.edtech-skin .stickyfooter a {
 body.edtech-skin #region-main .tertiary-navigation {
     display: none;
 }
+/* Diễn đàn: giữ nút "Thêm chủ đề thảo luận mới" để học viên đăng bài. */
+body.edtech-skin.path-mod-forum #region-main .tertiary-navigation {
+    display: block;
+    margin: 0 0 16px;
+}
+body.edtech-skin.path-mod-forum #region-main .tertiary-navigation .navitem-divider,
+body.edtech-skin.path-mod-forum #region-main .tertiary-navigation .urlselect,
+body.edtech-skin.path-mod-forum #region-main .tertiary-navigation .singleselect {
+    display: none;
+}
+body.edtech-skin.path-mod-forum #region-main .tertiary-navigation .navitem .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 22px;
+}
 
 body.edtech-skin #region-main .box.quizinfo,
 body.edtech-skin #region-main .box.py-3 {
@@ -975,4 +991,155 @@ body.edtech-skin [data-region="footer-container-popover"] {
     body.edtech-skin * {
         transition: none !important;
     }
+}
+
+/* ---- Trang đọc chia từng bước (lesson.js) ---- */
+body.edtech-skin .cv-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    gap: 8px;
+    margin: 18px 0 6px;
+    padding: 8px;
+    overflow-x: auto;
+    border: 2px solid var(--a-line);
+    border-radius: 20px;
+    background: var(--a-card);
+    scrollbar-width: none;
+}
+
+body.edtech-skin.edtech-has-bar .cv-tabs {
+    top: 64px;
+}
+
+body.edtech-skin .cv-tab {
+    display: inline-flex;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--a-mute);
+    font: 800 .95rem/1 var(--a-font);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+body.edtech-skin .cv-tab span {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--a-soft);
+    color: var(--a-ink2);
+    font-size: .85rem;
+}
+
+body.edtech-skin .cv-tab.is-done span {
+    background: var(--a-cyan);
+    color: #07263a;
+}
+
+body.edtech-skin .cv-tab.is-on {
+    background: color-mix(in srgb, var(--a-cyan) 16%, var(--a-card));
+    color: var(--a-blue);
+    box-shadow: inset 0 0 0 2px var(--a-cyan);
+}
+
+body.edtech-skin .cv-tab.is-on span {
+    background: var(--a-blue);
+    color: #fff;
+}
+
+body.edtech-skin .cv-pane[hidden] {
+    display: none;
+}
+
+body.edtech-skin .cv-pane > .cv-step {
+    margin-top: 22px;
+}
+
+body.edtech-skin .cv-pane-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+    margin: 28px 0 8px;
+}
+
+body.edtech-skin .cv-tick {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--a-blue);
+    cursor: pointer;
+}
+
+body.edtech-skin .cv-hero .cv-chips {
+    margin-top: 10px;
+}
+
+body.edtech-skin .cv-plain > .cv-head {
+    margin-bottom: 8px;
+}
+
+body.edtech-skin .cv-plain .cv-pane > h3:first-child,
+body.edtech-skin .cv-plain .cv-pane > h2:first-child,
+body.edtech-skin .cv-plain .cv-pane > h4:first-child {
+    margin: 22px 0 12px;
+    color: var(--a-blue);
+    font-size: 1.3rem;
+}
+
+@media (max-width: 767.98px) {
+    body.edtech-skin .cv-tab b {
+        display: none;
+    }
+
+    body.edtech-skin .cv-tab.is-on b {
+        display: inline;
+    }
+
+    body.edtech-skin .cv-pane-nav .btn {
+        flex: 1 1 100%;
+    }
+}
+
+/* Diễn đàn: bỏ ô tìm kiếm và nút trợ giúp cho gọn. */
+body.edtech-skin.path-mod-forum #region-main > .box form[role="search"],
+body.edtech-skin.path-mod-forum #region-main .simplesearchform,
+body.edtech-skin.path-mod-forum #region-main .search-input-wrapper {
+    display: none;
+}
+
+/* Trang đọc tự hoàn thành khi mở: không cần khung "Điều kiện hoàn thành: Xem". */
+body.edtech-skin.path-mod-page .activity-details,
+body.edtech-skin.path-mod-page [data-region="activity-information"] {
+    display: none;
+}
+
+/* Toàn màn hình dự phòng cho video tương tác (video.js) khi Fullscreen API không dùng được. */
+body.edt-fs-on {
+    overflow: hidden;
+}
+
+#wrapper.edt-fs {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483000 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    margin: 0 !important;
+    background: #000;
+}
+
+#wrapper.edt-fs #video-wrapper {
+    height: calc(100% - 56px);
 }
