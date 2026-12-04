@@ -1,20 +1,30 @@
 {{!
     @template local_edtech/authpanel
 
-    Khung Đăng nhập | Đăng ký trượt ra trên trang giới thiệu khoá. Một khung, hai tab.
+    Popup Đăng nhập | Đăng ký ở giữa màn hình. Máy tính: 2 cột (ếch Tếch + lợi ích | form). Điện thoại: 1 cột.
 }}
 <div class="ea" id="edtech-auth" data-open="{{open}}" data-course="{{courseurl}}" hidden>
     <div class="ea__backdrop" data-ea-close></div>
-    <section class="ea__sheet" role="dialog" aria-modal="true" aria-labelledby="ea-title">
-        <header class="ea__head">
-            <img class="ea__frog" src="{{frog}}" alt="" width="84" height="84"
-                 data-wave="{{frog}}" data-back="{{frogback}}" data-cheer="{{frogcheer}}" data-letter="{{frogletter}}">
-            <div class="ea__say" aria-live="polite">{{#issignup}}Chọn vai trò rồi tạo tài khoản nhé!{{/issignup}}{{^issignup}}Chào bạn! Vào học tiếp nào.{{/issignup}}</div>
-            <button type="button" class="ea__x" data-ea-close aria-label="Đóng">
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"/></svg>
-            </button>
-        </header>
-        <h2 id="ea-title" class="ea__title">Khoá học Canva · CLB EdTech Bách Khoa</h2>
+    <section class="ea__dialog" role="dialog" aria-modal="true" aria-labelledby="ea-title">
+        <button type="button" class="ea__x" data-ea-close aria-label="Đóng">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"/></svg>
+        </button>
+        <aside class="ea__aside">
+            <p class="ea__brand"><img src="pix/logo-mark.png" alt="" width="28" height="24">CLB EdTech Bách Khoa</p>
+            <div class="ea__stage">
+                <div class="ea__say" aria-live="polite">{{#issignup}}Chọn vai trò rồi tạo tài khoản nhé!{{/issignup}}{{^issignup}}Chào bạn! Vào học tiếp nào.{{/issignup}}</div>
+                <img class="ea__frog" src="{{frog}}" alt="" width="200" height="200"
+                     data-wave="{{frog}}" data-back="{{frogback}}" data-cheer="{{frogcheer}}" data-letter="{{frogletter}}">
+            </div>
+            <ul class="ea__perks">
+                <li><span><b>10 bài ngắn</b>, mỗi bài ra một sản phẩm</span></li>
+                <li><span><b>Video tương tác</b>, có lời thoại bên cạnh</span></li>
+                <li><span><b>Chứng nhận</b> của CLB khi hoàn thành</span></li>
+            </ul>
+            <p class="ea__free">Miễn phí · học online</p>
+        </aside>
+        <div class="ea__main">
+        <h2 id="ea-title" class="ea__title">Khoá học Canva</h2>
 
         <div class="ea__tabs" role="tablist" aria-label="Đăng nhập hoặc đăng ký">
             <button type="button" role="tab" id="ea-tab-login" aria-controls="ea-login" aria-selected="{{^issignup}}true{{/issignup}}{{#issignup}}false{{/issignup}}" data-ea-tab="login">Đăng nhập</button>
@@ -102,6 +112,7 @@
                 <p class="ea__note">Miễn phí. Không cần xác nhận email. Bạn có thể bổ sung thông tin cá nhân sau trong khoá học.</p>
             </form>
             <p class="ea__switch">Đã có tài khoản? <button type="button" class="ea__link" data-ea-tab="login">Đăng nhập</button></p>
+        </div>
         </div>
     </section>
 </div>

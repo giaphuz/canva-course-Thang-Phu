@@ -3,7 +3,7 @@
   "use strict";
   var root = document.getElementById("edtech-auth");
   if (!root) { return; }
-  var sheet = root.querySelector(".ea__sheet");
+  var sheet = root.querySelector(".ea__dialog");
   var tabs = root.querySelector(".ea__tabs");
   var frog = root.querySelector(".ea__frog");
   var say = root.querySelector(".ea__say");
@@ -23,7 +23,7 @@
     root.querySelectorAll("[role=tabpanel]").forEach(function (p) { p.hidden = p.id !== "ea-" + name; });
     pose("wave", name === "signup" ? "Chọn vai trò rồi tạo tài khoản nhé!" : "Chào bạn! Vào học tiếp nào.");
     if (focus) {
-      var f = root.querySelector("#ea-" + name + " input:not([type=hidden]):not([tabindex='-1'])");
+      var f = root.querySelector("#ea-" + name + " input:not([type=hidden]):not([type=radio]):not([tabindex='-1'])");
       if (f) { setTimeout(function () { f.focus(); }, 80); }
     }
   }
@@ -32,7 +32,8 @@
     lastFocus = document.activeElement;
     root.hidden = false;
     document.body.classList.add("ea-lock");
-    requestAnimationFrame(function () { root.classList.add("is-open"); });
+    void root.offsetWidth; // ép trình duyệt vẽ trạng thái đóng trước để có hiệu ứng mở (không phụ thuộc requestAnimationFrame).
+    root.classList.add("is-open");
     tab(name || "login", true);
   }
 
