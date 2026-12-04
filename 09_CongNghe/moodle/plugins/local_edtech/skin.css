@@ -63,6 +63,13 @@ body.edtech-skin:not(#page-mod-quiz-attempt):not(#page-mod-quiz-review) #page.dr
     margin-right: 0 !important;
 }
 
+/* Ngăn mục lục khoá của Moodle đã bị ẩn: dù trình duyệt nhớ "đang mở" cũng không được đẩy nội dung lệch sang phải */
+body.edtech-skin #page.drawers,
+body.edtech-skin #page.drawers.show-drawer-left {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+}
+
 body.edtech-skin #page.drawers,
 body.edtech-skin #page {
     margin-top: 0;
@@ -75,7 +82,7 @@ body.edtech-skin .main-inner,
 body.edtech-skin #page.drawers .main-inner {
     max-width: 920px;
     margin: 0 auto;
-    padding: 28px 28px 70px;
+    padding: 28px 28px 120px;
     background: transparent;
 }
 
@@ -1258,3 +1265,105 @@ body.edtech-skin .cv-tick,body.edtech-skin .checklist input[type=checkbox]{width
 /* Chừa chỗ cho thanh trên cố định: không để tiêu đề trang nằm dưới thanh. */
 body.edtech-skin.edtech-has-bar #topofscroll{padding-top:76px !important}
 @media (max-width:640px){body.edtech-skin.edtech-has-bar #topofscroll{padding-top:72px !important}}
+
+/* Video, SCORM, H5P: viên thuốc Trước/Tiếp theo nằm dưới nội dung, không đè lên thanh điều khiển video */
+body.edtech-skin.path-mod-interactivevideo .stickyfooter,
+body.edtech-skin.path-mod-scorm .stickyfooter,
+body.edtech-skin.path-mod-h5pactivity .stickyfooter {
+    position: static !important;
+    left: auto !important;
+    padding: 18px 0 !important;
+    text-align: center;
+}
+
+/* Điện thoại: nút Góp ý không che nút Tiếp theo */
+@media (max-width: 860px) {
+    body.edtech-skin:not(.path-mod-interactivevideo):not(.path-mod-scorm):not(.path-mod-h5pactivity):has(.stickyfooter) .edtech-fab {
+        bottom: 232px !important;
+    }
+
+    body.edtech-skin.path-mod-interactivevideo .stickyfooter,
+    body.edtech-skin.path-mod-scorm .stickyfooter,
+    body.edtech-skin.path-mod-h5pactivity .stickyfooter {
+        padding: 12px 70px 12px 12px !important;
+    }
+
+    body.edtech-skin.path-mod-interactivevideo .stickyfooter .course-linear-navigation-link,
+    body.edtech-skin.path-mod-scorm .stickyfooter .course-linear-navigation-link,
+    body.edtech-skin.path-mod-h5pactivity .stickyfooter .course-linear-navigation-link {
+        padding: 0 10px;
+        font-size: .9rem;
+    }
+
+    body.edtech-skin.path-mod-interactivevideo .stickyfooter .course-linear-navigation-footer-content,
+    body.edtech-skin.path-mod-scorm .stickyfooter .course-linear-navigation-footer-content,
+    body.edtech-skin.path-mod-h5pactivity .stickyfooter .course-linear-navigation-footer-content {
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 100%;
+        border-radius: 26px;
+    }
+}
+
+/* Điện thoại: bảng xếp hạng không bẻ chữ tiêu đề cột */
+@media (max-width: 860px) {
+    body#page-local-edtech-leaderboard table th,
+    body#page-local-edtech-leaderboard table td {
+        padding: 8px 5px !important;
+        font-size: .72rem !important;
+        letter-spacing: 0 !important;
+        white-space: nowrap;
+    }
+
+    body#page-local-edtech-leaderboard table td:nth-child(2) {
+        white-space: normal;
+        min-width: 84px;
+    }
+}
+
+@media (max-width: 860px) {
+    body#page-local-edtech-leaderboard table img,
+    body#page-local-edtech-leaderboard table .userinitials {
+        display: none !important;
+    }
+
+    body#page-local-edtech-leaderboard table th,
+    body#page-local-edtech-leaderboard table td {
+        padding: 8px 3px !important;
+        font-size: .66rem !important;
+    }
+
+    body#page-local-edtech-leaderboard .card,
+    body#page-local-edtech-leaderboard .card-body {
+        padding-inline: 8px;
+    }
+}
+
+@media (max-width: 860px) {
+    body#page-local-edtech-leaderboard table th {
+        white-space: normal;
+        word-break: keep-all;
+        font-size: .6rem !important;
+        line-height: 1.2;
+    }
+
+    body#page-local-edtech-leaderboard .card,
+    body#page-local-edtech-leaderboard .card-body,
+    body#page-local-edtech-leaderboard .edtech-lb--me {
+        padding-inline: 2px;
+    }
+
+    body#page-local-edtech-leaderboard table {
+        width: 100%;
+        margin: 0;
+    }
+}
+
+@media (max-width: 860px) {
+    body#page-local-edtech-leaderboard table th {
+        overflow-wrap: normal !important;
+        word-break: normal !important;
+        padding-inline: 2px !important;
+        font-size: .56rem !important;
+    }
+}

@@ -149,9 +149,9 @@ class observer {
     }
 
     /**
-     * Nộp bài kiểm tra: mỗi câu vào bộ ôn tập; câu đúng ở lần làm đầu được +10 sao, đúng hết +10 sao nữa.
+     * Nộp bài kiểm tra: mỗi câu vào bộ ôn tập (độ khó chọn ở trang xem lại bài); câu đúng ở lần làm đầu được +10 sao, đúng hết +10 sao nữa.
      */
-    public static function quiz_submitted(\mod_quiz\event\attempt_submitted $event): void {
+    public static function quiz_submitted(\mod_quiz\event\attempt_graded $event): void {
         global $DB, $CFG;
         require_once($CFG->libdir . '/questionlib.php');
         $attempt = $DB->get_record('quiz_attempts', ['id' => $event->objectid]);
@@ -181,7 +181,7 @@ class observer {
                 $correct++;
             }
             if (in_array($question->get_type_name(), ['multichoice', 'truefalse'], true)) {
-                srs::add_card($userid, (int) $question->id, $ok);
+                srs::add_card($userid, (int) $question->id, $ok, srs::SRC_QUIZ);
             }
             if ($ok && $first && state::award_stars($userid, util::stars_per_correct(), 'quizq', (int) $question->id)) {
                 $earned += util::stars_per_correct();
@@ -194,7 +194,7 @@ class observer {
         if ($earned > 0) {
             self::queue_toast($userid, "+{$earned} sao từ " . format_string($quiz->name) . ($correct === $total ? ' · đúng hết, giỏi quá!' : ''));
         } else if (!$first) {
-            self::queue_toast($userid, 'Làm lại để nhớ lâu hơn. Sao chỉ tính ở lần làm đầu, còn câu sai đã vào ô Ôn tập nhanh.');
+            self::queue_toast($userid, 'Làm lại để nhớ lâu hơn. Sao chỉ tính ở lần làm đầu; lịch ôn giữ nguyên, câu cần ôn nằm ở mục Ôn tập.');
         }
     }
 

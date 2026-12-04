@@ -21,12 +21,12 @@ $observers = [
     ['eventname' => '\core\event\user_created', 'callback' => '\local_edtech\observer::user_created'],
     // Đăng nhập: giữ chuỗi cho lộ trình không giới hạn, đưa học viên thẳng vào khoá.
     ['eventname' => '\core\event\user_loggedin', 'callback' => '\local_edtech\observer::user_loggedin'],
-    // Nộp bài kiểm tra: cộng sao (chỉ lần làm đầu), đưa câu hỏi vào bộ ôn tập.
-    ['eventname' => '\mod_quiz\event\attempt_submitted', 'callback' => '\local_edtech\observer::quiz_submitted'],
+    // Chấm xong bài kiểm tra (sau khi nộp mới có điểm từng câu): cộng sao (chỉ lần làm đầu), đưa câu hỏi vào bộ ôn tập (độ khó chọn ở trang xem lại bài).
+    ['eventname' => '\mod_quiz\event\attempt_graded', 'callback' => '\local_edtech\observer::quiz_submitted'],
     // Chọn lộ trình qua hoạt động "Chọn lộ trình" (mod_choice).
     ['eventname' => '\mod_choice\event\answer_created', 'callback' => '\local_edtech\observer::choice_answered'],
     ['eventname' => '\mod_choice\event\answer_deleted', 'callback' => '\local_edtech\observer::choice_answered'],
-    // Học viên mới được ghi danh: mở sẵn cột phải (ô ôn tập, chuỗi, bảng xếp hạng).
+    // Học viên mới được ghi danh: mở sẵn hai cột của giao diện Moodle gốc.
     ['eventname' => '\core\event\user_enrolment_created', 'callback' => '\local_edtech\observer::user_enrolled'],
     // Đăng xuất: xoá mã "Giữ tôi đăng nhập".
     ['eventname' => '\core\event\user_loggedout', 'callback' => '\local_edtech\observer::user_loggedout'],

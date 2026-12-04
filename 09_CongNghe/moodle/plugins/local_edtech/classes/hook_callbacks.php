@@ -103,12 +103,17 @@ class hook_callbacks {
         if (optional_param('classic', 0, PARAM_BOOL)) {
             $SESSION->edtech_classic = true;
         }
-        if (isloggedin() && !isguestuser() && empty($SESSION->edtech_classic)) {
+        if (isloggedin() && !isguestuser()) {
             $maincourse = !empty($PAGE->course->id) && (int) $PAGE->course->id === util::courseid();
             // r.php là trang "chưa mở khoá" của một hoạt động: để nguyên, không đẩy về Tổng quan.
             $coursehome = $maincourse && $pagetype === 'course-view-' . $PAGE->course->format && !$PAGE->user_is_editing()
                 && strpos((string) $PAGE->url->get_path(false), '/r.php') === false;
-            if ($pagetype === 'site-index' || $pagetype === 'my-index' || $coursehome) {
+            // "Bảng điều khiển" của Moodle: học viên luôn về Tổng quan; quản trị viên và giáo viên giữ Bảng điều khiển gốc
+            // (khoá nằm trong "Tổng quan về khoá học" vì họ đã được ghi danh).
+            // Trang chủ và trang khoá chỉ chuyển khi chưa vào chế độ xem kiểu Moodle gốc.
+            $classic = !empty($SESSION->edtech_classic);
+            $student = $pagetype === 'my-index' && util::is_student((int) $USER->id);
+            if ($student || (!$classic && ($pagetype === 'site-index' || $coursehome))) {
                 redirect(new \moodle_url('/local/edtech/home.php'));
             }
         }
@@ -274,6 +279,8 @@ class hook_callbacks {
             $active = 'path';
             if (strpos($path, '/local/edtech/leaderboard.php') !== false) {
                 $active = 'board';
+            } else if (strpos($path, '/local/edtech/review.php') !== false) {
+                $active = 'review';
             } else if (strpos($path, '/local/edtech/profile.php') !== false || preg_match('~/user/profile\.php$~', $path)) {
                 $active = 'profile';
             }
@@ -281,12 +288,14 @@ class hook_callbacks {
             $hook->add_html($sprite . $OUTPUT->render_from_template('local_edtech/skin_nav', [
                 'homeurl' => (new \moodle_url('/local/edtech/home.php'))->out(false),
                 'pathurl' => (new \moodle_url('/local/edtech/path.php'))->out(false),
+                'reviewurl' => (new \moodle_url('/local/edtech/review.php'))->out(false),
                 'boardurl' => (new \moodle_url('/local/edtech/leaderboard.php'))->out(false),
                 'profileurl' => (new \moodle_url('/local/edtech/profile.php'))->out(false),
                 'logouturl' => (new \moodle_url('/login/logout.php', ['sesskey' => sesskey()]))->out(false),
                 'logo' => (new \moodle_url('/local/edtech/pix/logo-full.png'))->out(false),
                 'frogside' => util::frog_anim_url('idle'),
                 'ispath' => $active === 'path',
+                'isreview' => $active === 'review',
                 'isboard' => $active === 'board',
                 'isprofile' => $active === 'profile',
             ]));
@@ -397,6 +406,8 @@ class hook_callbacks {
                 'modname' => $modname,
                 'prefs' => self::prefs(),
                 'toasts' => array_values($toasts),
+                'rate' => $student ? self::quiz_rate_cards() : [],
+                'reviewurl' => (new \moodle_url('/local/edtech/review.php'))->out(false),
                 'frogs' => [
                     'hero' => util::frog_url('hero'), 'wave' => util::frog_url('wave'), 'cheer' => util::frog_url('cheer'),
                     'back' => util::frog_url('back'), 'letter' => util::frog_url('letter'), 'book' => util::frog_url('book'),
@@ -438,6 +449,54 @@ class hook_callbacks {
         } catch (\Throwable $e) {
             debugging('local_edtech footer: ' . $e->getMessage(), DEBUG_DEVELOPER);
         }
+    }
+
+    /**
+     * Trang xem lại bài quiz vừa nộp: các câu (trắc nghiệm, đúng/sai) chưa chọn độ khó lần nào, để JavaScript
+     * hiện 5 nút "Rất khó ... Rất dễ" dưới từng câu. Câu đã chọn hoặc làm lại thì không hỏi nữa.
+     *
+     * @return array danh sách: id khối câu hỏi trên trang, mã thẻ, đúng/sai, 5 mức kèm lần ôn sau
+     */
+    protected static function quiz_rate_cards(): array {
+        global $PAGE, $USER, $DB;
+        if (strpos((string) $PAGE->pagetype, 'mod-quiz-review') !== 0) {
+            return [];
+        }
+        $attemptid = optional_param('attempt', 0, PARAM_INT);
+        $attempt = $attemptid ? $DB->get_record('quiz_attempts', ['id' => $attemptid]) : false;
+        if (!$attempt || (int) $attempt->userid !== (int) $USER->id || $attempt->state !== 'finished' || !empty($attempt->preview)) {
+            return [];
+        }
+        $quiz = $DB->get_record('quiz', ['id' => $attempt->quiz], 'id, course');
+        if (!$quiz || (int) $quiz->course !== util::courseid()) {
+            return [];
+        }
+        $quba = \question_engine::load_questions_usage_by_activity($attempt->uniqueid);
+        $bySlot = [];
+        foreach ($quba->get_slots() as $slot) {
+            $qa = $quba->get_question_attempt($slot);
+            $fraction = $qa->get_fraction();
+            $question = $qa->get_question(false);
+            if ($fraction === null || !in_array($question->get_type_name(), ['multichoice', 'truefalse'], true)) {
+                continue;
+            }
+            $bySlot[$slot] = ['qid' => (int) $question->id, 'ok' => $fraction >= 0.999];
+        }
+        $cards = \local_edtech\local\srs::unrated((int) $USER->id, \local_edtech\local\srs::SRC_QUIZ, array_column($bySlot, 'qid'));
+        $out = [];
+        foreach ($bySlot as $slot => $info) {
+            if (empty($cards[$info['qid']])) {
+                continue;
+            }
+            $card = $cards[$info['qid']];
+            $out[] = [
+                'dom' => 'question-' . $attempt->uniqueid . '-' . $slot,
+                'card' => (int) $card->id,
+                'ok' => $info['ok'],
+                'grades' => \local_edtech\local\srs::grades_for($card),
+            ];
+        }
+        return $out;
     }
 
     /** Dữ liệu trang đăng nhập/đăng ký. */

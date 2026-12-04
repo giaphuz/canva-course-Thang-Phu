@@ -10,6 +10,7 @@ namespace local_edtech\external;
 
 use core_external\external_api;
 use core_external\external_function_parameters;
+use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
 use local_edtech\local\state;
@@ -51,8 +52,10 @@ class heartbeat extends external_api {
             return self::empty();
         }
         $earned = 0;
+        $newcards = [];
         if ($params['cmid']) {
             $earned = stars::sync_video_questions((int) $USER->id, $params['cmid']);
+            $newcards = stars::sync_video_cards((int) $USER->id, $params['cmid']);
         }
         $data = state::track((int) $USER->id, max(0, min(60, $params['seconds'])));
         return [
@@ -65,13 +68,14 @@ class heartbeat extends external_api {
             'earnedtoday' => $data['earnedtoday'],
             'justearned' => $data['justearned'],
             'starsearned' => $earned,
+            'newcards' => $newcards,
         ];
     }
 
     /** Kết quả rỗng cho người không phải học viên khoá chính. */
     protected static function empty(): array {
         return ['streak' => 0, 'stars' => 0, 'freezes' => 0, 'todayminutes' => 0, 'needminutes' => 0, 'percent' => 0,
-            'earnedtoday' => false, 'justearned' => false, 'starsearned' => 0];
+            'earnedtoday' => false, 'justearned' => false, 'starsearned' => 0, 'newcards' => []];
     }
 
     /** Kết quả trả về. */
@@ -86,6 +90,16 @@ class heartbeat extends external_api {
             'earnedtoday' => new external_value(PARAM_BOOL, 'Đã giữ chuỗi hôm nay'),
             'justearned' => new external_value(PARAM_BOOL, 'Vừa giữ chuỗi ở nhịp này'),
             'starsearned' => new external_value(PARAM_INT, 'Sao vừa nhận từ câu hỏi trong video'),
+            'newcards' => new external_multiple_structure(new external_single_structure([
+                'id' => new external_value(PARAM_INT, 'Mã thẻ ôn tập'),
+                'question' => new external_value(PARAM_RAW, 'Câu hỏi (HTML)'),
+                'ok' => new external_value(PARAM_BOOL, 'Người học trả lời đúng'),
+                'grades' => new external_multiple_structure(new external_single_structure([
+                    'grade' => new external_value(PARAM_ALPHA, 'Mức độ khó'),
+                    'label' => new external_value(PARAM_TEXT, 'Nhãn'),
+                    'interval' => new external_value(PARAM_TEXT, 'Lần ôn sau'),
+                ])),
+            ]), 'Câu hỏi video vừa làm, chờ chọn độ khó', VALUE_DEFAULT, []),
         ]);
     }
 }

@@ -138,7 +138,7 @@ class assistant {
         }
         if ($due > 0) {
             $lines[] = ['pose' => 'magnifier', 'pointer' => false,
-                'text' => "Có <b>{$due} câu</b> đến lúc ôn lại. Làm ở ô <b>Ôn tập nhanh</b> bên phải, chỉ mất một phút."];
+                'text' => "Có <b>{$due} câu</b> đến lúc ôn lại. Làm ở mục <b>Ôn tập</b>, chỉ mất một phút."];
         }
         if (!$isnew && !$st->path) {
             $lines[] = ['pose' => 'megaphone', 'pointer' => false,

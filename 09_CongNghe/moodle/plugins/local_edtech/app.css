@@ -1027,7 +1027,7 @@ a.ea-row:hover {
         right: 12px;
         bottom: calc(10px + env(safe-area-inset-bottom));
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(5, 1fr);
         gap: 4px;
         padding: 8px;
         border: 2px solid var(--a-line);
@@ -1041,11 +1041,14 @@ a.ea-row:hover {
         display: grid;
         justify-items: center;
         gap: 2px;
-        padding: 8px 4px;
+        padding: 8px 2px;
         border-radius: 16px;
         color: var(--a-mute);
-        font-size: .72rem;
+        font-size: .68rem;
         font-weight: 800;
+        align-content: start;
+        min-width: 0;
+        white-space: nowrap;
     }
 
     .ea-tabs a.is-on {

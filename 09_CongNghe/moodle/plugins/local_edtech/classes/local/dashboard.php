@@ -314,6 +314,7 @@ class dashboard {
             'editurl' => (new \moodle_url('/course/view.php', ['id' => $course->id, 'classic' => 1]))->out(false),
             'homeurl' => (new \moodle_url('/local/edtech/home.php'))->out(false),
             'pathurl' => (new \moodle_url('/local/edtech/path.php'))->out(false),
+            'reviewurl' => (new \moodle_url('/local/edtech/review.php'))->out(false),
             'boardurl' => (new \moodle_url('/local/edtech/leaderboard.php'))->out(false),
             'profileurl' => (new \moodle_url('/local/edtech/profile.php'))->out(false),
             'logouturl' => (new \moodle_url('/login/logout.php', ['sesskey' => sesskey()]))->out(false),

@@ -14,3 +14,4 @@ $string['loginenterusernameoremail'] = 'Nhập tên tài khoản hoặc email';
 $string['loginforgotpassword'] = 'Quên mật khẩu?';
 $string['loginseparatoror'] = 'HOẶC';
 $string['statusdone'] = 'Đã xong';
+$string['administrationsite'] = 'Quản trị';

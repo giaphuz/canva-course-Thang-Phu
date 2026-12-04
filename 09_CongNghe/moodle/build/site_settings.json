@@ -4,7 +4,7 @@
     "course": "CANVA-EDTECH-01",
     "core": {
         "theme": "boost_union",
-        "custommenuitems": "Khoá học Canva|/course/view.php?id={{COURSEID}}\nBảng xếp hạng|/local/edtech/leaderboard.php\nGiới thiệu khoá|/local/edtech/index.php?view=1",
+        "custommenuitems": "Bảng xếp hạng|/local/edtech/leaderboard.php\nGiới thiệu khoá|/local/edtech/index.php?view=1",
         "customusermenuitems": "Trang cá nhân & thành tích|/local/edtech/profile.php\nprofile,moodle|/user/profile.php\ngrades,grades|/grade/report/mygrades.php\ncalendar,core_calendar|/calendar/view.php?view=month\nprivatefiles,moodle|/user/files.php",
         "alternateloginurl": "/local/edtech/index.php",
         "registerauth": "",

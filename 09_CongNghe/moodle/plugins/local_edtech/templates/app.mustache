@@ -14,6 +14,8 @@
                 <svg class="ea-i" aria-hidden="true"><use href="#edt-i-house"/></svg><span>Tổng quan</span></a>
             <a class="ea-nav__i {{#ispath}}is-on{{/ispath}}" href="{{pathurl}}" {{#ispath}}aria-current="page"{{/ispath}}>
                 <svg class="ea-i" aria-hidden="true"><use href="#edt-i-graduation-cap"/></svg><span>Lộ trình</span></a>
+            <a class="ea-nav__i" href="{{reviewurl}}">
+                <svg class="ea-i" aria-hidden="true"><use href="#edt-i-brain"/></svg><span>Ôn tập</span></a>
             <a class="ea-nav__i" href="{{boardurl}}">
                 <svg class="ea-i" aria-hidden="true"><use href="#edt-i-trophy"/></svg><span>Xếp hạng</span></a>
             <a class="ea-nav__i" href="{{profileurl}}">
@@ -71,6 +73,15 @@
 
         <section class="ea-sec" aria-labelledby="ea-h-next">
             <header class="ea-sec__head"><h2 id="ea-h-next">Việc tiếp theo</h2></header>
+            {{#hasdue}}
+            <div class="ea-list">
+                <a class="ea-row is-current" href="{{reviewurl}}">
+                    <span class="ea-tile ea-tone-pink"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-brain"/></svg></span>
+                    <span class="ea-row__txt"><strong>Ôn tập: {{due}} câu đến hạn</strong><small>Ôn lại đúng lúc sắp quên, mất khoảng một phút</small></span>
+                    <span class="ea-state ea-state--go" title="Mở"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-chevron-right"/></svg></span>
+                </a>
+            </div>
+            {{/hasdue}}
             {{#hasupcoming}}
             <div class="ea-list">
                 {{#upcoming}}{{> local_edtech/app_row}}{{/upcoming}}
@@ -179,6 +190,7 @@
     <nav class="ea-tabs" aria-label="Điều hướng chính">
         <a class="{{#ishome}}is-on{{/ishome}}" href="{{homeurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-house"/></svg><span>Tổng quan</span></a>
         <a class="{{#ispath}}is-on{{/ispath}}" href="{{pathurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-graduation-cap"/></svg><span>Lộ trình</span></a>
+        <a href="{{reviewurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-brain"/></svg><span>Ôn tập</span></a>
         <a href="{{boardurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-trophy"/></svg><span>Xếp hạng</span></a>
         <a href="{{profileurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-user-round"/></svg><span>Hồ sơ</span></a>
     </nav>

@@ -50,7 +50,8 @@
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
-        <FIELD NAME="questionid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="questionid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Mã câu hỏi (source = q) hoặc mã mục câu hỏi trong video tương tác (source = v)"/>
+        <FIELD NAME="source" TYPE="char" LENGTH="1" NOTNULL="true" DEFAULT="q" SEQUENCE="false" COMMENT="q: câu hỏi quiz, v: câu hỏi trong video"/>
         <FIELD NAME="ease" TYPE="number" LENGTH="6" NOTNULL="true" DEFAULT="2.50" SEQUENCE="false" DECIMALS="2"/>
         <FIELD NAME="ivl" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Khoảng cách hiện tại, tính bằng phút"/>
         <FIELD NAME="due" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
@@ -63,7 +64,7 @@
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
       </KEYS>
       <INDEXES>
-        <INDEX NAME="userquestion" UNIQUE="true" FIELDS="userid, questionid"/>
+        <INDEX NAME="usersrcquestion" UNIQUE="true" FIELDS="userid, source, questionid"/>
         <INDEX NAME="userdue" UNIQUE="false" FIELDS="userid, due"/>
       </INDEXES>
     </TABLE>

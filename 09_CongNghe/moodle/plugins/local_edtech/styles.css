@@ -887,7 +887,7 @@ html[data-edtech-hero] #region-main .course-content-footer {
 
 .edtech-grades__row {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 6px;
 }
 
@@ -915,7 +915,7 @@ html[data-edtech-hero] #region-main .course-content-footer {
     font-size: .68rem;
 }
 
-.edtech-grade--again {
+.edtech-grade--vhard {
     --c: var(--edt-ruby);
 }
 
@@ -923,8 +923,16 @@ html[data-edtech-hero] #region-main .course-content-footer {
     --c: #c77700;
 }
 
-.edtech-grade--good {
+.edtech-grade--ok {
+    --c: #3a55bd;
+}
+
+.edtech-grade--easy {
     --c: var(--edt-green);
+}
+
+.edtech-grade--veasy {
+    --c: var(--edt-teal-800);
 }
 
 .edtech-grade:hover:not(:disabled),
@@ -3289,4 +3297,99 @@ body.path-course-view li.course-section [data-for="sectioninfo"] {
     color: var(--edt-muted);
     font-size: .92rem;
     line-height: 1.5;
+}
+
+/* Bảng Xếp hạng/Hồ sơ trên điện thoại: cuộn ngang trong bảng thay vì làm cả trang tràn. */
+@media (max-width: 640px) {
+    .edtech-table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .edtech-table td,
+    .edtech-table th {
+        padding-left: 8px;
+        padding-right: 8px;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* Bảng điều khiển của quản trị viên/giáo viên: chỉ giữ "Tổng quan về khoá học" (khoá học nằm ngay đây). */
+body#page-my-index [data-block="timeline"],
+body#page-my-index [data-block="calendar_month"],
+body#page-my-index [data-block="recentlyaccesseditems"],
+body#page-my-index #theme_boost-drawers-blocks,
+body#page-my-index [data-target="theme_boost-drawers-blocks"] {
+    display: none !important;
+}
+
+body#page-my-index [data-block="myoverview"] form:has(.btn-primary) {
+    display: none !important;
+}
+
+/* Chọn độ khó ngay sau lần làm đầu (trang xem lại quiz, video): cùng 5 nút với trang Ôn tập. */
+.edtech-rate {
+    clear: both;
+    margin: 12px 0 4px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--edt-line);
+    border-radius: 14px;
+    background: var(--edt-card);
+}
+
+.edtech-rate .edtech-grades__title {
+    margin-top: 0;
+}
+
+.edtech-rate__done {
+    margin: 0;
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--edt-teal-800);
+}
+
+.edtech-rate--video {
+    position: absolute;
+    z-index: 30;
+    left: 50%;
+    bottom: 64px;
+    width: min(460px, calc(100% - 24px));
+    transform: translateX(-50%);
+    box-shadow: 0 14px 30px -12px rgba(20, 23, 63, .45);
+}
+
+.edtech-rate__q {
+    margin: 0 0 6px;
+    font-size: .8rem;
+    color: var(--edt-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.edtech-rate__skip {
+    margin-top: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--edt-muted);
+    font-size: .75rem;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+    .edtech-grades__row {
+        gap: 4px;
+    }
+
+    .edtech-grade b {
+        font-size: .72rem;
+    }
+
+    .edtech-grade small {
+        font-size: .62rem;
+    }
 }

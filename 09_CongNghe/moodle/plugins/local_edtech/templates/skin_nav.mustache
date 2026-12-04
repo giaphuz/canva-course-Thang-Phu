@@ -12,6 +12,8 @@
                 <svg class="ea-i" aria-hidden="true"><use href="#edt-i-house"/></svg><span>Tổng quan</span></a>
             <a class="ea-nav__i {{#ispath}}is-on{{/ispath}}" href="{{pathurl}}" {{#ispath}}aria-current="page"{{/ispath}}>
                 <svg class="ea-i" aria-hidden="true"><use href="#edt-i-graduation-cap"/></svg><span>Lộ trình</span></a>
+            <a class="ea-nav__i {{#isreview}}is-on{{/isreview}}" href="{{reviewurl}}" {{#isreview}}aria-current="page"{{/isreview}}>
+                <svg class="ea-i" aria-hidden="true"><use href="#edt-i-brain"/></svg><span>Ôn tập</span></a>
             <a class="ea-nav__i {{#isboard}}is-on{{/isboard}}" href="{{boardurl}}" {{#isboard}}aria-current="page"{{/isboard}}>
                 <svg class="ea-i" aria-hidden="true"><use href="#edt-i-trophy"/></svg><span>Xếp hạng</span></a>
             <a class="ea-nav__i {{#isprofile}}is-on{{/isprofile}}" href="{{profileurl}}" {{#isprofile}}aria-current="page"{{/isprofile}}>
@@ -25,6 +27,7 @@
     <nav class="ea-tabs" aria-label="Điều hướng chính">
         <a href="{{homeurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-house"/></svg><span>Tổng quan</span></a>
         <a class="{{#ispath}}is-on{{/ispath}}" href="{{pathurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-graduation-cap"/></svg><span>Lộ trình</span></a>
+        <a class="{{#isreview}}is-on{{/isreview}}" href="{{reviewurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-brain"/></svg><span>Ôn tập</span></a>
         <a class="{{#isboard}}is-on{{/isboard}}" href="{{boardurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-trophy"/></svg><span>Xếp hạng</span></a>
         <a class="{{#isprofile}}is-on{{/isprofile}}" href="{{profileurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-user-round"/></svg><span>Hồ sơ</span></a>
     </nav>

@@ -39,5 +39,22 @@ function xmldb_local_edtech_upgrade($oldversion) {
         }
         upgrade_plugin_savepoint(true, 2026120500, 'local', 'edtech');
     }
+    if ($oldversion < 2026120600) {
+        // Thẻ ôn tập có thêm nguồn (q: quiz, v: câu hỏi trong video) để mã câu hỏi của hai nơi không trùng nhau.
+        $table = new xmldb_table('local_edtech_srs');
+        $field = new xmldb_field('source', XMLDB_TYPE_CHAR, '1', null, XMLDB_NOTNULL, null, 'q', 'questionid');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $old = new xmldb_index('userquestion', XMLDB_INDEX_UNIQUE, ['userid', 'questionid']);
+        if ($dbman->index_exists($table, $old)) {
+            $dbman->drop_index($table, $old);
+        }
+        $new = new xmldb_index('usersrcquestion', XMLDB_INDEX_UNIQUE, ['userid', 'source', 'questionid']);
+        if (!$dbman->index_exists($table, $new)) {
+            $dbman->add_index($table, $new);
+        }
+        upgrade_plugin_savepoint(true, 2026120600, 'local', 'edtech');
+    }
     return true;
 }
