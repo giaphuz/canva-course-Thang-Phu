@@ -1,0 +1,103 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+/**
+ * "Xoá tài khoản của tôi": học viên / giáo viên gửi yêu cầu xoá dữ liệu cá nhân, admin duyệt.
+ *
+ * Dùng công cụ Quyền riêng tư có sẵn của Moodle (tool_dataprivacy): yêu cầu được gửi cho admin (hoặc cán bộ
+ * bảo vệ dữ liệu nếu có), admin duyệt ở /admin/tool/dataprivacy/datarequests.php, rồi tác vụ định kỳ xoá dữ liệu.
+ *
+ * @package    local_edtech
+ * @copyright  2026 CLB EdTech Bách Khoa
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+use local_edtech\local\util;
+use tool_dataprivacy\api;
+
+require_once(__DIR__ . '/../../config.php');
+
+require_login(null, false);
+if (isguestuser()) {
+    redirect(new moodle_url('/local/edtech/index.php', ['auth' => 'login']));
+}
+
+$url = new moodle_url('/local/edtech/deleteaccount.php');
+$profile = new moodle_url('/local/edtech/profile.php');
+$PAGE->set_url($url);
+$PAGE->set_context(context_system::instance());
+$PAGE->set_pagelayout('standard');
+$PAGE->set_title('Xoá tài khoản');
+$PAGE->set_heading('Trang cá nhân và thành tích');
+
+$cancreate = api::can_create_data_deletion_request_for_self();
+$ongoing = api::has_ongoing_request($USER->id, api::DATAREQUEST_TYPE_DELETE);
+
+if ($cancreate && !$ongoing && data_submitted() && confirm_sesskey()) {
+    if (!optional_param('hieu', 0, PARAM_BOOL)) {
+        redirect($url, 'Hãy tích ô "Mình hiểu..." để gửi yêu cầu.', null, \core\output\notification::NOTIFY_WARNING);
+    }
+    $reason = trim(optional_param('lydo', '', PARAM_TEXT));
+    $comments = 'Yêu cầu từ nút "Xoá tài khoản của tôi" trong khoá Canva.' . ($reason !== '' ? ' Lý do: ' . $reason : '');
+    try {
+        api::create_data_request($USER->id, api::DATAREQUEST_TYPE_DELETE, core_text::substr($comments, 0, 1000));
+        redirect($url, 'Đã gửi yêu cầu xoá tài khoản. Ban tổ chức sẽ xem và báo kết quả qua Gmail của bạn.', null,
+            \core\output\notification::NOTIFY_SUCCESS);
+    } catch (\Throwable $e) {
+        redirect($url, 'Chưa gửi được yêu cầu: ' . s($e->getMessage()), null, \core\output\notification::NOTIFY_ERROR);
+    }
+}
+
+echo $OUTPUT->header();
+$box = [];
+$box[] = html_writer::empty_tag('img', ['src' => util::frog_url($ongoing ? 'letter' : 'back'), 'alt' => '']);
+
+if (!$cancreate) {
+    $box[] = html_writer::tag('h2', 'Tài khoản này không tự xoá được');
+    $box[] = html_writer::tag('p', is_siteadmin()
+        ? 'Đây là tài khoản quản trị. Muốn xoá, nhờ một quản trị viên khác xoá ở trang Danh sách người dùng.'
+        : 'Bạn chưa có quyền gửi yêu cầu xoá. Hãy gửi email cho ban tổ chức để được hỗ trợ.');
+    $box[] = html_writer::div(html_writer::link($profile, 'Về trang cá nhân', ['class' => 'edtech-btn edtech-btn--ghost']),
+        'edtech-actions');
+} else if ($ongoing) {
+    $box[] = html_writer::tag('h2', 'Đang chờ ban tổ chức duyệt');
+    $box[] = html_writer::tag('p', 'Bạn đã gửi yêu cầu xoá tài khoản. Khi được duyệt, toàn bộ dữ liệu của bạn trong khoá học sẽ bị xoá '
+        . 'và bạn nhận thông báo qua Gmail <b>' . s($USER->email) . '</b>. Trong lúc chờ, bạn vẫn học bình thường.');
+    $box[] = html_writer::tag('p', 'Đổi ý? Mở danh sách yêu cầu của bạn và bấm <b>Huỷ</b> ở yêu cầu xoá.', ['class' => 'edtech-muted']);
+    $box[] = html_writer::div(
+        html_writer::link(new moodle_url('/admin/tool/dataprivacy/mydatarequests.php'), 'Xem / huỷ yêu cầu',
+            ['class' => 'edtech-btn edtech-btn--ghost']) . ' ' .
+        html_writer::link($profile, 'Về trang cá nhân', ['class' => 'edtech-btn edtech-btn--primary']),
+        'edtech-actions');
+} else {
+    $box[] = html_writer::tag('h2', 'Xoá tài khoản của bạn?');
+    $box[] = html_writer::tag('p', 'Ếch Tếch buồn lắm, nhưng bạn có quyền xoá dữ liệu của mình. Sau khi ban tổ chức duyệt, '
+        . 'những thứ sau sẽ <b>bị xoá vĩnh viễn, không khôi phục được</b>:');
+    $box[] = html_writer::alist([
+        'Tài khoản và thông tin cá nhân (họ tên, Gmail ' . s($USER->email) . ')',
+        'Tiến độ học, câu trả lời, bài nộp và điểm',
+        'Sao, chuỗi ngày học, huy hiệu, thứ hạng',
+        'Chứng nhận đã nhận (tải PDF về trước nếu muốn giữ)',
+    ], ['class' => 'edtech-deletelist']);
+    $form = html_writer::start_tag('form', ['method' => 'post', 'action' => $url->out(false), 'class' => 'edtech-deleteform']);
+    $form .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
+    $form .= html_writer::tag('label', 'Lý do (không bắt buộc, giúp CLB làm khoá tốt hơn)', ['for' => 'edtech-lydo']);
+    $form .= html_writer::tag('textarea', '', ['id' => 'edtech-lydo', 'name' => 'lydo', 'rows' => 2, 'maxlength' => 500]);
+    $form .= html_writer::tag('label', html_writer::empty_tag('input', ['type' => 'checkbox', 'name' => 'hieu', 'value' => 1,
+        'required' => 'required']) . ' Mình hiểu dữ liệu sẽ bị xoá vĩnh viễn.', ['class' => 'edtech-deleteform__check']);
+    $form .= html_writer::div(
+        html_writer::link($profile, 'Không, giữ tài khoản', ['class' => 'edtech-btn edtech-btn--primary']) . ' ' .
+        html_writer::tag('button', 'Gửi yêu cầu xoá', ['type' => 'submit', 'class' => 'edtech-btn edtech-btn--danger']),
+        'edtech-actions');
+    $form .= html_writer::end_tag('form');
+    $box[] = $form;
+    $box[] = html_writer::tag('p', 'Yêu cầu sẽ được ban tổ chức duyệt trước khi xoá, để tránh xoá nhầm. Trong lúc chờ, bạn vẫn học bình thường '
+        . 'và có thể huỷ yêu cầu.', ['class' => 'edtech-muted']);
+}
+echo html_writer::div(implode('', $box), 'edtech-center edtech-delete');
+echo $OUTPUT->footer();

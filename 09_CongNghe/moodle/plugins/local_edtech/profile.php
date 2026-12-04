@@ -108,6 +108,9 @@ $data = [
     'haslevel' => $level !== null,
     'courseurl' => (new moodle_url('/course/view.php', ['id' => $courseid]))->out(false),
     'boardurl' => (new moodle_url('/local/edtech/leaderboard.php'))->out(false),
+    // Nút "Xoá tài khoản của tôi": chỉ chủ tài khoản thấy, không hiện với quản trị viên.
+    'candelete' => $userid == $USER->id && !is_siteadmin(),
+    'deleteurl' => (new moodle_url('/local/edtech/deleteaccount.php'))->out(false),
 ];
 
 echo $OUTPUT->header();

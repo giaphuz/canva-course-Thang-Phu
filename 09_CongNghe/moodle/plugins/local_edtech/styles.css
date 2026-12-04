@@ -2569,3 +2569,24 @@ html:not([data-bs-theme="dark"]) .edtech-iconbtn .i-sun {
 }
 @media (prefers-reduced-motion: reduce) { .edtech-verifybar { animation: none; } }
 .edtech-center .edtech-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
+
+
+/* Xoá tài khoản. */
+.edtech-btn--danger { background: var(--edt-ruby); color: #fff !important; box-shadow: 0 3px 0 #a00a2a; }
+.edtech-btn--danger:hover { background: #b80b30; }
+.edtech-btn--danger:active { transform: translateY(2px); box-shadow: 0 1px 0 #a00a2a; }
+.edtech-btn--danger-ghost { background: transparent; color: var(--edt-ruby) !important; border: 1.5px solid currentColor; }
+.edtech-btn--danger-ghost:hover { background: rgba(213, 13, 56, .08); }
+[data-bs-theme="dark"] .edtech-btn--danger-ghost { color: #ff6b88 !important; }
+.edtech-center.edtech-delete { text-align: left; }
+.edtech-center.edtech-delete p, .edtech-center.edtech-delete li, .edtech-center.edtech-delete label { text-align: left; }
+.edtech-center.edtech-delete h2 { text-align: center; }
+.edtech-delete img, .edtech-delete h2 { display: block; margin-left: auto; margin-right: auto; text-align: center; }
+.edtech-deletelist { margin: 0 0 16px; padding-left: 20px; }
+.edtech-deletelist li { margin-bottom: 4px; }
+.edtech-deleteform { display: grid; gap: 10px; margin-top: 8px; }
+.edtech-deleteform label { font-weight: 600; font-size: 14px; }
+.edtech-center .edtech-deleteform textarea { display: block; box-sizing: border-box; width: 100% !important; max-width: none; padding: 10px 12px; border: 1.5px solid var(--edt-line); border-radius: 12px; background: var(--edt-paper); color: var(--edt-ink); font: inherit; }
+.edtech-deleteform__check { display: flex; align-items: center; gap: 8px; }
+.edtech-deleteform__check input { width: 18px; height: 18px; accent-color: var(--edt-ruby); }
+.edtech-center.edtech-delete .edtech-actions { justify-content: flex-start; }

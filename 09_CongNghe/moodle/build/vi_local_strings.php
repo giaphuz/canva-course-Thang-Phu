@@ -111,7 +111,8 @@ $t = [
     'theme_boost_union' => ['loginpagelabel_welcome' => 'Chào bạn!'],
     'checklist' => ['or' => 'HOẶC'],
     // Bản tiếng Việt gốc dùng {$a} nên tiêu đề thư thử hiện nguyên chữ "{$a}".
-    'admin' => ['testoutgoingmailconf_subject' => '{$a->site}: thư thử. {$a->additional} Gửi lúc: {$a->time}'],
+    'admin' => ['testoutgoingmailconf_subject' => '{$a->site}: thư thử. {$a->additional} Gửi lúc: {$a->time}',
+        'confirmationpending' => 'Chờ xác nhận email'],
 ];
 
 $dir = $CFG->dataroot . '/lang/vi_local/';
