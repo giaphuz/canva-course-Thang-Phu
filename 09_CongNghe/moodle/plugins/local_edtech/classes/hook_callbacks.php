@@ -112,15 +112,18 @@ class hook_callbacks {
         }
     }
 
-    /** Phông Be Vietnam Pro (phông duy nhất của khoá) và màu thanh trình duyệt. */
+    /** Phông Nunito (phông duy nhất của khoá, giống trang landing), màu thanh trình duyệt và logo thanh trên. */
     public static function before_standard_head_html_generation(\core\hook\output\before_standard_head_html_generation $hook): void {
         if (during_initial_install()) {
             return;
         }
         $hook->add_html('<link rel="preconnect" href="https://fonts.googleapis.com">'
             . '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-            . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap">'
-            . '<meta name="theme-color" content="#00C4CC">');
+            . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&amp;display=swap">'
+            . '<meta name="theme-color" content="#00C4CC">'
+            // Logo CLB thay chữ tên site ở thanh trên (URL theo wwwroot nên đổi tên miền vẫn chạy).
+            . '<style>.navbar .navbar-brand{display:block;width:96px;height:44px;margin-right:12px;font-size:0;color:transparent;'
+            . 'background:url("' . (new \moodle_url('/local/edtech/pix/logo-full.png'))->out(false) . '") left center/contain no-repeat}</style>');
     }
 
     /** Cuối trang: nút góp ý, bảng cài đặt, ếch Tếch, lời thoại video, cấu hình cho JavaScript. */

@@ -31,9 +31,10 @@
 | Script dựng khoá id 5 (chạy lặp lại được) và nội dung chữ | `build/build_course.php`, `build/content.php` |
 | Tài khoản thử `hv_demo` (mật khẩu trong `.env`) | `build/test_accounts.php [--reset]` |
 | Phông Be Vietnam Pro cho PDF chứng nhận (chép phông chuẩn sang `moodledata/fonts` rồi thêm Be Vietnam Pro) | `build/install_pdf_fonts.php` |
+| Giao diện LMS (cùng ngôn ngữ với landing: Nunito, teal #00C4CC + tím #5A32FA, nút 3D, thẻ viền 2px, icon Lucide, logo thật trên thanh trên). Nằm trong `styles.css`; phần "Lớp phủ Moodle" đổi nút, thẻ, biểu mẫu, thanh trên của Moodle; trang đăng nhập thay khối "500M users" bằng nền thương hiệu. Icon: chạy `python 09_CongNghe/tools/lms_icons.py` sau khi thêm icon | `plugins/local_edtech/styles.css`, `templates/icons.mustache` |
 | 78 bản dịch tiếng Việt còn thiếu trong Moodle 5.3 (ghi vào `moodledata/lang/vi_local`) | `build/vi_local_strings.php` |
 
-Cập nhật sau khi sửa mã:
+Cập nhật sau khi sửa mã (nếu trình duyệt vẫn hiện CSS cũ thì tải lại cứng; Moodle đặt tên file CSS theo số phiên bản chung):
 ```
 python 09_CongNghe/moodle/deploy.py
 C:\wamp64\bin\php\php8.3.28\php.exe -d max_input_vars=5000 C:\wamp64\www\moodle\admin\cli\upgrade.php --non-interactive

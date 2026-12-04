@@ -1,6 +1,6 @@
 # Landing khoá Canva (bản demo, giao diện mới)
 
-Nhánh `giao-dien/landing-xanh-la`. Giao diện dựng lại theo bố cục và thành phần kiểu Duolingo (Nunito, nút 3D, thẻ bo tròn, thanh tiến độ, panel tối), nhưng **màu là của CLB**: teal `#00C4CC` (chính), tím `#5A32FA` (phụ), xanh đậm `#100F3E`. Không dùng xanh lá Duolingo. **Chỉ đổi giao diện, nội dung chữ giữ nguyên.** Bản teal cũ vẫn nằm ở nhánh `main`.
+Nhánh `thang/landing-giao-dien-moi`. Giao diện dựng lại theo bố cục và thành phần kiểu Duolingo (Nunito, nút 3D, thẻ bo tròn, thanh tiến độ, panel tối), nhưng **màu là của CLB**: teal `#00C4CC` (chính), tím `#5A32FA` (phụ), xanh đậm `#100F3E`. Không dùng xanh lá Duolingo. **Chỉ đổi giao diện, nội dung chữ giữ nguyên.** Bản teal cũ vẫn nằm ở nhánh `main`. **LMS (plugin `local_edtech`) dùng chung ngôn ngữ thiết kế này**, xem `09_CongNghe/moodle/README.md`.
 
 | File | Nội dung |
 |---|---|

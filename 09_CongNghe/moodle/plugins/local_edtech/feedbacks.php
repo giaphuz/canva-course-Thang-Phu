@@ -28,7 +28,7 @@ if ($done && confirm_sesskey()) {
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading('Hộp thư góp ý');
-$labels = ['gopy' => '💬 Góp ý', 'trogiup' => '🆘 Cần trợ giúp', 'baoloi' => '🐞 Báo lỗi'];
+$labels = ['gopy' => 'Góp ý', 'trogiup' => 'Cần trợ giúp', 'baoloi' => 'Báo lỗi'];
 $rows = $DB->get_records('local_edtech_feedback', null, 'status ASC, timecreated DESC', '*', 0, 200);
 if (!$rows) {
     echo $OUTPUT->notification('Chưa có thư nào.', 'info');
@@ -42,7 +42,7 @@ if (!$rows) {
         }
         $action = $r->status === 'new'
             ? $OUTPUT->single_button(new moodle_url($PAGE->url, ['done' => $r->id]), 'Đánh dấu đã xử lý', 'post')
-            : '✅ Đã xử lý';
+            : 'Đã xử lý';
         $table->data[] = [userdate($r->timecreated, get_string('strftimedatetimeshort', 'langconfig')), $labels[$r->kind] ?? s($r->kind),
             $who, nl2br(s($r->message)), $r->pageurl ? html_writer::link($r->pageurl, 'Mở trang') : '', $action];
     }
