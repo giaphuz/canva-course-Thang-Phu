@@ -298,7 +298,7 @@ $DB->update_record('label', (object) ['id' => $label->instance, 'name' => 'Chào
 
 // Khảo sát: thêm tên và tuổi ở đầu.
 $fbcm = cmrec(cm('SURVEY_IN'));
-$DB->update_record('feedback', (object) ['id' => $fbcm->instance, 'name' => 'Chào bạn! Bạn là ai?', 'intro' => $C['survey_intro'],
+$DB->update_record('feedback', (object) ['id' => $fbcm->instance, 'name' => '① Chào bạn! Bạn là ai?', 'intro' => $C['survey_intro'],
     'introformat' => FORMAT_HTML, 'completionsubmit' => 1,
     'page_after_submit' => '<p>Cảm ơn bạn! Ếch Tếch đã nhớ tên bạn rồi. Bấm <b>Tiếp theo</b> để xem cách dùng khoá học.</p>',
     'page_after_submitformat' => FORMAT_HTML]);
@@ -317,7 +317,7 @@ set_completion(cm('SURVEY_IN'), ['completionview' => 0]);
 $features = cm_by_idnumber('edtech_features');
 if (!$features) {
     $mi = newmod((object) ['modulename' => 'page', 'course' => COURSEID, 'section' => 0, 'visible' => 1,
-        'name' => 'Hướng dẫn sử dụng khoá học và các tính năng', 'intro' => $C['features_intro'], 'introformat' => FORMAT_HTML,
+        'name' => '② Hướng dẫn sử dụng khoá học và các tính năng', 'intro' => $C['features_intro'], 'introformat' => FORMAT_HTML,
         'content' => '', 'contentformat' => FORMAT_HTML, 'display' => 5, 'printintro' => 0, 'printlastmodified' => 0,
         'completion' => COMPLETION_TRACKING_AUTOMATIC, 'completionview' => 1, 'cmidnumber' => 'edtech_features']);
     $features = cmrec($mi->coursemodule);
@@ -332,7 +332,7 @@ $pathcm = cm_by_idnumber('edtech_path');
 if (!$pathcm) {
     $paths = \local_edtech\local\util::paths();
     $mi = newmod((object) ['modulename' => 'choice', 'course' => COURSEID, 'section' => 0, 'visible' => 1,
-        'name' => 'Chọn lộ trình học của bạn', 'intro' => $C['path_intro'], 'introformat' => FORMAT_HTML,
+        'name' => '④ Chọn lộ trình học của bạn', 'intro' => $C['path_intro'], 'introformat' => FORMAT_HTML,
         'option' => [
             '1 tháng · ' . $paths['1m']['target'] . ' phút mỗi ngày (giữ chuỗi từ 13 phút)',
             '3 tháng · ' . $paths['3m']['target'] . ' phút mỗi ngày (giữ chuỗi từ 5 phút)',
@@ -346,7 +346,7 @@ if (!$pathcm) {
 }
 
 // Tự kiểm tra đầu vào (SCORM): hoàn thành khi có điểm.
-$DB->set_field('scorm', 'name', 'Bài tự kiểm tra đầu vào: bạn đang ở mức nào?', ['id' => cmrec(cm('TKDV'))->instance]);
+$DB->set_field('scorm', 'name', '⑥ Bài tự kiểm tra đầu vào: bạn đang ở mức nào?', ['id' => cmrec(cm('TKDV'))->instance]);
 set_completion(cm('TKDV'), ['completiongradeitemnumber' => 0, 'completionview' => 0]);
 
 // =====================================================================================================================
@@ -386,7 +386,7 @@ foreach ($questions as $vid => $list) {
 }
 
 $videos = [
-    'v1' => ['idnumber' => 'edtech_iv_v1', 'section' => 0, 'name' => 'Video mở đầu khoá học', 'intro' => $C['iv_v1_intro'],
+    'v1' => ['idnumber' => 'edtech_iv_v1', 'section' => 0, 'name' => '⑤ Video mở đầu khoá học', 'intro' => $C['iv_v1_intro'],
         'dir' => 'MV', 'file' => 'V1_MoDauKhoa', 'thumb' => 'V1_MoDauKhoa_Thumbnail_v1.png'],
     '01' => ['idnumber' => 'edtech_iv_01', 'section' => 7, 'name' => 'Bài 0.1 · Video tương tác: Thao tác nền', 'intro' => $C['iv_01_intro'],
         'dir' => 'M00', 'file' => 'B0.1_ThaoTacNen', 'thumb' => 'B0.1_ThaoTacNen_Thumbnail_v1.png'],
@@ -453,7 +453,7 @@ order_section(0, [cm('WELCOME'), cm('SURVEY_IN'), (int) $features->id, cm('GUIDE
 set_avail(cm('SURVEY_IN'), null);
 set_avail((int) $features->id, avail_after([cm('SURVEY_IN')]));
 set_avail(cm('GUIDE'), avail_after([(int) $features->id]));
-$DB->set_field('page', 'name', 'Hướng dẫn học tập và lộ trình', ['id' => $guide->instance]);
+$DB->set_field('page', 'name', '③ Hướng dẫn học tập và lộ trình', ['id' => $guide->instance]);
 $DB->set_field('page', 'content', $C['guide'], ['id' => $guide->instance]);
 set_avail((int) $pathcm->id, avail_after([cm('GUIDE')]));
 set_avail($iv['v1'], avail_after([(int) $pathcm->id]));
@@ -537,7 +537,7 @@ if (!$game) {
     $factory = new \core_h5p\factory();
     $mi = newmod((object) [
         'modulename' => 'h5pactivity', 'course' => COURSEID, 'section' => 1, 'visible' => 1,
-        'name' => 'Trò chơi ôn tập Module 0: Chọn nhanh, đúng ngay', 'intro' => $C['game_intro'], 'introformat' => FORMAT_HTML,
+        'name' => '🎮 Trò chơi ôn tập Module 0: Chọn nhanh, đúng ngay', 'intro' => $C['game_intro'], 'introformat' => FORMAT_HTML,
         'packagefile' => draft_from_file($file, 'tro-choi-on-tap-module-0.h5p'), 'grade' => 100, 'enabletracking' => 1,
         'grademethod' => 1, 'reviewmode' => 1,
         'displayoptions' => \core_h5p\helper::get_display_options($factory->get_core(), \core_h5p\helper::decode_display_options($factory->get_core())),
@@ -555,7 +555,7 @@ $cert = cm_by_idnumber('edtech_cert_m0');
 if (!$cert) {
     $mi = newmod((object) [
         'modulename' => 'customcert', 'course' => COURSEID, 'section' => 1, 'visible' => 1,
-        'name' => 'Chứng nhận hoàn thành Module 0 (bản demo)', 'intro' => $C['cert_intro'], 'introformat' => FORMAT_HTML,
+        'name' => '🏅 Chứng nhận hoàn thành Module 0 (bản demo)', 'intro' => $C['cert_intro'], 'introformat' => FORMAT_HTML,
         'requiredtime' => 0, 'emailstudents' => 1, 'emailteachers' => 0, 'emailothers' => '', 'verifyany' => 1,
         'deliveryoption' => 'I', 'language' => '', 'protection_print' => 0, 'protection_modify' => 0, 'protection_copy' => 0,
         'completion' => COMPLETION_TRACKING_AUTOMATIC, 'completionview' => 1, 'cmidnumber' => 'edtech_cert_m0',

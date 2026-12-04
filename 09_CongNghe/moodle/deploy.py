@@ -30,16 +30,24 @@ def copy_plugin(src: Path, dst: Path) -> None:
 
 def build_landing(dst: Path) -> None:
     """Trang giới thiệu tĩnh: đổi đường dẫn tài nguyên sang ảnh trong plugin."""
-    # Landing đã tự đủ (assets/ nằm trong thư mục landing), nên chép nguyên thư mục.
     src = PROJECT / "09_CongNghe" / "landing"
-    if dst.exists():
-        shutil.rmtree(dst)
-    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("icons-src", "README.md", ".DS_Store"))
-    page = dst / "dang-ky.html"
-    html = page.read_text(encoding="utf-8")
-    # Cùng máy chủ với Moodle nên dùng đường dẫn tương đối, link công khai nào cũng chạy.
-    html = re.sub(r'window\.MOODLE_URL\s*=\s*"[^"]*"', 'window.MOODLE_URL = "/login/index.php"', html)
-    page.write_text(html, encoding="utf-8")
+    dst.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(PROJECT / "08_UXUI" / "DesignSystem" / "edtech-tokens.css", dst / "edtech-tokens.css")
+    cert = PROJECT / "06_TaiNguyenChung" / "ChungNhan" / "Chung_ChungNhan_XemThu_v1.png"
+    if cert.exists():
+        shutil.copy2(cert, dst / "chung-nhan.png")
+    for page in ("index.html", "dang-ky.html"):
+        html = (src / page).read_text(encoding="utf-8")
+        html = html.replace("../../08_UXUI/DesignSystem/edtech-tokens.css", "edtech-tokens.css")
+        html = html.replace("../../06_TaiNguyenChung/ThuongHieu/Logo/edtech-mark.png", "../pix/logo-mark.png")
+        html = html.replace("../../06_TaiNguyenChung/ChungNhan/Chung_ChungNhan_XemThu_v1.png", "chung-nhan.png")
+        html = re.sub(r"\.\./\.\./06_TaiNguyenChung/ThuongHieu/LinhVat/Sticker/frog-([a-z]+)\.png", r"../pix/frog/\1.webp", html)
+        # Cùng máy chủ với Moodle nên dùng đường dẫn tương đối, link công khai nào cũng chạy.
+        html = re.sub(r'window\.MOODLE_URL\s*=\s*"[^"]*"', 'window.MOODLE_URL = "/login/index.php"', html)
+        left = re.findall(r'(?:src|href)="\.\./\.\./[^"]+"', html)
+        if left:
+            print("  cảnh báo, còn đường dẫn chưa đổi:", left[:5])
+        (dst / page).write_text(html, encoding="utf-8")
     print(f"  landing        -> {dst}")
 
 
@@ -48,20 +56,6 @@ def main() -> None:
     for src, dst in TARGETS.items():
         copy_plugin(src, dst)
     build_landing(PUBLIC / "local" / "edtech" / "landing")
-    # Câu chữ tiếng Việt chỉnh riêng: Moodle đọc từ <moodledata>/lang/vi_local/.
-    # moodledata: biến MOODLE_DATA, hoặc cạnh thư mục Moodle (www/moodledata), hoặc ở gốc WAMP (C:/wamp64/moodledata).
-    candidates = [Path(os.environ["MOODLE_DATA"])] if os.environ.get("MOODLE_DATA") else []
-    candidates += [MOODLE.parent / "moodledata", MOODLE.parent.parent / "moodledata"]
-    data = next((c for c in candidates if c.is_dir()), candidates[0])
-    local_lang = HERE / "lang-vi-local"
-    if data.is_dir() and local_lang.is_dir():
-        out = data / "lang" / "vi_local"
-        out.mkdir(parents=True, exist_ok=True)
-        for f in local_lang.glob("*.php"):
-            shutil.copy2(f, out / f.name)
-        print("  lang-vi-local  ->", out)
-    elif local_lang.is_dir():
-        print("  cảnh báo: không thấy thư mục moodledata, chưa chép lang-vi-local (đặt biến MOODLE_DATA)")
     print("Xong. Chạy upgrade.php rồi purge_caches.php (xem đầu file).")
 
 

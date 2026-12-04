@@ -147,17 +147,17 @@ class assistant {
         if (!$isnew && $summary['needseconds'] > 0) {
             if ($summary['earnedtoday']) {
                 $lines[] = ['pose' => 'cheer', 'pointer' => false,
-                    'text' => "Hôm nay đã giữ chuỗi <b>{$summary['streak']} ngày</b>. Học thêm là cộng điểm cho ngày mai đấy!"];
+                    'text' => "Hôm nay đã giữ chuỗi 🔥 <b>{$summary['streak']} ngày</b>. Học thêm là cộng điểm cho ngày mai đấy!"];
             } else {
                 $left = max(1, $summary['needminutes'] - $summary['todayminutes']);
                 $lines[] = ['pose' => 'book', 'pointer' => false,
                     'text' => "Hôm nay bạn học <b>{$summary['todayminutes']}/{$summary['needminutes']} phút</b>. "
-                        . "Thêm <b>{$left} phút</b> nữa để giữ chuỗi."];
+                        . "Thêm <b>{$left} phút</b> nữa để giữ chuỗi 🔥."];
             }
         }
         if ($next && $next->modname === 'quiz') {
             $lines[] = ['pose' => 'letter', 'pointer' => false,
-                'text' => 'Bài kiểm tra nhanh đang chờ: <b>' . format_string($next->name) . '</b>. Đúng ngay lần đầu được cộng sao.'];
+                'text' => 'Bài kiểm tra nhanh đang chờ: <b>' . format_string($next->name) . '</b>. Đúng ngay lần đầu được cộng sao ⭐.'];
         }
 
         return [
