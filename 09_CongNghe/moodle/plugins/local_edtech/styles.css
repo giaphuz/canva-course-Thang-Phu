@@ -2590,3 +2590,12 @@ html:not([data-bs-theme="dark"]) .edtech-iconbtn .i-sun {
 .edtech-deleteform__check { display: flex; align-items: center; gap: 8px; }
 .edtech-deleteform__check input { width: 18px; height: 18px; accent-color: var(--edt-ruby); }
 .edtech-center.edtech-delete .edtech-actions { justify-content: flex-start; }
+
+
+/* Trang quản trị Học viên rời khoá. */
+.edtech-leavers__cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 20px; }
+.edtech-leavers__card { display: grid; min-width: 140px; padding: 12px 16px; border: 1px solid var(--edt-line); border-radius: 14px; background: var(--edt-card); }
+.edtech-leavers__card b { font-size: 26px; line-height: 1.1; font-weight: 800; }
+.edtech-leavers__card small { color: var(--edt-muted); }
+.edtech-leavers td { vertical-align: top; }
+.edtech-leavers td:nth-child(5) { max-width: 320px; }

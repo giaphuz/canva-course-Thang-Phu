@@ -51,5 +51,7 @@ if ($hassiteconfig) {
         new moodle_url('/local/edtech/teachers.php'), 'local/edtech:manage'));
     $ADMIN->add('local_edtech_cat', new admin_externalpage('local_edtech_feedbacks', 'Hộp thư góp ý',
         new moodle_url('/local/edtech/feedbacks.php'), 'local/edtech:manage'));
+    $ADMIN->add('local_edtech_cat', new admin_externalpage('local_edtech_leavers', 'Học viên rời khoá',
+        new moodle_url('/local/edtech/leavers.php'), 'local/edtech:manage'));
     $settings = null;
 }
