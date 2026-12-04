@@ -111,6 +111,7 @@ $data = [
     // Nút "Xoá tài khoản của tôi": chỉ chủ tài khoản thấy, không hiện với quản trị viên.
     'candelete' => $userid == $USER->id && !is_siteadmin(),
     'deleteurl' => (new moodle_url('/local/edtech/deleteaccount.php'))->out(false),
+    'deletedays' => \local_edtech\task\approve_delete_requests::delay_days(),
 ];
 
 echo $OUTPUT->header();

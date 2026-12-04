@@ -18,6 +18,7 @@
  */
 
 use local_edtech\local\util;
+use local_edtech\task\approve_delete_requests;
 use tool_dataprivacy\api;
 
 require_once(__DIR__ . '/../../config.php');
@@ -37,6 +38,17 @@ $PAGE->set_heading('Trang cá nhân và thành tích');
 
 $cancreate = api::can_create_data_deletion_request_for_self();
 $ongoing = api::has_ongoing_request($USER->id, api::DATAREQUEST_TYPE_DELETE);
+$days = approve_delete_requests::delay_days();
+// Ngày dự kiến xoá: lúc gửi yêu cầu + số ngày chờ (tác vụ chạy mỗi giờ).
+$when = '';
+if ($ongoing) {
+    $created = $DB->get_field_sql("SELECT MAX(timecreated) FROM {tool_dataprivacy_request}
+                                    WHERE userid = ? AND requestedby = userid AND type = ? AND status = ?",
+        [$USER->id, api::DATAREQUEST_TYPE_DELETE, api::DATAREQUEST_STATUS_AWAITING_APPROVAL]);
+    if ($created) {
+        $when = userdate((int) $created + $days * DAYSECS, '%H:%M, %d/%m/%Y');
+    }
+}
 
 if ($cancreate && !$ongoing && data_submitted() && confirm_sesskey()) {
     if (!optional_param('hieu', 0, PARAM_BOOL)) {
@@ -46,7 +58,7 @@ if ($cancreate && !$ongoing && data_submitted() && confirm_sesskey()) {
     $comments = 'Yêu cầu từ nút "Xoá tài khoản của tôi" trong khoá Canva.' . ($reason !== '' ? ' Lý do: ' . $reason : '');
     try {
         api::create_data_request($USER->id, api::DATAREQUEST_TYPE_DELETE, core_text::substr($comments, 0, 1000));
-        redirect($url, 'Đã gửi yêu cầu xoá tài khoản. Ban tổ chức sẽ xem và báo kết quả qua Gmail của bạn.', null,
+        redirect($url, "Đã gửi yêu cầu. Tài khoản sẽ tự xoá sau {$days} ngày; trong thời gian đó bạn huỷ được.", null,
             \core\output\notification::NOTIFY_SUCCESS);
     } catch (\Throwable $e) {
         redirect($url, 'Chưa gửi được yêu cầu: ' . s($e->getMessage()), null, \core\output\notification::NOTIFY_ERROR);
@@ -65,10 +77,11 @@ if (!$cancreate) {
     $box[] = html_writer::div(html_writer::link($profile, 'Về trang cá nhân', ['class' => 'edtech-btn edtech-btn--ghost']),
         'edtech-actions');
 } else if ($ongoing) {
-    $box[] = html_writer::tag('h2', 'Đang chờ ban tổ chức duyệt');
-    $box[] = html_writer::tag('p', 'Bạn đã gửi yêu cầu xoá tài khoản. Khi được duyệt, toàn bộ dữ liệu của bạn trong khoá học sẽ bị xoá '
-        . 'và bạn nhận thông báo qua Gmail <b>' . s($USER->email) . '</b>. Trong lúc chờ, bạn vẫn học bình thường.');
-    $box[] = html_writer::tag('p', 'Đổi ý? Mở danh sách yêu cầu của bạn và bấm <b>Huỷ</b> ở yêu cầu xoá.', ['class' => 'edtech-muted']);
+    $box[] = html_writer::tag('h2', 'Tài khoản sẽ tự xoá' . ($when ? ' vào ' . $when : " sau {$days} ngày"));
+    $box[] = html_writer::tag('p', 'Bạn đã gửi yêu cầu xoá tài khoản. Đến hạn, toàn bộ dữ liệu của bạn trong khoá học sẽ bị xoá '
+        . 'và không khôi phục được. Trước lúc đó, bạn vẫn học bình thường.');
+    $box[] = html_writer::tag('p', 'Đổi ý? Mở danh sách yêu cầu của bạn và bấm <b>Huỷ</b> ở yêu cầu xoá <b>trước hạn</b>.',
+        ['class' => 'edtech-muted']);
     $box[] = html_writer::div(
         html_writer::link(new moodle_url('/admin/tool/dataprivacy/mydatarequests.php'), 'Xem / huỷ yêu cầu',
             ['class' => 'edtech-btn edtech-btn--ghost']) . ' ' .
@@ -76,7 +89,7 @@ if (!$cancreate) {
         'edtech-actions');
 } else {
     $box[] = html_writer::tag('h2', 'Xoá tài khoản của bạn?');
-    $box[] = html_writer::tag('p', 'Ếch Tếch buồn lắm, nhưng bạn có quyền xoá dữ liệu của mình. Sau khi ban tổ chức duyệt, '
+    $box[] = html_writer::tag('p', "Ếch Tếch buồn lắm, nhưng bạn có quyền xoá dữ liệu của mình. Gửi yêu cầu xong, sau <b>{$days} ngày</b> "
         . 'những thứ sau sẽ <b>bị xoá vĩnh viễn, không khôi phục được</b>:');
     $box[] = html_writer::alist([
         'Tài khoản và thông tin cá nhân (họ tên, Gmail ' . s($USER->email) . ')',
@@ -96,8 +109,8 @@ if (!$cancreate) {
         'edtech-actions');
     $form .= html_writer::end_tag('form');
     $box[] = $form;
-    $box[] = html_writer::tag('p', 'Yêu cầu sẽ được ban tổ chức duyệt trước khi xoá, để tránh xoá nhầm. Trong lúc chờ, bạn vẫn học bình thường '
-        . 'và có thể huỷ yêu cầu.', ['class' => 'edtech-muted']);
+    $box[] = html_writer::tag('p', "Có {$days} ngày chờ để tránh xoá nhầm: trong thời gian đó bạn vẫn học bình thường và huỷ được yêu cầu.",
+        ['class' => 'edtech-muted']);
 }
 echo html_writer::div(implode('', $box), 'edtech-center edtech-delete');
 echo $OUTPUT->footer();

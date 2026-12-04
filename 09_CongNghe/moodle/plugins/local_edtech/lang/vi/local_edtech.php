@@ -35,3 +35,4 @@ $string['privacy:metadata:userid'] = 'Mã người dùng';
 $string['task_settle'] = 'Chốt chuỗi ngày học (dùng thẻ bảo vệ hoặc về 0)';
 $string['task_reminders'] = 'Ếch Tếch nhắc học buổi tối';
 $string['task_rewards'] = 'Chúc mừng top 5 bảng xếp hạng hằng tháng';
+$string['task_approvedelete'] = 'Tự duyệt yêu cầu xoá tài khoản sau thời gian chờ';
