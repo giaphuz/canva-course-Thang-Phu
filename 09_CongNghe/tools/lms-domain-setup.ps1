@@ -24,20 +24,17 @@ ingress:
 "@
 [IO.File]::WriteAllText("$env:USERPROFILE\.cloudflared\config.yml", $cfg, (New-Object Text.UTF8Encoding($false)))
 
-# 4) Moodle: thêm khối này vào C:\wamp64\www\moodle\config.php (trước dòng require_once setup.php),
-#    ngay cạnh khối trycloudflare hiện có:
+# 4) Moodle: da them vao C:\wamp64\www\moodle\config.php (ngay duoi khoi trycloudflare):
 #
-#    if (isset($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] === 'lms.ncthang.id.vn') {
-#        $CFG->wwwroot = 'https://lms.ncthang.id.vn';
+#    if (!empty($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] === 'lms.ncthang.id.vn') {
+#        $CFG->wwwroot = 'https://lms.ncthang.id.vn/moodle';
 #        $CFG->sslproxy = true;
 #    }
 #
-#    Lưu ý: Apache đang nhận Host = lms.ncthang.id.vn nên cần vhost hoặc alias cùng DocumentRoot
-#    C:/wamp64/www/moodle/public (quyền "Require all granted" vì tunnel đi qua localhost).
+#    Moodle nam o thu muc con /moodle, nen trang goc https://lms.ncthang.id.vn/ duoc chuyen ve /moodle/
+#    bang mot dong redirect o dau C:\wamp64\www\index.php (chi cho Host lms.ncthang.id.vn).
 
-# 5) Chạy tunnel thành dịch vụ Windows để PC khởi động là có web (PowerShell Admin).
-#    & $cf service install
-#    Start-Service Cloudflared
-
-# Chạy thử không cần dịch vụ:
-#    & $cf tunnel run edtech-lms
+# 5) Chay tunnel: thu cong bang lenh duoi day, hoac tao tac vu tu chay khi dang nhap Windows.
+#    & $cf tunnel --config "$env:USERPROFILE\.cloudflared\config.yml" run edtech-lms
+#    $a = New-ScheduledTaskAction -Execute $cf -Argument "tunnel --config `"$env:USERPROFILE\.cloudflared\config.yml`" run edtech-lms"
+#    Register-ScheduledTask -TaskName "EdTech-LMS-Tunnel" -Action $a -Trigger (New-ScheduledTaskTrigger -AtLogOn) -RunLevel Limited
