@@ -54,8 +54,15 @@ if ($cancreate && !$ongoing && data_submitted() && confirm_sesskey()) {
     if (!optional_param('hieu', 0, PARAM_BOOL)) {
         redirect($url, 'Hãy tích ô "Mình hiểu..." để gửi yêu cầu.', null, \core\output\notification::NOTIFY_WARNING);
     }
-    $reason = trim(optional_param('lydo', '', PARAM_TEXT));
-    $comments = 'Yêu cầu từ nút "Xoá tài khoản của tôi" trong khoá Canva.' . ($reason !== '' ? ' Lý do: ' . $reason : '');
+    $reason = trim(preg_replace('/\s+/u', ' ', optional_param('lydo', '', PARAM_TEXT)));
+    // Ghi lại tiến độ lúc gửi: sau khi xoá, những số liệu này mất hẳn (xem ở trang Học viên rời khoá).
+    $course = get_course(util::courseid());
+    $pct = \core_completion\progress::get_course_progress_percentage($course, $USER->id);
+    $minutes = \local_edtech\local\state::total_minutes((int) $USER->id);
+    $joined = max(1, (int) ceil((time() - (int) $USER->timecreated) / DAYSECS));
+    $comments = 'Yêu cầu từ nút "Xoá tài khoản của tôi" trong khoá Canva.'
+        . ($reason !== '' ? ' | Lý do: ' . str_replace('|', '/', $reason) : '')
+        . ' | Tiến độ lúc gửi: ' . ($pct === null ? 0 : (int) round($pct)) . "% khoá, {$minutes} phút học, tham gia {$joined} ngày";
     try {
         api::create_data_request($USER->id, api::DATAREQUEST_TYPE_DELETE, core_text::substr($comments, 0, 1000));
         redirect($url, "Đã gửi yêu cầu. Tài khoản sẽ tự xoá sau {$days} ngày; trong thời gian đó bạn huỷ được.", null,
