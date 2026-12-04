@@ -5,19 +5,9 @@
 00_QuanLy/
 
 # ---------------------------------------------------------------
-# File sinh tự động. Tạo lại bằng script trong 09_CongNghe/tools
-# (xem README.md). Bản giao cho nhóm để trên Drive.
-# ---------------------------------------------------------------
-06_TaiNguyenChung/Intro/
-06_TaiNguyenChung/Outro/
-06_TaiNguyenChung/Thumbnail/
-06_TaiNguyenChung/TemplateSlide/*.pptx
-06_TaiNguyenChung/ChungNhan/*.pdf
-06_TaiNguyenChung/ChungNhan/*.png
-
-# ---------------------------------------------------------------
-# Video, âm thanh và bản sao lưu: nặng, bản chính nằm trên Drive.
-# Chỉ giữ README.md của các thư mục này trên GitHub.
+# Tài nguyên chung (intro, outro, thumbnail, chứng nhận, template) và video
+# hoàn chỉnh ĐƯỢC đưa lên GitHub để cả nhóm dùng (quyết định 04/12/2026).
+# Video quay thô thì quá nặng, chỉ để trên Drive.
 # ---------------------------------------------------------------
 03_VideoTho/**/*.mp4
 03_VideoTho/**/*.mov
@@ -25,8 +15,8 @@
 03_VideoTho/**/*.wav
 03_VideoTho/**/*.mp3
 03_VideoTho/**/*.m4a
-04_VideoHoanChinh/**/*.mp4
-04_VideoHoanChinh/**/*.mov
+
+# Bản sao lưu Moodle chứa dữ liệu người dùng: chỉ giữ trên máy.
 07_SaoLuu/*
 !07_SaoLuu/README.md
 
