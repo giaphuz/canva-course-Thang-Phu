@@ -15,3 +15,8 @@ $string['questionname'] = 'Câu hỏi';
 $string['quizquestion'] = 'Câu hỏi';
 $string['previewquizstart'] = 'Xem thử bài kiểm tra';
 $string['previewquiznow'] = 'Xem thử bài kiểm tra ngay';
+
+// Câu đã có trên máy giaphuz (build/vi_local_strings.php), gộp vào để deploy.py không ghi đè mất.
+$string['attemptsubmitted'] = 'Đã nộp bài.';
+$string['submission_confirmation'] = 'Nộp tất cả câu trả lời và kết thúc?';
+$string['submission_confirmation_unanswered'] = 'Số câu chưa trả lời: {$a}';

@@ -43,6 +43,13 @@ class observer {
             if ($auth === 'oauth2') {
                 $role = ($SESSION->edtech_prerole ?? 'student') === 'teacher' ? 'teacher' : 'student';
                 unset($SESSION->edtech_prerole);
+                // Ghi vào hồ sơ như tài khoản đăng ký bằng form, để trang hồ sơ và danh sách duyệt hiện đúng.
+                global $CFG;
+                require_once($CFG->dirroot . '/user/profile/lib.php');
+                if ($DB->record_exists('user_info_field', ['shortname' => self::ROLEFIELD])) {
+                    profile_save_data((object) ['id' => $userid,
+                        'profile_field_' . self::ROLEFIELD => $role === 'teacher' ? 'Giáo viên' : 'Học viên']);
+                }
                 self::apply_role($userid, $role);
             }
             return; // Tài khoản do admin tạo: không tự ghi danh.

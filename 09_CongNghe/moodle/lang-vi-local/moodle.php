@@ -7,3 +7,10 @@ $string['showmore'] = 'Xem thêm';
 $string['showless'] = 'Thu gọn';
 $string['coursetitle'] = 'Khoá: {$a->course}';
 $string['coursesectiontitle'] = 'Khoá: {$a->course}, {$a->sectionname}: {$a->sectiontitle}';
+
+// Câu đã có trên máy giaphuz (build/vi_local_strings.php), gộp vào để deploy.py không ghi đè mất.
+$string['loginenterpassword'] = 'Nhập mật khẩu';
+$string['loginenterusernameoremail'] = 'Nhập tên tài khoản hoặc email';
+$string['loginforgotpassword'] = 'Quên mật khẩu?';
+$string['loginseparatoror'] = 'HOẶC';
+$string['statusdone'] = 'Đã xong';

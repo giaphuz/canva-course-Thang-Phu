@@ -3,3 +3,6 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['clearchoice'] = 'Bỏ lựa chọn';
+
+// Câu đã có trên máy giaphuz (build/vi_local_strings.php), gộp vào để deploy.py không ghi đè mất.
+$string['correctansweris'] = 'Đáp án đúng là: {$a}';
