@@ -171,7 +171,7 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
         document.body.appendChild(canvas);
         var r = originEl ? originEl.getBoundingClientRect() : {left: innerWidth / 2, top: innerHeight / 3, width: 0, height: 0};
         var ox = r.left + r.width / 2, oy = r.top + r.height / 2;
-        var colors = ['#00C4CC', '#5A32FA', '#D50D38', '#FFC83D', '#7ED957'];
+        var colors = ['#00C4CC', '#5A32FA', '#FF4B4B', '#FFC800', '#FF9600'];
         var parts = [];
         for (var i = 0; i < 90; i++) {
             var a = Math.random() * Math.PI * 2, s = 4 + Math.random() * 7;

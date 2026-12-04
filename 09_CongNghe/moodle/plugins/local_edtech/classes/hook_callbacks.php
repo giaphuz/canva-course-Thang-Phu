@@ -140,14 +140,14 @@ class hook_callbacks {
         }
     }
 
-    /** Phông Be Vietnam Pro (phông duy nhất của khoá) và màu thanh trình duyệt. */
+    /** Phông Nunito (phông của khoá, có đủ dấu tiếng Việt) và màu thanh trình duyệt. */
     public static function before_standard_head_html_generation(\core\hook\output\before_standard_head_html_generation $hook): void {
         if (during_initial_install()) {
             return;
         }
         $hook->add_html('<link rel="preconnect" href="https://fonts.googleapis.com">'
             . '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-            . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap">'
+            . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&amp;display=swap">'
             . '<meta name="theme-color" content="#00C4CC">');
     }
 
