@@ -39,5 +39,16 @@ function xmldb_local_edtech_upgrade($oldversion) {
         }
         upgrade_plugin_savepoint(true, 2026120500, 'local', 'edtech');
     }
+
+    if ($oldversion < 2026120509) {
+        // Xác nhận Gmail: trường hồ sơ ẩn, tài khoản cũ coi như đã xác nhận, chứng nhận chỉ mở khi đã xác nhận.
+        \local_edtech\local\verify::ensure_field();
+        \local_edtech\local\verify::backfill();
+        $courseid = \local_edtech\local\util::courseid();
+        if ($DB->record_exists('course', ['id' => $courseid])) {
+            \local_edtech\local\verify::gate_certificates($courseid);
+        }
+        upgrade_plugin_savepoint(true, 2026120509, 'local', 'edtech');
+    }
     return true;
 }

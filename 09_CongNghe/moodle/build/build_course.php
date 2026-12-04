@@ -751,6 +751,9 @@ foreach (get_enrolled_users($ctx, 'moodle/course:isincompletionreports', 0, 'u.i
 }
 
 // =====================================================================================================================
+// Chứng nhận chỉ mở (và chỉ tự gửi) khi học viên đã xác nhận Gmail (xem local_edtech\local\verify).
+\local_edtech\local\verify::gate_certificates(COURSEID);
+
 say('9. Làm mới bộ nhớ đệm');
 rebuild_course_cache(COURSEID, true);
 try { \cache_helper::purge_by_event('changesincompletion'); } catch (\Throwable $e) { /* không có sự kiện này */ }

@@ -51,6 +51,7 @@ class observer {
                         'profile_field_' . self::ROLEFIELD => $role === 'teacher' ? 'Giáo viên' : 'Học viên']);
                 }
                 self::apply_role($userid, $role);
+                \local_edtech\local\verify::mark($userid, true); // Google đã xác minh Gmail.
             }
             return; // Tài khoản do admin tạo: không tự ghi danh.
         }
