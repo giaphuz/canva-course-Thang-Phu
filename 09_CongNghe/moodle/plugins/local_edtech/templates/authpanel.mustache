@@ -1,0 +1,118 @@
+{{!
+    @template local_edtech/authpanel
+
+    Popup Đăng nhập | Đăng ký ở giữa màn hình. Máy tính: 2 cột (ếch Tếch + lợi ích | form). Điện thoại: 1 cột.
+}}
+<div class="ea" id="edtech-auth" data-open="{{open}}" data-course="{{courseurl}}" hidden>
+    <div class="ea__backdrop" data-ea-close></div>
+    <section class="ea__dialog" role="dialog" aria-modal="true" aria-labelledby="ea-title">
+        <button type="button" class="ea__x" data-ea-close aria-label="Đóng">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"/></svg>
+        </button>
+        <aside class="ea__aside">
+            <p class="ea__brand"><img src="pix/logo-mark.png" alt="" width="28" height="24">CLB EdTech Bách Khoa</p>
+            <div class="ea__stage">
+                <div class="ea__say" aria-live="polite">{{#issignup}}Chọn vai trò rồi tạo tài khoản nhé!{{/issignup}}{{^issignup}}Chào bạn! Vào học tiếp nào.{{/issignup}}</div>
+                <img class="ea__frog" src="{{frog}}" alt="" width="200" height="200"
+                     data-wave="{{frog}}" data-back="{{frogback}}" data-cheer="{{frogcheer}}" data-letter="{{frogletter}}">
+            </div>
+            <ul class="ea__perks">
+                <li><span><b>10 bài ngắn</b>, mỗi bài ra một sản phẩm</span></li>
+                <li><span><b>Video tương tác</b>, có lời thoại bên cạnh</span></li>
+                <li><span><b>Chứng nhận</b> của CLB khi hoàn thành</span></li>
+            </ul>
+            <p class="ea__free">Miễn phí · học online</p>
+        </aside>
+        <div class="ea__main">
+        <h2 id="ea-title" class="ea__title">Khoá học Canva</h2>
+
+        <div class="ea__tabs" role="tablist" aria-label="Đăng nhập hoặc đăng ký">
+            <button type="button" role="tab" id="ea-tab-login" aria-controls="ea-login" aria-selected="{{^issignup}}true{{/issignup}}{{#issignup}}false{{/issignup}}" data-ea-tab="login">Đăng nhập</button>
+            <button type="button" role="tab" id="ea-tab-signup" aria-controls="ea-signup" aria-selected="{{#issignup}}true{{/issignup}}{{^issignup}}false{{/issignup}}" data-ea-tab="signup">Đăng ký</button>
+            <span class="ea__tabs-bg" aria-hidden="true"></span>
+        </div>
+
+        {{! ---------------- Đăng nhập ---------------- }}
+        <div class="ea__pane" id="ea-login" role="tabpanel" aria-labelledby="ea-tab-login" {{#issignup}}hidden{{/issignup}}>
+            {{#loginerror}}<p class="ea__alert" role="alert">{{loginerror}}</p>{{/loginerror}}
+            {{#hasidps}}
+            <div class="ea__idps">
+                {{#idps}}<a class="ea__google" href="{{googleurl}}?action=google&amp;id={{id}}&amp;role=student&amp;sesskey={{sesskey}}" data-idp="{{id}}">
+                    {{#icon}}<img src="{{icon}}" alt="" width="20" height="20">{{/icon}}Đăng nhập bằng {{name}}</a>{{/idps}}
+            </div>
+            <p class="ea__or"><span>hoặc dùng Gmail và mật khẩu</span></p>
+            {{/hasidps}}
+            <form class="ea__form" method="post" action="{{loginurl}}" data-ea-form="login" novalidate>
+                <input type="hidden" name="logintoken" value="{{logintoken}}">
+                <input type="hidden" name="anchor" value="">
+                <label class="ea__field">
+                    <span>Gmail</span>
+                    <input type="text" name="username" value="{{lastusername}}" autocomplete="username" inputmode="email" placeholder="ten.ban@gmail.com" required>
+                </label>
+                <label class="ea__field">
+                    <span>Mật khẩu</span>
+                    <span class="ea__pw">
+                        <input type="password" name="password" autocomplete="current-password" required>
+                        <button type="button" class="ea__eye" data-ea-eye aria-label="Hiện mật khẩu">👁</button>
+                    </span>
+                </label>
+                <div class="ea__row">
+                    <label class="ea__check"><input type="checkbox" name="edtech_remember" value="1" checked><span>Giữ tôi đăng nhập</span></label>
+                    <a class="ea__link" href="{{forgoturl}}">Quên mật khẩu?</a>
+                </div>
+                <button type="submit" class="ea__btn">Đăng nhập</button>
+            </form>
+            <p class="ea__switch">Chưa có tài khoản? <button type="button" class="ea__link" data-ea-tab="signup">Đăng ký miễn phí</button></p>
+        </div>
+
+        {{! ---------------- Đăng ký ---------------- }}
+        <div class="ea__pane" id="ea-signup" role="tabpanel" aria-labelledby="ea-tab-signup" {{^issignup}}hidden{{/issignup}}>
+            {{#formerror}}<p class="ea__alert" role="alert">{{formerror}}</p>{{/formerror}}
+            <form class="ea__form" method="post" action="{{signupurl}}" data-ea-form="signup" novalidate>
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="stamp" value="{{stamp}}">
+                <fieldset class="ea__roles">
+                    <legend>Bạn tham gia với vai trò</legend>
+                    <label class="ea__role"><input type="radio" name="role" value="student" {{^roleteacher}}checked{{/roleteacher}}>
+                        <span><b>🎓 Học viên</b><small>Vào học ngay sau khi đăng ký.</small></span></label>
+                    <label class="ea__role"><input type="radio" name="role" value="teacher" {{#roleteacher}}checked{{/roleteacher}}>
+                        <span><b>🧑‍🏫 Giáo viên</b><small>Ban quản trị duyệt rồi mới dạy được.</small></span></label>
+                </fieldset>
+                {{#hasidps}}
+                <div class="ea__idps">
+                    {{#idps}}<a class="ea__google" href="{{googleurl}}?action=google&amp;id={{id}}&amp;role=student&amp;sesskey={{sesskey}}" data-idp="{{id}}" data-ea-google>
+                        {{#icon}}<img src="{{icon}}" alt="" width="20" height="20">{{/icon}}Đăng ký nhanh bằng {{name}}</a>{{/idps}}
+                </div>
+                <p class="ea__or"><span>hoặc điền 3 ô</span></p>
+                {{/hasidps}}
+                <label class="ea__field">
+                    <span>Họ và tên</span>
+                    <input type="text" name="name" value="{{oldname}}" autocomplete="name" maxlength="80" placeholder="Nguyễn Văn An" required>
+                    {{#nameerror}}<em class="ea__err">{{nameerror}}</em>{{/nameerror}}
+                </label>
+                <label class="ea__field">
+                    <span>Gmail</span>
+                    <input type="email" name="email" value="{{oldemail}}" autocomplete="email" placeholder="ten.ban@gmail.com" required>
+                    <em class="ea__hint" data-ea-hint="email">Thông báo, chứng nhận và quà top 5 đều gửi về Gmail này.</em>
+                    {{#emailerror}}<em class="ea__err">{{emailerror}}</em>{{/emailerror}}
+                </label>
+                <label class="ea__field">
+                    <span>Mật khẩu</span>
+                    <span class="ea__pw">
+                        <input type="password" name="password" autocomplete="new-password" required>
+                        <button type="button" class="ea__eye" data-ea-eye aria-label="Hiện mật khẩu">👁</button>
+                    </span>
+                    <span class="ea__meter" aria-hidden="true"><i></i></span>
+                    <em class="ea__hint" data-ea-hint="password">Ít nhất 8 ký tự, có chữ hoa, chữ thường, số và một ký tự đặc biệt.</em>
+                    {{#passworderror}}<em class="ea__err">{{passworderror}}</em>{{/passworderror}}
+                </label>
+                <label class="ea__trap" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+                <label class="ea__check"><input type="checkbox" name="remember" value="1" checked><span>Giữ tôi đăng nhập trên máy này</span></label>
+                <button type="submit" class="ea__btn" data-student="Tạo tài khoản và vào học" data-teacher="Gửi yêu cầu làm giáo viên">Tạo tài khoản và vào học</button>
+                <p class="ea__note">Miễn phí. Không cần xác nhận email. Bạn có thể bổ sung thông tin cá nhân sau trong khoá học.</p>
+            </form>
+            <p class="ea__switch">Đã có tài khoản? <button type="button" class="ea__link" data-ea-tab="login">Đăng nhập</button></p>
+        </div>
+        </div>
+    </section>
+</div>

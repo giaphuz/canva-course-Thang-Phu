@@ -1,5 +1,8 @@
 <?php
-// Dựng khoá Canva (khoá id 5) cho bản DEMO hết Module 0. Chạy lại nhiều lần được (tìm theo idnumber / tên).
+// Dựng khoá Canva cho bản DEMO hết Module 0. Chạy lại nhiều lần được, trên máy nào cũng được:
+// tìm khoá theo shortname (CANVA-EDTECH-01, đổi bằng biến môi trường EDTECH_COURSE), tìm hoạt động theo idnumber.
+// Mỗi hoạt động có idnumber riêng: WELCOME, GUIDE, L1.1 = bài con, P1.1 = trang đọc, Q1.1 = kiểm tra, CL1.1 = phiếu,
+// A1.1 = nộp bài, ... (gán thiếu bằng assign_cm_idnumbers.php). idnumber đi theo file .mbz khi khôi phục.
 //
 //   C:\wamp64\bin\php\php8.3.28\php.exe -d max_input_vars=5000 09_CongNghe\moodle\build\build_course.php
 //
@@ -24,9 +27,30 @@ require_once($CFG->libdir . '/filelib.php');
 require_once($CFG->libdir . '/gradelib.php');
 require_once($CFG->dirroot . '/group/lib.php');
 require_once($CFG->dirroot . '/badges/criteria/award_criteria.php');
+require_once($CFG->libdir . '/clilib.php');
 
 \core\session\manager::set_user(get_admin());
-const COURSEID = 5;
+$shortname = getenv('EDTECH_COURSE') ?: 'CANVA-EDTECH-01';
+$courseid = $DB->get_field('course', 'id', ['shortname' => $shortname]);
+if (!$courseid) {
+    cli_error("Không thấy khoá có shortname '$shortname'. Khôi phục khoá trước: php 09_CongNghe/moodle/build/restore_course.php");
+}
+define('COURSEID', (int) $courseid);
+
+// Plugin bắt buộc: thiếu thì dừng. Plugin tuỳ chọn: thiếu thì bỏ qua phần liên quan và cảnh báo.
+function has_plugin(string $component): bool {
+    return core_component::get_component_directory($component) !== null
+        && get_config($component, 'version') !== false;
+}
+$missing = array_filter(['local_edtech', 'block_edtech', 'mod_interactivevideo'], fn($c) => !has_plugin($c));
+if ($missing) {
+    cli_error('Thiếu plugin bắt buộc: ' . implode(', ', $missing) . '. Xem 09_CongNghe/moodle/PLUGINS.md.');
+}
+foreach (['theme_boost_union', 'mod_customcert', 'block_xp', 'block_completion_progress'] as $c) {
+    if (!has_plugin($c)) {
+        cli_problem("Cảnh báo: chưa cài $c, bỏ qua phần dùng plugin này (xem PLUGINS.md).");
+    }
+}
 const LOCKDATE = '2027-06-01';
 $PROJECT = realpath(__DIR__ . '/../../..');
 $C = require(__DIR__ . '/content.php');
@@ -47,6 +71,15 @@ function cmrec(int $cmid): stdClass {
 function cm_by_idnumber(string $idnumber): ?stdClass {
     global $DB;
     return $DB->get_record('course_modules', ['course' => COURSEID, 'idnumber' => $idnumber, 'deletioninprogress' => 0]) ?: null;
+}
+
+/** Id hoạt động trên máy này, tìm theo idnumber (Sửa cài đặt hoạt động › Thông thường › Mã ID). */
+function cm(string $idnumber): int {
+    $cm = cm_by_idnumber($idnumber);
+    if (!$cm) {
+        cli_error("Không thấy hoạt động có idnumber '$idnumber' trong khoá. Khoá chưa khôi phục từ file .mbz mới?");
+    }
+    return (int) $cm->id;
 }
 
 /** create_module() cần introeditor thay vì intro. */
@@ -169,7 +202,12 @@ function contentbank_h5p(string $name, string $path): int {
 say('1. Cài đặt site');
 set_config('enablecolourmodes', 1, 'theme_boost');
 set_config('defaultcolourmode', 'light', 'theme_boost');
-set_config('registerauth', 'email');
+// Đăng ký/đăng nhập do trang giới thiệu (local/edtech/index.php) đảm nhận: form 4 ô, học viên vào học ngay.
+// Tắt đăng ký gốc của Moodle (cần email xác nhận). Admin vẫn vào được trang gốc: /login/index.php?loginredirect=0
+set_config('registerauth', '');
+set_config('alternateloginurl', '/local/edtech/index.php');
+set_config('authloginviaemail', 1);
+set_config('selfsignup', 1, 'local_edtech');
 set_config('allowemailaddresses', 'gmail.com');
 $auths = array_filter(explode(',', $CFG->auth));
 if (!in_array('email', $auths)) {
@@ -180,7 +218,7 @@ set_config('customusermenuitems', "Trang cá nhân & thành tích|/local/edtech/
     . "profile,moodle|/user/profile.php\ngrades,grades|/grade/report/mygrades.php\ncalendar,core_calendar|/calendar/view.php?view=month\n"
     . "privatefiles,moodle|/user/files.php");
 set_config('custommenuitems', "Khoá học Canva|/course/view.php?id=" . COURSEID . "\nBảng xếp hạng|/local/edtech/leaderboard.php\n"
-    . "Giới thiệu khoá|/local/edtech/landing/index.html");
+    . "Giới thiệu khoá|/local/edtech/index.php?view=1");
 
 // Trường hồ sơ "Bạn đăng ký với vai trò" hiện ở form đăng ký (không bắt buộc với tài khoản cũ để không bị kẹt).
 $catid = $DB->get_field('user_info_category', 'id', ['name' => 'Thông tin đăng ký']);
@@ -205,15 +243,19 @@ foreach (['logo' => 'logo-full.png', 'logocompact' => 'logo-mark.png'] as $setti
     $fs->create_file_from_pathname(['contextid' => $sysctx->id, 'component' => 'core_admin', 'filearea' => $setting,
         'itemid' => 0, 'filepath' => '/', 'filename' => $file], $pix . $file);
     set_config($setting, '/' . $file, 'core_admin');
+    if (!has_plugin('theme_boost_union')) {
+        continue;
+    }
     // Boost Union đọc logo của riêng nó.
     $fs->delete_area_files($sysctx->id, 'theme_boost_union', $setting);
     $fs->create_file_from_pathname(['contextid' => $sysctx->id, 'component' => 'theme_boost_union', 'filearea' => $setting,
         'itemid' => 0, 'filepath' => '/', 'filename' => $file], $pix . $file);
     set_config($setting, '/' . $file, 'theme_boost_union');
 }
-set_config('loginarrangement', 'legacy', 'theme_boost_union');
 set_config('autolang', 0);
 $DB->update_record('course', (object) ['id' => SITEID, 'fullname' => 'Khoá học Canva · CLB EdTech Bách Khoa', 'shortname' => 'EdTech Canva']);
+if (has_plugin('theme_boost_union')) {
+set_config('loginarrangement', 'legacy', 'theme_boost_union');
 $fs->delete_area_files($sysctx->id, 'theme_boost_union', 'favicon');
 $fs->create_file_from_pathname(['contextid' => $sysctx->id, 'component' => 'theme_boost_union', 'filearea' => 'favicon',
     'itemid' => 0, 'filepath' => '/', 'filename' => 'icon-192.png'], $pix . 'icon-192.png');
@@ -223,12 +265,13 @@ set_config('enablefooterbutton', 'enablefooterbuttonnone', 'theme_boost_union');
 set_config('footnote', '<footer class="edtech-footer">'
     . '<div><img src="/local/edtech/pix/logo-full.png" alt="CLB EdTech Bách Khoa"><p>Khoá học Canva miễn phí của CLB EdTech Bách Khoa: '
     . 'học thiết kế bằng cách làm ra sản phẩm của chính bạn.</p></div>'
-    . '<div><h4>Khoá học</h4><ul><li><a href="/course/view.php?id=' . COURSEID . '">Vào học</a></li><li><a href="/local/edtech/landing/index.html">Giới thiệu khoá</a></li>'
+    . '<div><h4>Khoá học</h4><ul><li><a href="/course/view.php?id=' . COURSEID . '">Vào học</a></li><li><a href="/local/edtech/index.php?view=1">Giới thiệu khoá</a></li>'
     . '<li><a href="/local/edtech/leaderboard.php">Bảng xếp hạng</a></li><li><a href="/local/edtech/profile.php">Trang cá nhân</a></li></ul></div>'
     . '<div><h4>Hỗ trợ</h4><ul><li>Hỏi bài: Diễn đàn Hỏi đáp trong khoá</li><li>Góp ý, báo lỗi: nút <b>Góp ý</b> góc dưới phải</li>'
     . '<li>Email: <span class="edtech-demo">ĐIỀN EMAIL KHOÁ</span></li><li>Fanpage CLB: <span class="edtech-demo">ĐIỀN LINK</span></li></ul></div>'
     . '<p class="edtech-footer__copy">© 2026 CLB EdTech Bách Khoa · Khoá học miễn phí · Canva là thương hiệu của Canva Pty Ltd; khoá học không do Canva tài trợ.</p>'
     . '</footer>', 'theme_boost_union');
+} // Hết phần Boost Union.
 
 // Ảnh khoá học.
 $fs->delete_area_files($ctx->id, 'course', 'overviewfiles');
@@ -249,12 +292,12 @@ course_update_section($course, $DB->get_record('course_sections', ['course' => C
     ['name' => 'Mở đầu khoá học', 'summary' => $C['section0_summary'], 'summaryformat' => FORMAT_HTML]);
 
 // Nhãn chào mừng.
-$label = cmrec(118);
+$label = cmrec(cm('WELCOME'));
 $DB->update_record('label', (object) ['id' => $label->instance, 'name' => 'Chào mừng bạn đến với khoá Canva',
     'intro' => $C['welcome_label'], 'introformat' => FORMAT_HTML, 'timemodified' => time()]);
 
 // Khảo sát: thêm tên và tuổi ở đầu.
-$fbcm = cmrec(121);
+$fbcm = cmrec(cm('SURVEY_IN'));
 $DB->update_record('feedback', (object) ['id' => $fbcm->instance, 'name' => '① Chào bạn! Bạn là ai?', 'intro' => $C['survey_intro'],
     'introformat' => FORMAT_HTML, 'completionsubmit' => 1,
     'page_after_submit' => '<p>Cảm ơn bạn! Ếch Tếch đã nhớ tên bạn rồi. Bấm <b>Tiếp theo</b> để xem cách dùng khoá học.</p>',
@@ -268,7 +311,7 @@ if (!$DB->record_exists('feedback_item', ['feedback' => $fbcm->instance, 'label'
         'label' => 'tuoi', 'presentation' => '10|80', 'typ' => 'numeric', 'hasvalue' => 1, 'position' => 2, 'required' => 1,
         'dependitem' => 0, 'dependvalue' => '', 'options' => '']);
 }
-set_completion(121, ['completionview' => 0]);
+set_completion(cm('SURVEY_IN'), ['completionview' => 0]);
 
 // Trang "Hướng dẫn sử dụng khoá học và các tính năng".
 $features = cm_by_idnumber('edtech_features');
@@ -281,8 +324,8 @@ if (!$features) {
 }
 
 // Trang lộ trình (dùng lại trang cũ).
-$guide = cmrec(119);
-set_completion(119, ['completionview' => 1]);
+$guide = cmrec(cm('GUIDE'));
+set_completion(cm('GUIDE'), ['completionview' => 1]);
 
 // Hoạt động chọn lộ trình (mod_choice).
 $pathcm = cm_by_idnumber('edtech_path');
@@ -303,8 +346,8 @@ if (!$pathcm) {
 }
 
 // Tự kiểm tra đầu vào (SCORM): hoàn thành khi có điểm.
-$DB->set_field('scorm', 'name', '⑥ Bài tự kiểm tra đầu vào: bạn đang ở mức nào?', ['id' => cmrec(124)->instance]);
-set_completion(124, ['completiongradeitemnumber' => 0, 'completionview' => 0]);
+$DB->set_field('scorm', 'name', '⑥ Bài tự kiểm tra đầu vào: bạn đang ở mức nào?', ['id' => cmrec(cm('TKDV'))->instance]);
+set_completion(cm('TKDV'), ['completiongradeitemnumber' => 0, 'completionview' => 0]);
 
 // =====================================================================================================================
 say('3. Câu hỏi trong video (H5P) và video tương tác');
@@ -404,26 +447,22 @@ foreach ($videos as $vid => $v) {
     $iv[$vid] = (int) $cm->id;
 }
 
-// Trang video V1 cũ (chỉ là chỗ giữ video) chuyển vào thùng rác của khoá (khôi phục được trong 7 ngày).
-if ($DB->record_exists('course_modules', ['id' => 120, 'deletioninprogress' => 0])) {
-    course_delete_module(120);
-}
 
 // Thứ tự mục 0 và khoá tuần tự.
-order_section(0, [118, 121, (int) $features->id, 119, (int) $pathcm->id, $iv['v1'], 122, 123, 124]);
-set_avail(121, null);
-set_avail((int) $features->id, avail_after([121]));
-set_avail(119, avail_after([(int) $features->id]));
+order_section(0, [cm('WELCOME'), cm('SURVEY_IN'), (int) $features->id, cm('GUIDE'), (int) $pathcm->id, $iv['v1'], cm('FORUM_QA'), cm('FORUM_GALLERY'), cm('TKDV')]);
+set_avail(cm('SURVEY_IN'), null);
+set_avail((int) $features->id, avail_after([cm('SURVEY_IN')]));
+set_avail(cm('GUIDE'), avail_after([(int) $features->id]));
 $DB->set_field('page', 'name', '③ Hướng dẫn học tập và lộ trình', ['id' => $guide->instance]);
 $DB->set_field('page', 'content', $C['guide'], ['id' => $guide->instance]);
-set_avail((int) $pathcm->id, avail_after([119]));
+set_avail((int) $pathcm->id, avail_after([cm('GUIDE')]));
 set_avail($iv['v1'], avail_after([(int) $pathcm->id]));
-set_avail(124, avail_after([$iv['v1']]));
+set_avail(cm('TKDV'), avail_after([$iv['v1']]));
 
 // =====================================================================================================================
 say('4. Module 0: điều kiện hoàn thành, thứ tự, khoá tuần tự');
 // Kiểm tra nhanh: qua khi đúng 2/3 (6,5/10), làm lại không giới hạn.
-foreach ([127, 132] as $qcm) {
+foreach ([cm('Q0.1'), cm('Q0.2')] as $qcm) {
     $quizid = cmrec($qcm)->instance;
     $DB->set_field('quiz', 'attempts', 0, ['id' => $quizid]);
     $gi = grade_item::fetch(['itemtype' => 'mod', 'itemmodule' => 'quiz', 'iteminstance' => $quizid, 'courseid' => COURSEID]);
@@ -433,42 +472,42 @@ foreach ([127, 132] as $qcm) {
     }
     set_completion($qcm, ['completiongradeitemnumber' => 0, 'completionpassgrade' => 1, 'completionview' => 0]);
 }
-foreach ([128, 133] as $acm) {
+foreach ([cm('A0.1'), cm('A0.2')] as $acm) {
     $DB->set_field('assign', 'completionsubmit', 1, ['id' => cmrec($acm)->instance]);
     set_completion($acm, ['completionview' => 0]);
 }
-set_completion(131, ['completiongradeitemnumber' => 0, 'completionview' => 0]);
-foreach ([126, 130] as $pcm) {
+set_completion(cm('LAB'), ['completiongradeitemnumber' => 0, 'completionview' => 0]);
+foreach ([cm('P0.1'), cm('P0.2')] as $pcm) {
     set_completion($pcm, ['completionview' => 1]);
 }
-$DB->set_field('page', 'name', 'Bài 0.1 · Đọc tóm tắt: Thao tác nền', ['id' => cmrec(126)->instance]);
-foreach ([126, 130] as $pcm) {
+$DB->set_field('page', 'name', 'Bài 0.1 · Đọc tóm tắt: Thao tác nền', ['id' => cmrec(cm('P0.1'))->instance]);
+foreach ([cm('P0.1'), cm('P0.2')] as $pcm) {
     $pid = cmrec($pcm)->instance;
     $html = (string) $DB->get_field('page', 'content', ['id' => $pid]);
     $html = str_replace('đang sản xuất theo quy trình 7 khâu; sẽ được nhúng vào đây (Interactive Video có câu hỏi xen giữa)',
         'đã có bản DEMO ở hoạt động Video tương tác ngay trước trang này (có câu hỏi xen giữa và lời thoại); nhóm sẽ thay bằng video quay thật', $html);
     $DB->set_field('page', 'content', $html, ['id' => $pid]);
 }
-$DB->set_field('page', 'name', 'Bài 0.2 · Đọc tóm tắt: Bốn nguyên tắc nhìn', ['id' => cmrec(130)->instance]);
+$DB->set_field('page', 'name', 'Bài 0.2 · Đọc tóm tắt: Bốn nguyên tắc nhìn', ['id' => cmrec(cm('P0.2'))->instance]);
 
-order_section(7, [$iv['01'], 126, 127, 176, 128]);
-order_section(8, [$iv['02'], 130, 131, 132, 177, 133]);
+order_section(7, [$iv['01'], cm('P0.1'), cm('Q0.1'), cm('CL0.1'), cm('A0.1')]);
+order_section(8, [$iv['02'], cm('P0.2'), cm('LAB'), cm('Q0.2'), cm('CL0.2'), cm('A0.2')]);
 set_avail($iv['01'], null);
-set_avail(126, avail_after([$iv['01']]));
-set_avail(127, avail_after([126]));
-set_avail(176, avail_after([127]));
-set_avail(128, avail_after([176]));
+set_avail(cm('P0.1'), avail_after([$iv['01']]));
+set_avail(cm('Q0.1'), avail_after([cm('P0.1')]));
+set_avail(cm('CL0.1'), avail_after([cm('Q0.1')]));
+set_avail(cm('A0.1'), avail_after([cm('CL0.1')]));
 set_avail($iv['02'], null);
-set_avail(130, avail_after([$iv['02']]));
-set_avail(131, avail_after([130]));
-set_avail(132, avail_after([131]));
-set_avail(177, avail_after([132]));
-set_avail(133, avail_after([177]));
+set_avail(cm('P0.2'), avail_after([$iv['02']]));
+set_avail(cm('LAB'), avail_after([cm('P0.2')]));
+set_avail(cm('Q0.2'), avail_after([cm('LAB')]));
+set_avail(cm('CL0.2'), avail_after([cm('Q0.2')]));
+set_avail(cm('A0.2'), avail_after([cm('CL0.2')]));
 // Bài 0.2 mở khi xong bài 0.1; Module 0 mở khi xong Mở đầu (bài tự kiểm tra).
-set_avail(125, null);
-set_avail(129, avail_after([128]));
+set_avail(cm('L0.1'), null);
+set_avail(cm('L0.2'), avail_after([cm('A0.1')]));
 $m0 = $DB->get_record('course_sections', ['course' => COURSEID, 'section' => 1]);
-$DB->set_field('course_sections', 'availability', avail_after([124]), ['id' => $m0->id]);
+$DB->set_field('course_sections', 'availability', avail_after([cm('TKDV')]), ['id' => $m0->id]);
 
 // Trò chơi ôn tập Module 0 (H5P Single Choice Set).
 $game = cm_by_idnumber('edtech_game_m0');
@@ -506,10 +545,12 @@ if (!$game) {
     ]);
     $game = cmrec($mi->coursemodule);
 }
-set_avail((int) $game->id, avail_after([133]));
+set_avail((int) $game->id, avail_after([cm('A0.2')]));
 
 // =====================================================================================================================
 say('5. Chứng nhận Module 0 (bản demo)');
+$cert = null;
+if (has_plugin('mod_customcert')) {
 $cert = cm_by_idnumber('edtech_cert_m0');
 if (!$cert) {
     $mi = newmod((object) [
@@ -521,7 +562,7 @@ if (!$cert) {
     ]);
     $cert = cmrec($mi->coursemodule);
 }
-set_avail((int) $cert->id, avail_after([128, 133]));
+set_avail((int) $cert->id, avail_after([cm('A0.1'), cm('A0.2')]));
 $certrec = $DB->get_record('customcert', ['id' => $cert->instance], '*', MUST_EXIST);
 $page = $DB->get_record('customcert_pages', ['templateid' => $certrec->templateid], '*', IGNORE_MULTIPLE);
 $DB->update_record('customcert_pages', (object) ['id' => $page->id, 'width' => 297, 'height' => 210, 'leftmargin' => 0, 'rightmargin' => 0,
@@ -548,7 +589,8 @@ foreach ($els as $seq => [$type, $name, $data, $x, $y, $ref, $align]) {
         'data' => json_encode($data, JSON_UNESCAPED_UNICODE), 'posx' => $x, 'posy' => $y, 'refpoint' => $ref, 'alignment' => $align,
         'sequence' => $seq + 1, 'timecreated' => time(), 'timemodified' => time()]);
 }
-order_section(1, [125, 129, (int) $game->id, (int) $cert->id]);
+} // Hết phần chứng nhận.
+order_section(1, array_filter([cm('L0.1'), cm('L0.2'), (int) $game->id, $cert ? (int) $cert->id : 0]));
 $DB->set_field('course_sections', 'summary', '<div class="edtech-doc edtech-doc--compact"><p>Hai bài nền tảng: <b>0.1 Thao tác nền</b> và '
     . '<b>0.2 Bốn nguyên tắc nhìn</b>. Xong cả hai bài nhận <b>huy hiệu vàng Module 0</b> và <b>chứng nhận Module 0 (bản demo)</b>.</p></div>',
     ['id' => $m0->id]);
@@ -556,24 +598,24 @@ $DB->set_field('course_sections', 'summary', '<div class="edtech-doc edtech-doc-
 // =====================================================================================================================
 say('6. Module 1–3 và thử thách: hiện tên bài, khoá đến ' . LOCKDATE);
 $lessons = [ // subsection cm => [assign cm của bài, điều kiện trước]
-    134 => 137, 138 => 141, 142 => 145, 146 => 149, 150 => 153, 154 => 157, 158 => 161, 162 => 165,
+    cm('L1.1') => cm('A1.1'), cm('L1.2') => cm('A1.2'), cm('L1.3') => cm('A1.3'), cm('L1.4') => cm('A1.4'), cm('L2.1') => cm('A2.1'), cm('L2.2') => cm('A2.2'), cm('L3.1') => cm('A3.1'), cm('L3.2') => cm('A3.2'),
 ];
 $prevassign = null;
 foreach ($lessons as $sub => $assign) {
     if ($prevassign === null) {
         // Bài 1.1: tự kiểm tra từ 70 điểm hoặc xong Module 0.
-        $tkdvgrade = grade_item::fetch(['itemtype' => 'mod', 'itemmodule' => 'scorm', 'iteminstance' => cmrec(124)->instance, 'courseid' => COURSEID]);
+        $tkdvgrade = grade_item::fetch(['itemtype' => 'mod', 'itemmodule' => 'scorm', 'iteminstance' => cmrec(cm('TKDV'))->instance, 'courseid' => COURSEID]);
         $prev = ['op' => '|', 'c' => [['type' => 'grade', 'id' => (int) $tkdvgrade->id, 'min' => 70],
-            ['type' => 'completion', 'cm' => 133, 'e' => 1]]];
+            ['type' => 'completion', 'cm' => cm('A0.2'), 'e' => 1]]];
     } else {
         $prev = ['op' => '&', 'c' => [['type' => 'completion', 'cm' => $prevassign, 'e' => 1]]];
     }
     set_avail($sub, avail_locked($prev));
     $prevassign = $assign;
 }
-set_avail(166, avail_locked(['op' => '&', 'c' => [['type' => 'completion', 'cm' => 165, 'e' => 1]]]));
-foreach ([167, 186, 168, 169, 187, 188] as $fcm) {
-    set_avail($fcm, avail_locked(['op' => '&', 'c' => [['type' => 'completion', 'cm' => 165, 'e' => 1]]]));
+set_avail(cm('GAME'), avail_locked(['op' => '&', 'c' => [['type' => 'completion', 'cm' => cm('A3.2'), 'e' => 1]]]));
+foreach ([cm('V4'), cm('CLFINAL'), cm('FINAL'), cm('SURVEY_OUT'), cm('CERT_FINAL'), cm('CERT_EXCELLENT')] as $fcm) {
+    set_avail($fcm, avail_locked(['op' => '&', 'c' => [['type' => 'completion', 'cm' => cm('A3.2'), 'e' => 1]]]));
 }
 foreach ([2, 3, 4, 5] as $num) {
     $sec = $DB->get_record('course_sections', ['course' => COURSEID, 'section' => $num]);
@@ -584,8 +626,8 @@ foreach ([2, 3, 4, 5] as $num) {
     $DB->update_record('course_sections', (object) ['id' => $sec->id, 'availability' => null, 'summary' => $summary, 'timemodified' => time()]);
 }
 // Bài 1.1 trở đi: thứ tự trong bài (video/đọc → kiểm tra → phiếu → nộp) sẵn sàng cho lúc mở khoá.
-foreach ([[135, 136, 178, 137], [139, 140, 179, 141], [143, 144, 180, 145], [147, 148, 181, 149], [151, 152, 182, 153],
-          [155, 156, 183, 157], [159, 160, 184, 161], [163, 164, 185, 165]] as [$pg, $qz, $cl, $as]) {
+foreach ([[cm('P1.1'), cm('Q1.1'), cm('CL1.1'), cm('A1.1')], [cm('P1.2'), cm('Q1.2'), cm('CL1.2'), cm('A1.2')], [cm('P1.3'), cm('Q1.3'), cm('CL1.3'), cm('A1.3')], [cm('P1.4'), cm('Q1.4'), cm('CL1.4'), cm('A1.4')], [cm('P2.1'), cm('Q2.1'), cm('CL2.1'), cm('A2.1')],
+          [cm('P2.2'), cm('Q2.2'), cm('CL2.2'), cm('A2.2')], [cm('P3.1'), cm('Q3.1'), cm('CL3.1'), cm('A3.1')], [cm('P3.2'), cm('Q3.2'), cm('CL3.2'), cm('A3.2')]] as [$pg, $qz, $cl, $as]) {
     set_completion($pg, ['completionview' => 1]);
     $quizid = cmrec($qz)->instance;
     $DB->set_field('quiz', 'attempts', 0, ['id' => $quizid]);
@@ -648,14 +690,14 @@ function edtech_badge(?int $id, string $name, string $desc, string $image, array
 }
 
 // Hoạt động "lõi" của mỗi bài (có điều kiện hoàn thành).
-$l01 = [$iv['01'], 126, 127, 176, 128];
-$l02 = [$iv['02'], 130, 131, 132, 177, 133];
+$l01 = [$iv['01'], cm('P0.1'), cm('Q0.1'), cm('CL0.1'), cm('A0.1')];
+$l02 = [$iv['02'], cm('P0.2'), cm('LAB'), cm('Q0.2'), cm('CL0.2'), cm('A0.2')];
 $silver = [
     '0.1' => ['Thao tác nền', $l01], '0.2' => ['Bốn nguyên tắc nhìn', $l02],
-    '1.1' => ['Poster tuyển thành viên', [135, 136, 178, 137]], '1.2' => ['Poster sự kiện', [139, 140, 179, 141]],
-    '1.3' => ['Chữ làm điểm nhấn', [143, 144, 180, 145]], '1.4' => ['Xuất file và đổi cỡ', [147, 148, 181, 149]],
-    '2.1' => ['Bộ 8 slide', [151, 152, 182, 153]], '2.2' => ['Slide số liệu và quy trình', [155, 156, 183, 157]],
-    '3.1' => ['CV một trang', [159, 160, 184, 161]], '3.2' => ['Infographic', [163, 164, 185, 165]],
+    '1.1' => ['Poster tuyển thành viên', [cm('P1.1'), cm('Q1.1'), cm('CL1.1'), cm('A1.1')]], '1.2' => ['Poster sự kiện', [cm('P1.2'), cm('Q1.2'), cm('CL1.2'), cm('A1.2')]],
+    '1.3' => ['Chữ làm điểm nhấn', [cm('P1.3'), cm('Q1.3'), cm('CL1.3'), cm('A1.3')]], '1.4' => ['Xuất file và đổi cỡ', [cm('P1.4'), cm('Q1.4'), cm('CL1.4'), cm('A1.4')]],
+    '2.1' => ['Bộ 8 slide', [cm('P2.1'), cm('Q2.1'), cm('CL2.1'), cm('A2.1')]], '2.2' => ['Slide số liệu và quy trình', [cm('P2.2'), cm('Q2.2'), cm('CL2.2'), cm('A2.2')]],
+    '3.1' => ['CV một trang', [cm('P3.1'), cm('Q3.1'), cm('CL3.1'), cm('A3.1')]], '3.2' => ['Infographic', [cm('P3.2'), cm('Q3.2'), cm('CL3.2'), cm('A3.2')]],
 ];
 $badgeids = [];
 foreach ($silver as $code => [$title, $cmids]) {
@@ -664,12 +706,12 @@ foreach ($silver as $code => [$title, $cmids]) {
 }
 $gold = [
     19 => ['0', 'Con mắt thiết kế', array_merge($l01, $l02)],
-    20 => ['1', 'Poster Maker', [135, 136, 178, 137, 139, 140, 179, 141, 143, 144, 180, 145, 147, 148, 181, 149]],
-    21 => ['2', 'Slide gọn mắt', [151, 152, 182, 153, 155, 156, 183, 157]],
-    22 => ['3', 'Kể chuyện bằng số liệu', [159, 160, 184, 161, 163, 164, 185, 165, 166]],
+    20 => ['1', 'Poster Maker', [cm('P1.1'), cm('Q1.1'), cm('CL1.1'), cm('A1.1'), cm('P1.2'), cm('Q1.2'), cm('CL1.2'), cm('A1.2'), cm('P1.3'), cm('Q1.3'), cm('CL1.3'), cm('A1.3'), cm('P1.4'), cm('Q1.4'), cm('CL1.4'), cm('A1.4')]],
+    21 => ['2', 'Slide gọn mắt', [cm('P2.1'), cm('Q2.1'), cm('CL2.1'), cm('A2.1'), cm('P2.2'), cm('Q2.2'), cm('CL2.2'), cm('A2.2')]],
+    22 => ['3', 'Kể chuyện bằng số liệu', [cm('P3.1'), cm('Q3.1'), cm('CL3.1'), cm('A3.1'), cm('P3.2'), cm('Q3.2'), cm('CL3.2'), cm('A3.2'), cm('GAME')]],
 ];
 foreach ($gold as $oldid => [$num, $title, $cmids]) {
-    $badgeids['vang-M' . $num] = edtech_badge($DB->record_exists('badge', ['id' => $oldid]) ? $oldid : null,
+    $badgeids['vang-M' . $num] = edtech_badge($DB->record_exists('badge', ['id' => $oldid, 'courseid' => COURSEID]) ? $oldid : null,
         "Huy hiệu vàng · Module $num: $title", "Hoàn thành toàn bộ Module $num.", $badgedir . "vang-M$num.png", $cmids);
 }
 

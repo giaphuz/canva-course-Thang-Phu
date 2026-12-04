@@ -193,18 +193,22 @@ H(1, "2. Đã làm thêm những gì")
 P("Đối chiếu từng yêu cầu trong file “yêu cầu cần có”. Trạng thái: **Xong** (dùng được ngay), **Demo** (chạy thật nhưng nội dung "
   "giữ chỗ, cần thay), **Chờ bạn** (cần thông tin/khoá của bạn), **Sau** (để giai đoạn 2).")
 
-H(2, "2.1 Đăng ký, đăng nhập")
+H(2, "2.1 Đăng ký, đăng nhập (làm lại 05/12/2026)")
 T(["Yêu cầu", "Đã làm", "Trạng thái"], [
-    ["Đăng ký bằng Gmail", "Bật tự đăng ký qua email, chỉ nhận địa chỉ @gmail.com. Gợi ý “dùng Gmail” ngay dưới ô email.", "Xong (gửi email xác nhận: Chờ bạn)"],
-    ["Đăng nhập bằng Google", "Đã chuẩn bị luồng: người đăng nhập Google lần đầu được hỏi vai trò ở trang chào mừng.", "Chờ bạn (OAuth)"],
-    ["Chỉ học viên hoặc giáo viên", "Hai thẻ chọn vai trò ở đầu form đăng ký. Học viên: tự ghi danh vào khoá. Giáo viên: chờ duyệt, "
-     "admin nhận thông báo; duyệt ở Quản trị site › Plugin › Khoá Canva (EdTech) › Duyệt giáo viên.", "Xong"],
-    ["Admin là tài khoản của bạn", "Giữ nguyên. Thêm admin: Quản trị site › Người dùng › Quyền › Quản trị viên site.", "Xong"],
-    ["Thông tin khoá trên màn hình", "Khung đăng nhập có tên khoá, 3 điểm chính, link trang giới thiệu.", "Xong"],
-    ["Giao diện đẹp, khung giữa", "Khung bo tròn giữa màn hình, nền lưới xanh Canva, logo EdTech + nhãn “Học thiết kế trên Canva”, "
-     "ếch Tếch có hoạt ảnh (nhún, nảy khi bấm, quay lưng khi bạn gõ mật khẩu, vẫy tay khi gõ tên).", "Xong"],
-    ["Nút sáng/tối, ô góp ý ở góc", "Nút mặt trăng/mặt trời góc trên; nút “Góp ý” có hình ếch góc dưới phải (dùng được cả khi chưa đăng nhập).", "Xong"],
-    ["Link công khai, GitHub", "Link qua Tailscale Funnel đã chạy. GitHub: đã sẵn .gitignore, chờ bạn tạo repo riêng tư (mục 6.5).", "Xong / Chờ bạn"],
+    ["Trang chủ cho người chưa đăng nhập", "Trang giới thiệu khoá (landing) giờ chạy trong Moodle tại /local/edtech/index.php và là trang đăng nhập "
+     "thay thế: vào link công khai hay mở bài học khi chưa đăng nhập đều về đây. Học viên đã đăng nhập vào thẳng khoá.", "Xong"],
+    ["Đăng nhập và đăng ký chung một chỗ", "Nút “Đăng nhập” và “Đăng ký học” trên landing mở cùng một popup giữa màn hình có 2 tab. "
+     "Máy tính: 2 cột (ếch Tếch + lợi ích | form); máy tính bảng: 1 cột; điện thoại: tấm trượt từ dưới lên; có chế độ tối.", "Xong"],
+    ["Đăng ký 4 ô", "Vai trò (Học viên/Giáo viên) · Họ và tên · Gmail · Mật khẩu. Kiểm tra ngay khi gõ (Gmail hợp lệ, thanh độ mạnh mật khẩu). "
+     "Họ tên tự tách thành họ và tên.", "Xong"],
+    ["Học viên vào học ngay", "Bấm “Tạo tài khoản và vào học” là có tài khoản, tự đăng nhập, ghi danh vào khoá. Không cần email xác nhận.", "Xong"],
+    ["Giáo viên chờ duyệt", "Đăng ký xong thấy trang “Đang chờ duyệt”, không vào được khoá; admin nhận thông báo, duyệt ở Duyệt giáo viên.", "Xong"],
+    ["Đăng nhập bằng Gmail", "Đăng nhập bằng Gmail + mật khẩu; tài khoản cũ vẫn dùng tên đăng nhập cũ được. Sai mật khẩu báo lỗi ngay trong khung.", "Xong"],
+    ["Giữ tôi đăng nhập", "Cookie 30 ngày, CSDL chỉ lưu mã băm, mã đổi sau mỗi lần dùng, đăng xuất là xoá.", "Xong"],
+    ["Chống tài khoản rác", "Ô bẫy ẩn cho bot, phải điền ít nhất 3 giây, giới hạn 3 lượt/giờ mỗi phiên và 20 lượt/giờ mỗi địa chỉ, chỉ nhận Gmail.", "Xong"],
+    ["Đăng nhập bằng Google", "Nút tự hiện khi bạn tạo OAuth (mục 6.2). Bấm một lần là xong: tài khoản mới nhận vai trò đã chọn ở tab Đăng ký "
+     "(mặc định học viên), thông tin cá nhân bổ sung sau.", "Chờ bạn (OAuth)"],
+    ["Admin vào trang đăng nhập gốc", "/login/index.php?loginredirect=0 (phòng khi trang giới thiệu lỗi).", "Xong"],
 ], [4, 10, 3])
 
 H(2, "2.2 Giao diện chính")
@@ -350,12 +354,26 @@ OL(["Tạo Gmail mới cho khoá, bật **xác minh 2 bước**.",
     "kiểu xác thực `LOGIN`, tên đăng nhập = Gmail đó, mật khẩu = mật khẩu ứng dụng, địa chỉ no-reply = Gmail đó.",
     "Bấm **Kiểm tra cấu hình thư gửi đi** gửi thử tới Gmail của bạn."])
 H(2, "6.2 Đăng nhập bằng Google")
-OL(["console.cloud.google.com › tạo project › OAuth consent screen: External, để chế độ **Testing** và thêm Gmail của người thử "
-    "(tối đa 100). Muốn mở cho mọi người cần xác minh tên miền, mà tên miền ts.net không xác minh được: khi đó nên có tên miền riêng.",
-    f"Credentials › Create OAuth client ID › Web application › Authorized redirect URI: `{URL}/admin/oauth2callback.php`.",
-    "Moodle: Quản trị site › Máy chủ › **Dịch vụ OAuth 2** › Google › dán Client ID, Client secret, chọn hiện ở trang đăng nhập.",
-    "Quản trị site › Plugin › Xác thực › bật **OAuth 2**.",
-    "Người đăng nhập Google lần đầu sẽ gặp trang “Bạn tham gia với vai trò nào?” (đã làm sẵn)."])
+P("Bạn tự làm các bước này (Client secret là khoá bí mật: chỉ dán vào Moodle, không gửi qua chat, không đưa lên GitHub). "
+  "Mất khoảng 15 phút. Xong thì nút “Đăng nhập bằng Google” tự hiện trong popup.")
+OL(["console.cloud.google.com, đăng nhập bằng Gmail của khoá › **Select a project › New project**, tên `Khoa Canva EdTech` › Create.",
+    "**APIs & Services › OAuth consent screen** (hoặc Google Auth Platform › Branding): App name `Khoá học Canva - CLB EdTech`, "
+    "User support email và Developer contact = Gmail của khoá, Audience **External**. Không cần logo (có logo phải chờ Google duyệt).",
+    "**Audience** (hoặc mục Test users): để chế độ **Testing**, bấm **Add users** và thêm Gmail của người thử (tối đa 100). "
+    "Chỉ những Gmail này mới đăng nhập Google được. Muốn mở cho mọi người phải bấm Publish app và xác minh tên miền, "
+    "mà tên miền ts.net không xác minh được: khi đó cần tên miền riêng.",
+    "**Data access / Scopes**: chỉ cần `openid`, `email`, `profile` (mặc định, không phải xin duyệt).",
+    "**Credentials › Create credentials › OAuth client ID** › Application type **Web application**, tên `Moodle`. "
+    f"Authorized redirect URIs thêm 2 dòng: `{URL}/admin/oauth2callback.php` và `http://127.0.0.1:8081/admin/oauth2callback.php` "
+    "(dòng 2 để thử trên chính máy này). Bấm Create, giữ cửa sổ hiện Client ID và Client secret.",
+    f"Moodle (đăng nhập admin qua `{URL}/login/index.php?loginredirect=0`): mở `{URL}/admin/tool/oauth2/issuers.php` › "
+    "bấm nút **Google** ở mục tạo dịch vụ mới › dán **Client ID** và **Client secret**.",
+    "Trong cùng form: **Show on login page** = *Login page and internal services*; **bỏ tick Require email verification** "
+    "(Google đã xác minh Gmail; để tick thì người mới phải chờ email xác nhận, mà máy chủ mail chưa cấu hình). "
+    "Login domains có thể để trống, hoặc ghi `gmail.com` nếu chỉ nhận Gmail. Save changes.",
+    f"Bật kiểu đăng nhập: `{URL}/admin/settings.php?section=manageauths` › bấm hình con mắt ở dòng **OAuth 2** để bật.",
+    "Thử: mở trang giới thiệu ở cửa sổ ẩn danh › Đăng ký › Đăng ký nhanh bằng Google. Người mới vào thẳng khoá với vai trò học viên "
+    "(hoặc vai trò đã chọn ở tab Đăng ký), thông tin cá nhân bổ sung sau. Báo mình để mình kiểm tra lại cả luồng."])
 H(2, "6.3 Linh vật ếch Tếch: hiệu ứng và cách làm thêm")
 P("Hiện tại: 8 dáng (PNG) + hoạt ảnh CSS (nhún, nảy, bật ra khi đổi dáng, quay lưng khi gõ mật khẩu) + tiếng kêu tổng hợp. Ba hướng nâng cấp:")
 T(["Hướng", "Ưu", "Nhược", "Gợi ý"], [
