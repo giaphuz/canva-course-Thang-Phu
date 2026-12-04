@@ -1143,3 +1143,92 @@ body.edt-fs-on {
 #wrapper.edt-fs #video-wrapper {
     height: calc(100% - 56px);
 }
+
+/* ---------- Thanh Trước / Tiếp theo: viên thuốc gọn ở giữa, cùng kiểu thanh tab dưới ---------- */
+body.edtech-skin .stickyfooter {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    pointer-events: none;
+    padding: 0 0 18px !important;
+}
+
+body.edtech-skin .stickyfooter .sticky-footer-content,
+body.edtech-skin .stickyfooter .course-linear-navigation-footer-content {
+    width: auto !important;
+    margin-inline: auto;
+}
+
+body.edtech-skin .stickyfooter .course-linear-navigation-footer-content {
+    display: inline-flex !important;
+    gap: 6px;
+    padding: 6px !important;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--a-card) 94%, transparent);
+    box-shadow: 0 0 0 2px var(--a-line), 0 14px 30px -12px rgba(20, 23, 63, .35);
+    pointer-events: auto;
+}
+
+body.edtech-skin .stickyfooter [data-for="course-linear-navigation-footer"] {
+    margin-left: 0 !important;
+}
+
+body.edtech-skin .stickyfooter .course-linear-navigation-link {
+    min-height: 40px;
+    padding: 0 18px;
+    border-radius: 99px;
+    color: var(--a-blue) !important;
+    font-size: .95rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+body.edtech-skin .stickyfooter .course-linear-navigation-link:hover {
+    background: var(--a-soft);
+}
+
+body.edtech-skin .stickyfooter [data-for="course-linear-navigation-footer"] .course-linear-navigation-link {
+    background: var(--a-blue);
+    color: #fff !important;
+}
+
+/* ---------- Trang đọc: tên bài rõ chữ, không dùng khung chữ tô nền ---------- */
+body.edtech-skin .cv-hero h2,
+body.edtech-skin .cv-hero h2 a,
+body.edtech-skin .cv-hero a {
+    color: #fff !important;
+    text-decoration: none;
+}
+
+body.edtech-skin .cv-goal,
+body.edtech-skin .cv-scn,
+body.edtech-skin .cv-ask,
+body.edtech-skin .cv-warn,
+body.edtech-skin .cv-pro,
+body.edtech-skin .cv-next {
+    margin: 14px 0;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+}
+
+body.edtech-skin .cv-goal strong:first-child,
+body.edtech-skin .cv-scn strong:first-child,
+body.edtech-skin .cv-ask strong:first-child,
+body.edtech-skin .cv-warn strong:first-child,
+body.edtech-skin .cv-pro strong:first-child {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--a-blue);
+    font-size: 1.05rem;
+}
+
+body.edtech-skin .cv-next {
+    color: var(--a-blue);
+}
+
+/* Tóm tắt cuối bài: danh sách phẳng, không hộp nền tối. */
+body.edtech-skin .cv-memo{background:none !important;border:0 !important;padding:0 !important;box-shadow:none !important}
+body.edtech-skin .cv-memo > div{background:none !important;border:0 !important;box-shadow:none !important;padding:.45rem 0 !important;color:var(--edt-ink,#0f2a44) !important;display:flex;gap:.7rem;align-items:flex-start;border-radius:0 !important}
+body.edtech-skin .cv-memo > div > span{flex:0 0 auto;width:1.6rem;height:1.6rem;border-radius:50%;background:#3a55bd !important;color:#fff !important;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem}
