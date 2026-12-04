@@ -41,6 +41,11 @@ class monthly_rewards extends \core\task\scheduled_task {
                 $user = \core_user::get_user($row->id);
                 $text = "Chúc mừng {$user->firstname}! Bạn đứng hạng {$row->rank} bảng {$def['label']} tháng {$month} "
                     . "với chuỗi {$row->streak} ngày. {$reward}";
+                if (!\local_edtech\local\verify::is_verified((int) $user->id)) {
+                    // Chưa xác nhận Gmail: chưa gửi nội dung nhận quà, chỉ nhắc xác nhận.
+                    $text = "Chúc mừng {$user->firstname}! Bạn đứng hạng {$row->rank} bảng {$def['label']} tháng {$month}. "
+                        . 'Hãy xác nhận Gmail (bấm link trong thư của ếch Tếch, hoặc Gửi lại thư trong khoá học) để ban tổ chức gửi quà cho bạn.';
+                }
                 $message = new \core\message\message();
                 $message->component = 'local_edtech';
                 $message->name = 'monthlyreward';

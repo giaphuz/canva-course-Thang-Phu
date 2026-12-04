@@ -2502,3 +2502,70 @@ html:not([data-bs-theme="dark"]) .edtech-iconbtn .i-sun {
     font-weight: 800;
     box-shadow: var(--edt-shadow);
 }
+
+
+/* Dải nhắc xác nhận Gmail (đặt ở đáy màn hình để không bị thanh trên cố định của Moodle che). */
+.edtech-verifybar {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: 1034;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: min(640px, calc(100vw - 110px));
+    padding: 12px 12px 12px 16px;
+    border: 1px solid var(--edt-line);
+    border-left: 4px solid var(--edt-teal);
+    border-radius: 16px;
+    background: var(--edt-card);
+    color: var(--edt-ink);
+    box-shadow: var(--edt-shadow);
+    font-family: var(--edt-font);
+    animation: edt-verify-in .35s cubic-bezier(.2, .9, .3, 1) both;
+}
+.edtech-verifybar p { margin: 0; font-size: 14px; line-height: 1.45; }
+.edtech-verifybar__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--edt-teal-50);
+    color: var(--edt-teal-800);
+    font-size: 18px;
+}
+.edtech-verifybar__btn {
+    flex: none;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: var(--edt-teal);
+    color: var(--edt-on-teal) !important;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none !important;
+    white-space: nowrap;
+    box-shadow: 0 3px 0 var(--edt-teal-600);
+}
+.edtech-verifybar__btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edt-teal-600); }
+.edtech-verifybar__x {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--edt-muted);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+.edtech-verifybar__x:hover { background: var(--edt-paper); }
+@keyframes edt-verify-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (max-width: 575.98px) {
+    .edtech-verifybar { left: 12px; bottom: 12px; max-width: calc(100vw - 84px); flex-wrap: wrap; }
+    .edtech-verifybar p { flex: 1 1 calc(100% - 90px); }
+}
+@media (prefers-reduced-motion: reduce) { .edtech-verifybar { animation: none; } }
+.edtech-center .edtech-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }

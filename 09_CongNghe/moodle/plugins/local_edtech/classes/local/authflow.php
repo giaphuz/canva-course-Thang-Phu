@@ -139,6 +139,9 @@ class authflow {
         profile_save_data((object) ['id' => $user->id, 'profile_field_vaitro' => $role === 'teacher' ? 'Giáo viên' : 'Học viên']);
         // Sự kiện bắn sau khi đã lưu vai trò, để bộ lắng nghe ghi danh học viên / báo admin có giáo viên chờ duyệt.
         \core\event\user_created::create_from_userid($user->id)->trigger();
+        // Vào học ngay, xác nhận Gmail sau: đánh dấu chưa xác nhận và gửi thư (gửi lỗi cũng không chặn đăng ký).
+        verify::mark((int) $user->id, false);
+        verify::send(\core_user::get_user($user->id));
         return ['ok' => true, 'errors' => [], 'user' => get_complete_user_data('id', $user->id), 'role' => $role];
     }
 

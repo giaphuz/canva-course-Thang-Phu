@@ -151,6 +151,37 @@ class hook_callbacks {
             . '<meta name="theme-color" content="#00C4CC">');
     }
 
+    /** Đầu trang: dải nhắc xác nhận Gmail cho người đăng ký bằng form mà chưa bấm link trong thư. */
+    public static function before_standard_top_of_body_html_generation(
+            \core\hook\output\before_standard_top_of_body_html_generation $hook): void {
+        global $PAGE, $USER;
+        if (self::skip() || !isloggedin() || isguestuser() || is_siteadmin() || \core\session\manager::is_loggedinas()) {
+            return;
+        }
+        if ($PAGE->pagelayout === 'login' || $PAGE->pagelayout === 'embedded'
+                || ($PAGE->has_set_url() && strpos($PAGE->url->get_path(false), '/local/edtech/verify.php') !== false)) {
+            return;
+        }
+        try {
+            if (\local_edtech\local\verify::is_verified((int) $USER->id)) {
+                return;
+            }
+            $return = $PAGE->has_set_url() ? $PAGE->url->out_as_local_url(false) : '';
+            $resend = new \moodle_url('/local/edtech/verify.php', ['action' => 'resend', 'sesskey' => sesskey(), 'return' => $return]);
+            $hook->add_html('<div class="edtech-verifybar" role="status" id="edtech-verifybar">'
+                . '<span class="edtech-verifybar__icon" aria-hidden="true">✉</span>'
+                . '<p>Xác nhận Gmail <b>' . s($USER->email) . '</b> để nhận <b>chứng nhận</b> và <b>quà top 5</b>. '
+                . 'Mở thư của ếch Tếch (xem cả mục Spam) và bấm <b>Xác nhận Gmail</b>.</p>'
+                . '<a class="edtech-verifybar__btn" href="' . $resend->out() . '">Gửi lại thư</a>'
+                . '<button type="button" class="edtech-verifybar__x" aria-label="Ẩn" '
+                . 'onclick="this.parentNode.remove();try{sessionStorage.setItem(\'edtechVerifyHide\',\'1\')}catch(e){}">×</button>'
+                . '<script>try{if(sessionStorage.getItem("edtechVerifyHide")){document.getElementById("edtech-verifybar").remove()}}catch(e){}</script>'
+                . '</div>');
+        } catch (\Throwable $e) {
+            debugging('local_edtech verifybar: ' . $e->getMessage(), DEBUG_DEVELOPER);
+        }
+    }
+
     /** Cuối trang: nút góp ý, bảng cài đặt, ếch Tếch, lời thoại video, cấu hình cho JavaScript. */
     public static function before_footer_html_generation(\core\hook\output\before_footer_html_generation $hook): void {
         global $PAGE, $USER, $DB, $CFG;
