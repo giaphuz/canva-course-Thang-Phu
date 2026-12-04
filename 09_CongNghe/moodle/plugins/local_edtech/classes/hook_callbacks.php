@@ -105,10 +105,17 @@ class hook_callbacks {
         }
         if (isloggedin() && !isguestuser() && empty($SESSION->edtech_classic)) {
             $maincourse = !empty($PAGE->course->id) && (int) $PAGE->course->id === util::courseid();
-            $coursehome = $maincourse && $pagetype === 'course-view-' . $PAGE->course->format && !$PAGE->user_is_editing();
+            // r.php là trang "chưa mở khoá" của một hoạt động: để nguyên, không đẩy về Tổng quan.
+            $coursehome = $maincourse && $pagetype === 'course-view-' . $PAGE->course->format && !$PAGE->user_is_editing()
+                && strpos((string) $PAGE->url->get_path(false), '/r.php') === false;
             if ($pagetype === 'site-index' || $pagetype === 'my-index' || $coursehome) {
                 redirect(new \moodle_url('/local/edtech/home.php'));
             }
+        }
+        if (self::use_skin()) {
+            $PAGE->add_body_class('edtech-skin');
+            $PAGE->requires->css(new \moodle_url('/local/edtech/app.css', ['v' => @filemtime(__DIR__ . '/../app.css')]));
+            $PAGE->requires->css(new \moodle_url('/local/edtech/skin.css', ['v' => @filemtime(__DIR__ . '/../skin.css')]));
         }
         if (!isloggedin() || isguestuser() || is_siteadmin() || \core\session\manager::is_loggedinas()) {
             return;
@@ -128,6 +135,80 @@ class hook_callbacks {
         }
         if ((!$st || empty($st->role)) && $USER->auth === 'oauth2' && !enrol_get_all_users_courses($USER->id, false, 'id')) {
             redirect(new \moodle_url('/local/edtech/onboarding.php'));
+        }
+    }
+
+    /** @var bool|null trang hiện tại có dùng "khung học viên" (thanh bên, thanh tab) không */
+    protected static $skin = null;
+
+    /**
+     * Trang Moodle (quiz, bài tập, video, hồ sơ, xếp hạng...) được bọc trong khung học viên khi người học đăng nhập.
+     * Không bọc: chế độ chỉnh sửa, ?classic=1, trang quản trị và các biểu mẫu soạn nội dung của người có quyền sửa khoá.
+     */
+    public static function use_skin(): bool {
+        global $PAGE, $SESSION;
+        if (self::$skin !== null) {
+            return self::$skin;
+        }
+        self::$skin = false;
+        if (!isloggedin() || isguestuser() || !empty($SESSION->edtech_classic) || !$PAGE->has_set_url()) {
+            return false;
+        }
+        if (!in_array($PAGE->pagelayout, ['standard', 'course', 'incourse', 'report', 'mydashboard', 'mypublic', 'frontpage', 'coursecategory', 'base'], true)) {
+            return false;
+        }
+        if ($PAGE->user_is_editing() || \core\session\manager::is_loggedinas()) {
+            return false;
+        }
+        $path = $PAGE->url->get_path(false);
+        if (preg_match('~/(admin|backup|question|enrol|grade|report|calendar|message|blog|tag|badges|cohort|competency)/~', $path)
+                || preg_match('~/user/(edit|editadvanced|management|index|preferences|files)~', $path)
+                || preg_match('~/course/(modedit|edit|editsection|management|delete|bulkchange|jumpto)~', $path)
+                || preg_match('~/login/~', $path)) {
+            return false;
+        }
+        // Người có quyền sửa khoá chỉ thấy khung này ở các trang xem (không phải trang chấm điểm, cài đặt).
+        $courseid = !empty($PAGE->course->id) ? (int) $PAGE->course->id : 0;
+        if ($courseid > 1 && has_capability('moodle/course:update', \context_course::instance($courseid))) {
+            $isview = preg_match('~/mod/[a-z0-9_]+/view\.php$~', $path) && !optional_param('action', '', PARAM_ALPHANUMEXT);
+            $ours = strpos($path, '/local/edtech/') !== false || preg_match('~/user/profile\.php$~', $path);
+            if (!$isview && !$ours) {
+                return false;
+            }
+        }
+        return self::$skin = true;
+    }
+
+    /** Đầu thân trang: thanh bên (máy tính), thanh tab dưới (điện thoại) và nút quay lại. */
+    public static function before_standard_top_of_body_html_generation(\core\hook\output\before_standard_top_of_body_html_generation $hook): void {
+        global $PAGE, $USER, $OUTPUT;
+        if (self::skip() || !self::use_skin()) {
+            return;
+        }
+        try {
+            $path = $PAGE->url->get_path(false);
+            $active = 'path';
+            if (strpos($path, '/local/edtech/leaderboard.php') !== false) {
+                $active = 'board';
+            } else if (strpos($path, '/local/edtech/profile.php') !== false || preg_match('~/user/profile\.php$~', $path)) {
+                $active = 'profile';
+            }
+            $sprite = $OUTPUT->render_from_template('local_edtech/icons', []);
+            $hook->add_html($sprite . $OUTPUT->render_from_template('local_edtech/skin_nav', [
+                'homeurl' => (new \moodle_url('/local/edtech/home.php'))->out(false),
+                'pathurl' => (new \moodle_url('/local/edtech/path.php'))->out(false),
+                'boardurl' => (new \moodle_url('/local/edtech/leaderboard.php'))->out(false),
+                'profileurl' => (new \moodle_url('/local/edtech/profile.php'))->out(false),
+                'logouturl' => (new \moodle_url('/login/logout.php', ['sesskey' => sesskey()]))->out(false),
+                'logo' => (new \moodle_url('/local/edtech/pix/logo-full.png'))->out(false),
+                'frogside' => util::frog_anim_url('idle'),
+                'ispath' => $active === 'path',
+                'isboard' => $active === 'board',
+                'isprofile' => $active === 'profile',
+                'hasback' => $active === 'path' && !empty($PAGE->cm),
+            ]));
+        } catch (\Throwable $e) {
+            debugging('local_edtech nav: ' . $e->getMessage(), DEBUG_DEVELOPER);
         }
     }
 
@@ -281,8 +362,8 @@ class hook_callbacks {
             'logo' => (new \moodle_url('/local/edtech/pix/logo-full.png'))->out(false),
             'mark' => (new \moodle_url('/local/edtech/pix/logo-mark.png'))->out(false),
             'canva' => (new \moodle_url('/local/edtech/pix/canva-wordmark.svg'))->out(false),
-            'frog' => util::frog_url('hero'),
-            'frogwave' => util::frog_url('wave'),
+            'frog' => util::frog_anim_url('hero'),
+            'frogwave' => util::frog_anim_url('wave'),
             'coursename' => format_string($course->fullname),
             'landing' => (new \moodle_url('/local/edtech/landing/index.html'))->out(false),
             'issignup' => strpos((string) $PAGE->pagetype, 'login-signup') === 0,

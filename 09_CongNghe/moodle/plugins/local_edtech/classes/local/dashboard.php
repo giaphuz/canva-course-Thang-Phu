@@ -278,8 +278,8 @@ class dashboard {
             'ctalabel' => $hero['ctalabel'],
             'isnew' => $hero['isnew'],
             'bubble' => self::bubble($hero['first']['text'], (string) $user->firstname),
-            'frog' => util::frog_url($hero['isnew'] ? 'wave' : ($hero['percent'] >= 100 ? 'cheer' : 'hero')),
-            'frogside' => util::frog_url('book'),
+            'frog' => util::frog_anim_url($hero['isnew'] ? 'wave' : ($hero['percent'] >= 100 ? 'cheer' : 'hero')),
+            'frogside' => util::frog_anim_url('idle'),
             'percent' => $hero['percent'],
             'ring' => self::ring($hero['percent']),
             'done' => $hero['done'],
@@ -325,6 +325,12 @@ class dashboard {
     /** Lời của ếch Tếch: bỏ câu chào (tiêu đề đã chào) và chỗ nhắc tới mục lục/cột của Moodle gốc. */
     protected static function bubble(string $text, string $firstname): string {
         $text = preg_replace('/^Chào( mừng trở lại,)? <b>.*?<\/b>!\s*/u', '', $text);
+        // Thẻ bên dưới đã có "Bài tiếp theo": không nhắc lại trong lời ếch.
+        $text = preg_replace('/^Bài tiếp theo:\s*<b>.*?<\/b>\.?\s*/u', '', $text);
+        $text = preg_replace('/[\x{2460}-\x{2473}\x{2776}-\x{277F}]\s*/u', '', $text);
+        if (trim(strip_tags($text)) === '') {
+            $text = 'Cùng học tiếp nào!';
+        }
         $text = str_replace([' ở mục lục bên trái nhé', ' ở ô <b>Ôn tập nhanh</b> bên phải', ' ở mục lục bên trái'],
             [' nhé', ' ở mục Ôn tập', ''], $text);
         if ($text !== '' && $text[0] !== '<') {
