@@ -107,6 +107,21 @@ class util {
         return (new \moodle_url('/local/edtech/pix/frog/' . $pose . '.webp'))->out(false);
     }
 
+    /**
+     * Ếch Tếch chuyển động (ảnh webp động ~0,5 MB mỗi con): dùng cho ảnh lớn như thẻ chào, thanh bên, đăng nhập.
+     * Ảnh nhỏ (nút góp ý) và người bật "giảm chuyển động" vẫn dùng ảnh tĩnh.
+     */
+    public static function frog_anim_url(string $pose): string {
+        $map = ['hero' => 'talk_normal', 'wave' => 'wave_welcome', 'cheer' => 'cheer_congrats', 'book' => 'read_book',
+            'letter' => 'ghi_chu', 'magnifier' => 'quan_sat_chi_tiet', 'megaphone' => 'talk_chot_y', 'idle' => 'idle_blink',
+            'think' => 'suy_nghi', 'point' => 'talk_point_right', 'confirm' => 'xac_nhan_dap_an', 'walk' => 'walk_cycle'];
+        $prefs = \local_edtech\hook_callbacks::prefs();
+        if (empty($map[$pose]) || !empty($prefs['reducemotion'])) {
+            return self::frog_url($pose);
+        }
+        return (new \moodle_url('/local/edtech/pix/frog/anim/' . $map[$pose] . '.webp'))->out(false);
+    }
+
     /** Người dùng có phải học viên của khoá chính (không phải giáo viên/quản lý)? */
     public static function is_student(int $userid, int $courseid = 0): bool {
         $courseid = $courseid ?: self::courseid();

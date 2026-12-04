@@ -1,0 +1,57 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,"Segoe UI",system-ui,Roboto,Arial,sans-serif;background:#f3f6fc;color:#17233f;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 40px}
+.hero{background:linear-gradient(135deg,#3a55bd,#2b3f93);color:#fff;border-radius:18px;padding:22px 24px;margin-bottom:16px}
+.hero .k{color:#8fe3ff;font-weight:800;font-size:.85rem}
+.hero h1{margin:.15em 0 .25em;font-size:1.55rem;line-height:1.25}
+.hero p{margin:.3em 0 0;opacity:.95}
+.card{background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(30,50,110,.08);padding:18px 20px;margin-bottom:14px}
+.card h3{margin:.2em 0 .5em;font-size:1.05rem}
+.btn{display:inline-block;border:0;border-radius:14px;padding:11px 24px;font:inherit;font-weight:800;cursor:pointer;background:#3a55bd;color:#fff;box-shadow:0 4px 0 #26398a;transition:transform .08s,box-shadow .08s}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #26398a}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.btn.sec{background:#e8eefb;color:#26398a;box-shadow:0 4px 0 #c8d4f0}
+.progress{height:8px;background:#e3e9f6;border-radius:99px;overflow:hidden;margin:4px 0 16px}
+.progress div{height:100%;background:#00c0f0;transition:width .3s}
+.pill{display:inline-block;background:#e8eefb;color:#26398a;border-radius:99px;padding:2px 12px;font-size:.85rem;font-weight:800;margin-right:6px}
+.muted{color:#566384}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.big{font-size:3rem;font-weight:900;color:#3a55bd;line-height:1.1}
+label.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;cursor:pointer}
+label.chk:hover{background:#f1f5fd}
+label.chk input{width:20px;height:20px;margin-top:2px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:12px}
+.opt{border:3px solid #dce4f5;border-radius:14px;background:#fff;padding:10px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.opt:hover{border-color:#3a55bd}
+.opt.on{border-color:#3a55bd;background:#f1f5fd}
+.opt.ok{border-color:#12b76a;background:#ecfdf3}
+.opt.no{border-color:#f04438;background:#fef3f2}
+.opt b{display:block;margin-top:6px}
+.txtopts{display:grid;gap:10px;margin-top:10px}
+.txtopts .opt{padding:12px 14px}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;display:none}
+.fb.ok{display:block;background:#ecfdf3;color:#05603a}
+.fb.no{display:block;background:#fef3f2;color:#912018}
+svg.pz{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 1px 8px rgba(20,30,60,.18)}
+.hot{position:relative;max-width:420px;margin:0 auto}
+.zone{fill:transparent;cursor:crosshair}
+.found{fill:rgba(18,183,106,.2);stroke:#12b76a;stroke-width:3}
+.miss{position:absolute;width:24px;height:24px;border-radius:50%;border:3px solid #f04438;transform:translate(-50%,-50%);pointer-events:none}
+.chip{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:12px;padding:12px 14px;font-weight:800;border:3px solid #cfd8ee;cursor:pointer;text-align:left;font-family:inherit;font-size:1.02rem;width:100%}
+.chip.on{border-color:#3a55bd;box-shadow:0 0 0 3px rgba(58,85,189,.25)}
+.chip small{font-weight:700;opacity:.85}
+.ctl{display:grid;gap:12px}
+.ctl label{display:block;font-weight:800;font-size:.92rem}
+.ctl input[type=range]{width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.seg button{border:2px solid #dce4f5;background:#fff;border-radius:10px;padding:6px 11px;font:inherit;font-weight:700;cursor:pointer;color:#17233f}
+.seg button.on{border-color:#3a55bd;background:#e8eefb;color:#26398a}
+.sw{display:inline-flex;width:62px;height:30px;border-radius:8px;overflow:hidden;border:2px solid transparent;padding:0;cursor:pointer}
+.sw i{flex:1}
+.sw.on{border-color:#3a55bd}
+.crit{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eef1f8}
+.crit span.t{flex:0 0 22px;font-weight:900}
+.crit.ok span.t{color:#12b76a}.crit.no span.t{color:#f04438}
+.val{font-variant-numeric:tabular-nums;color:#3a55bd;font-weight:800}
+@media (max-width:520px){.hero h1{font-size:1.3rem}.wrap{padding:12px 10px 32px}.opts{grid-template-columns:1fr}}

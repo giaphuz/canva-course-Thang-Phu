@@ -1,0 +1,20 @@
+{{!
+    @template local_edtech/app_row
+
+    Một hoạt động trong danh sách: ô icon, tên, loại, trạng thái. Có liên kết khi chưa khoá.
+}}
+{{#locked}}
+<div class="ea-row is-locked" aria-disabled="true">
+    <span class="ea-tile ea-tone-{{tone}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-{{icon}}"/></svg></span>
+    <span class="ea-row__txt"><strong>{{name}}</strong><small>{{kind}}{{#lesson}} · {{lesson}}{{/lesson}}</small></span>
+    <span class="ea-state ea-state--lock" title="Hoàn thành bước trước để mở"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-lock"/></svg></span>
+</div>
+{{/locked}}
+{{^locked}}
+<a class="ea-row {{#done}}is-done{{/done}} {{#current}}is-current{{/current}}" href="{{url}}">
+    <span class="ea-tile ea-tone-{{tone}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-{{icon}}"/></svg></span>
+    <span class="ea-row__txt"><strong>{{name}}</strong><small>{{kind}}{{#lesson}} · {{lesson}}{{/lesson}}</small></span>
+    {{#done}}<span class="ea-state ea-state--done" title="Đã hoàn thành"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-check"/></svg></span>{{/done}}
+    {{^done}}<span class="ea-state ea-state--go" title="Mở"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-chevron-right"/></svg></span>{{/done}}
+</a>
+{{/locked}}

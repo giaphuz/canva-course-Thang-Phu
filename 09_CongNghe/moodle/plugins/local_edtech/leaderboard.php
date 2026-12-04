@@ -65,11 +65,13 @@ if (!$path) {
             ['Hạng', 'Học viên', 'Chuỗi', 'Kỷ lục', 'Thẻ đã dùng', 'Huy hiệu']))));
         $table .= html_writer::start_tag('tbody');
         foreach ($rows as $row) {
-            $medal = ['1' => '🥇', '2' => '🥈', '3' => '🥉'][(string) $row->rank] ?? $row->rank;
+            $medal = in_array((int) $row->rank, [1, 2, 3], true)
+                ? '<svg class="edtech-i edtech-i--medal edtech-i--rank' . (int) $row->rank . '" role="img" aria-label="Hạng ' . (int) $row->rank . '"><use href="#edt-i-medal"/></svg>'
+                : $row->rank;
             $table .= html_writer::tag('tr',
                 html_writer::tag('td', $medal) .
                 html_writer::tag('td', $OUTPUT->user_picture($row, ['size' => 35, 'link' => false]) . ' ' . fullname($row)) .
-                html_writer::tag('td', '🔥 ' . (int) $row->streak) .
+                html_writer::tag('td', '<svg class="edtech-i" aria-hidden="true"><use href="#edt-i-flame"/></svg> ' . (int) $row->streak) .
                 html_writer::tag('td', (int) $row->beststreak) .
                 html_writer::tag('td', (int) $row->freezesused) .
                 html_writer::tag('td', (int) $row->badges),

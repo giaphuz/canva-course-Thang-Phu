@@ -1,0 +1,23 @@
+{{!
+    @template local_edtech/app_stats
+
+    Bốn ô số liệu: tiến độ, chuỗi, sao, bài đã xong.
+}}
+<div class="ea-stats">
+    <div class="ea-stat ea-tone-blue">
+        <span class="ea-stat__ico"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-trending-up"/></svg></span>
+        <b>{{percent}}%</b><small>Tiến độ khoá</small>
+    </div>
+    <div class="ea-stat ea-tone-orange">
+        <span class="ea-stat__ico"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-flame"/></svg></span>
+        <b>{{streak}}</b><small>Ngày liên tiếp</small>
+    </div>
+    <div class="ea-stat ea-tone-violet">
+        <span class="ea-stat__ico"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-star"/></svg></span>
+        <b>{{stars}}</b><small>Sao đã có</small>
+    </div>
+    <div class="ea-stat ea-tone-green">
+        <span class="ea-stat__ico"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-circle-check"/></svg></span>
+        <b>{{lessonsdone}}<i>/{{lessonstotal}}</i></b><small>Bài đã xong</small>
+    </div>
+</div>

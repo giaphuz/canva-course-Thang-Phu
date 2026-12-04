@@ -1,0 +1,1260 @@
+/* Khung học viên cho các trang Moodle còn lại (quiz, bài tập, video, SCORM, hồ sơ, xếp hạng).
+ * Dùng chung màu, phông, nút 3D, thẻ bo tròn với trang Tổng quan (app.css). Chỉ bật khi body có .edtech-skin. */
+
+body.edtech-skin {
+    --a-blue: #3a55bd;
+    --a-cyan: #00c0f0;
+    --a-cyan-d: #0086b3;
+    --a-ink: #14173f;
+    --a-ink2: #454a7c;
+    --a-mute: #7a7fa8;
+    --a-bg: #f3f6ff;
+    --a-card: #fff;
+    --a-line: #e6e9f7;
+    --a-soft: #eef2ff;
+    --a-shadow: 0 10px 30px -14px rgba(58, 85, 189, .35);
+    --a-font: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background-color: var(--a-bg);
+    background-image:
+        radial-gradient(900px 420px at 18% -8%, rgba(0, 192, 240, .14), transparent 70%),
+        radial-gradient(700px 380px at 86% 4%, rgba(148, 100, 255, .10), transparent 70%);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: var(--a-ink);
+    font-family: var(--a-font);
+    padding-left: 232px;
+}
+
+[data-bs-theme="dark"] body.edtech-skin {
+    --a-blue: #8fb0ff;
+    --a-ink: #eef0ff;
+    --a-ink2: #c9cbf0;
+    --a-mute: #9a9fd0;
+    --a-bg: #0b0a2c;
+    --a-card: #17164f;
+    --a-line: #2a2970;
+    --a-soft: #1f1e63;
+    --a-shadow: 0 10px 30px -14px rgba(0, 0, 0, .6);
+}
+
+/* ---------- Bỏ khung Moodle ---------- */
+body.edtech-skin nav.navbar,
+body.edtech-skin #page-navbar,
+body.edtech-skin .drawer-toggles .drawer-toggler.drawer-left-toggle,
+body.edtech-skin #theme_boost-drawers-courseindex,
+body.edtech-skin [data-region="drawer-toggle"],
+body.edtech-skin #page-footer,
+body.edtech-skin footer.footer-popover,
+body.edtech-skin .edtech-footer,
+body.edtech-skin .secondary-navigation,
+body.edtech-skin .activity-navigation,
+body.edtech-skin #page-header .page-context-header .page-header-image {
+    display: none !important;
+}
+
+/* Ngăn khối bên phải (Góc học tập) ẩn đi: trang Tổng quan đã có các số liệu đó. Chỉ giữ bảng câu hỏi khi làm quiz. */
+body.edtech-skin:not(#page-mod-quiz-attempt):not(#page-mod-quiz-review) #theme_boost-drawers-blocks,
+body.edtech-skin:not(#page-mod-quiz-attempt):not(#page-mod-quiz-review) .drawer-toggles .drawer-right-toggle,
+body.edtech-skin:not(#page-mod-quiz-attempt):not(#page-mod-quiz-review) [data-region="blocks-column"] {
+    display: none !important;
+}
+
+body.edtech-skin:not(#page-mod-quiz-attempt):not(#page-mod-quiz-review) #page.drawers {
+    margin-right: 0 !important;
+}
+
+body.edtech-skin #page.drawers,
+body.edtech-skin #page {
+    margin-top: 0;
+    padding-top: 0;
+    background: transparent;
+}
+
+body.edtech-skin #topofscroll,
+body.edtech-skin .main-inner,
+body.edtech-skin #page.drawers .main-inner {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 28px 28px 70px;
+    background: transparent;
+}
+
+body.edtech-skin #page-header {
+    margin: 0 0 18px;
+    padding: 0;
+}
+
+body.edtech-skin #page-header h1,
+body.edtech-skin .page-header-headings h1 {
+    margin: 0;
+    font-family: var(--a-font);
+    font-size: 1.7rem;
+    font-weight: 900;
+    letter-spacing: -.01em;
+    color: var(--a-ink);
+}
+
+body.edtech-skin #page-header .card,
+body.edtech-skin #page-header .card-body {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.edtech-skin #region-main {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+/* Nội dung chính thành một thẻ */
+body.edtech-skin #region-main > .card,
+body.edtech-skin #region-main > div[role="main"] > .card,
+body.edtech-skin #region-main .generalbox,
+body.edtech-skin #region-main .box.py-3,
+body.edtech-skin .mod_quiz-view-info,
+body.edtech-skin .activity-description {
+    border-radius: 22px;
+}
+
+body.edtech-skin #region-main > .card {
+    border: 2px solid var(--a-line);
+    background: var(--a-card);
+    box-shadow: var(--a-shadow);
+}
+
+body.edtech-skin #region-main .generalbox,
+body.edtech-skin #region-main .box.py-3 {
+    border: 2px solid var(--a-line);
+    background: var(--a-card);
+    padding: 18px 20px;
+    box-shadow: var(--a-shadow);
+}
+
+/* Hộp rỗng và đường kẻ thừa của Moodle */
+body.edtech-skin #region-main .box:not(:has(*)),
+body.edtech-skin #region-main .quizattempt:not(:has(*)),
+body.edtech-skin #region-main .generalbox:not(:has(*)):empty {
+    display: none;
+}
+
+body.edtech-skin .stickyfooter {
+    left: 232px !important;
+    right: 0 !important;
+    width: auto !important;
+    border: 0 !important;
+    background: color-mix(in srgb, var(--a-bg) 88%, transparent) !important;
+    backdrop-filter: blur(10px);
+    box-shadow: none !important;
+}
+
+body.edtech-skin .stickyfooter .btn-link,
+body.edtech-skin .stickyfooter a {
+    font-weight: 800;
+}
+
+body.edtech-skin #region-main .tertiary-navigation {
+    display: none;
+}
+/* Diễn đàn: giữ nút "Thêm chủ đề thảo luận mới" để học viên đăng bài. */
+body.edtech-skin.path-mod-forum #region-main .tertiary-navigation {
+    display: block;
+    margin: 0 0 16px;
+}
+body.edtech-skin.path-mod-forum #region-main .tertiary-navigation .navitem-divider,
+body.edtech-skin.path-mod-forum #region-main .tertiary-navigation .urlselect,
+body.edtech-skin.path-mod-forum #region-main .tertiary-navigation .singleselect {
+    display: none;
+}
+body.edtech-skin.path-mod-forum #region-main .tertiary-navigation .navitem .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 22px;
+}
+
+body.edtech-skin #region-main .box.quizinfo,
+body.edtech-skin #region-main .box.py-3 {
+    margin-bottom: 14px;
+}
+
+/* Tiêu đề của Moodle; nội dung bài học do giáo viên soạn (.no-overflow) giữ nguyên màu và kiểu của nó */
+body.edtech-skin :is(h1, h2, h3, h4, h5):not(.no-overflow *, .edtech-lesson *) {
+    font-family: var(--a-font);
+    font-weight: 900;
+    color: var(--a-ink);
+    letter-spacing: -.005em;
+}
+
+body.edtech-skin a:not(.btn):not(.ea-nav__i):not(.ea-brand):not(.ea-link):not(.es-back):not([class*="qnbutton"]) {
+    color: var(--a-blue);
+}
+
+/* ---------- Mô tả hoạt động, trạng thái hoàn thành ---------- */
+body.edtech-skin .activity-header,
+body.edtech-skin [data-region="activity-information"] {
+    margin: 0 0 14px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+body.edtech-skin [data-region="activity-information"] .badge,
+body.edtech-skin .completion-info .badge {
+    border-radius: 999px;
+    padding: .45em .9em;
+    font-weight: 800;
+}
+
+body.edtech-skin .activity-dates,
+body.edtech-skin [data-region="activity-dates"] {
+    color: var(--a-mute);
+    font-weight: 700;
+}
+
+/* Khối mô tả + điều kiện hoàn thành: một thẻ duy nhất, không lồng thẻ trong thẻ */
+body.edtech-skin .activity-details {
+    padding: 18px 22px;
+    border: 2px solid var(--a-line);
+    border-radius: 22px;
+    background: var(--a-card);
+    box-shadow: var(--a-shadow);
+}
+
+body.edtech-skin #region-main .activity-details .generalbox,
+body.edtech-skin #region-main .activity-details .box {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.edtech-skin .activity-details [data-region="completionrequirements"],
+body.edtech-skin .activity-details .completion-requirements {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 2px dashed var(--a-line);
+}
+
+body.edtech-skin .activity-details ul {
+    margin-bottom: 0;
+}
+
+/* Khi mở ngăn bảng câu hỏi (quiz): chừa chỗ để không đè nội dung */
+body.edtech-skin #page.drawers.show-drawer-right {
+    margin-right: 345px;
+}
+
+body.edtech-skin #theme_boost-drawers-blocks {
+    border: 0;
+    background: transparent;
+}
+
+/* ---------- Nút 3D ---------- */
+body.edtech-skin .btn {
+    border-radius: 16px;
+    font-family: var(--a-font);
+    font-weight: 900;
+    padding: .7em 1.3em;
+    transition: transform .08s, box-shadow .08s, background-color .15s;
+}
+
+body.edtech-skin .btn-primary,
+body.edtech-skin input.btn-primary {
+    border: 0;
+    background: var(--a-cyan);
+    color: #07263a;
+    box-shadow: 0 5px 0 var(--a-cyan-d);
+}
+
+body.edtech-skin .btn-primary:hover {
+    background: #20cdff;
+    color: #07263a;
+}
+
+body.edtech-skin .btn-primary:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--a-cyan-d);
+}
+
+body.edtech-skin .btn-secondary,
+body.edtech-skin .btn-outline-secondary,
+body.edtech-skin .btn-outline-primary {
+    border: 2px solid var(--a-line);
+    background: var(--a-card);
+    color: var(--a-blue);
+    box-shadow: 0 4px 0 var(--a-line);
+}
+
+body.edtech-skin .btn-secondary:hover,
+body.edtech-skin .btn-outline-secondary:hover,
+body.edtech-skin .btn-outline-primary:hover {
+    background: var(--a-soft);
+    color: var(--a-blue);
+}
+
+body.edtech-skin .btn:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--a-cyan) 60%, transparent);
+    outline-offset: 2px;
+}
+
+/* ---------- Biểu mẫu ---------- */
+body.edtech-skin .form-control,
+body.edtech-skin .custom-select,
+body.edtech-skin .form-select {
+    border: 2px solid var(--a-line);
+    border-radius: 14px;
+    background-color: var(--a-card);
+    color: var(--a-ink);
+    font-family: var(--a-font);
+}
+
+body.edtech-skin .form-control:focus,
+body.edtech-skin .custom-select:focus,
+body.edtech-skin .form-select:focus {
+    border-color: var(--a-cyan);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--a-cyan) 25%, transparent);
+}
+
+/* ---------- Quiz ---------- */
+body.edtech-skin .que {
+    margin: 0 0 18px;
+    border: 2px solid var(--a-line);
+    border-radius: 22px;
+    background: var(--a-card);
+    box-shadow: var(--a-shadow);
+    overflow: hidden;
+}
+
+body.edtech-skin .que .info {
+    padding: 16px 18px;
+    border: 0;
+    border-right: 2px solid var(--a-line);
+    background: var(--a-soft);
+    color: var(--a-ink2);
+}
+
+body.edtech-skin .que .info .no {
+    font-weight: 900;
+    color: var(--a-blue);
+}
+
+body.edtech-skin .que .info .no .qno {
+    font-size: 1.6rem;
+}
+
+body.edtech-skin .que .content {
+    padding: 18px 22px;
+}
+
+body.edtech-skin .que .qtext {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--a-ink);
+}
+
+body.edtech-skin .que .answer .r0,
+body.edtech-skin .que .answer .r1,
+body.edtech-skin .que .answer > div {
+    margin: 0 0 8px;
+    padding: 10px 14px;
+    border: 2px solid var(--a-line);
+    border-radius: 14px;
+    background: var(--a-card);
+    font-weight: 700;
+}
+
+body.edtech-skin .que .answer .r0:hover,
+body.edtech-skin .que .answer .r1:hover {
+    border-color: var(--a-cyan);
+    background: color-mix(in srgb, var(--a-cyan) 8%, var(--a-card));
+}
+
+body.edtech-skin .que .formulation {
+    color: var(--a-ink);
+}
+
+body.edtech-skin .que .outcome,
+body.edtech-skin .que .comment {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--a-soft);
+    color: var(--a-ink2);
+}
+
+body.edtech-skin .que.correct .info {
+    background: #dff7e8;
+}
+
+body.edtech-skin .que.incorrect .info {
+    background: #ffe6e3;
+}
+
+body.edtech-skin .quizattemptsummary,
+body.edtech-skin table.generaltable,
+body.edtech-skin table.quizreviewsummary {
+    overflow: hidden;
+    border: 2px solid var(--a-line);
+    border-radius: 18px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--a-card);
+}
+
+body.edtech-skin table.generaltable th,
+body.edtech-skin table.generaltable td {
+    padding: 12px 14px;
+    border-color: var(--a-line);
+}
+
+body.edtech-skin table.generaltable thead th {
+    background: var(--a-soft);
+    color: var(--a-ink2);
+    font-weight: 800;
+}
+
+/* Bảng điều hướng câu hỏi */
+body.edtech-skin .qnbutton {
+    border-radius: 12px;
+    font-family: var(--a-font);
+    font-weight: 900;
+}
+
+body.edtech-skin .qnbutton.thispage {
+    border: 2px solid var(--a-cyan);
+}
+
+body.edtech-skin .qnbutton.answersaved,
+body.edtech-skin .qnbutton.complete {
+    background: color-mix(in srgb, var(--a-cyan) 28%, var(--a-card));
+    color: var(--a-ink);
+}
+
+body.edtech-skin .block,
+body.edtech-skin .card.block {
+    border: 2px solid var(--a-line);
+    border-radius: 20px;
+    background: var(--a-card);
+    box-shadow: none;
+}
+
+/* ---------- Bài tập ---------- */
+body.edtech-skin .submissionstatustable,
+body.edtech-skin .gradingsummary,
+body.edtech-skin .feedback {
+    border-radius: 18px;
+}
+
+body.edtech-skin .submissionstatustable .generaltable {
+    box-shadow: none;
+}
+
+body.edtech-skin .submissionstatussubmitted {
+    background: #dff7e8;
+    color: #14633a;
+}
+
+body.edtech-skin .submissionstatus {
+    background: #fff3d6;
+    color: #7a5200;
+}
+
+body.edtech-skin .filemanager,
+body.edtech-skin .fp-content {
+    border-radius: 18px;
+}
+
+body.edtech-skin .filepicker-filelist,
+body.edtech-skin .fp-navbar {
+    border-radius: 14px;
+}
+
+/* ---------- Thông báo, hộp thoại ---------- */
+body.edtech-skin .alert {
+    border: 2px solid var(--a-line);
+    border-radius: 16px;
+    font-weight: 700;
+}
+
+body.edtech-skin .modal-content {
+    border: 0;
+    border-radius: 24px;
+    background: var(--a-card);
+    color: var(--a-ink);
+    box-shadow: 0 24px 60px -18px rgba(20, 23, 63, .45);
+}
+
+body.edtech-skin .modal-header,
+body.edtech-skin .modal-footer {
+    border-color: var(--a-line);
+}
+
+body.edtech-skin .modal-title {
+    font-weight: 900;
+}
+
+body.edtech-skin .progress {
+    height: .8rem;
+    border-radius: 999px;
+    background: var(--a-soft);
+}
+
+body.edtech-skin .progress-bar {
+    background: var(--a-cyan);
+}
+
+/* ---------- Video tương tác ---------- */
+body.edtech-skin .mod_interactivevideo,
+body.edtech-skin #interactivevideo-container,
+body.edtech-skin .ivplayer,
+body.edtech-skin #player {
+    border-radius: 22px;
+    overflow: hidden;
+}
+
+body.edtech-skin #interactivevideo-container,
+body.edtech-skin .interactivevideo-container {
+    border: 2px solid var(--a-line);
+    box-shadow: var(--a-shadow);
+}
+
+
+
+
+/* ---------- Nội dung bài học (.cv do giáo viên soạn): đổi sang màu và kiểu của CLB ---------- */
+body.edtech-skin:has(#region-main .cv) #page-header,
+body.edtech-skin:has(#region-main .cv) .activity-details {
+    display: none;
+}
+
+body.edtech-skin #region-main .box:has(.cv),
+body.edtech-skin #region-main .generalbox:has(.cv) {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.edtech-skin .cv {
+    max-width: 100%;
+    color: var(--a-ink);
+    font-family: var(--a-font);
+    font-size: 1.02rem;
+    line-height: 1.7;
+}
+
+body.edtech-skin .cv h2,
+body.edtech-skin .cv h3,
+body.edtech-skin .cv h4 {
+    margin-top: 0;
+    font-family: var(--a-font);
+    font-weight: 900;
+    letter-spacing: -.005em;
+}
+
+body.edtech-skin .cv-hero {
+    margin-bottom: 20px;
+    padding: 26px 30px;
+    border-radius: 26px;
+    background: linear-gradient(135deg, #3a55bd 0%, #2f86e6 55%, #00b6ea 100%);
+    box-shadow: 0 16px 34px -18px rgba(58, 85, 189, .7);
+}
+
+body.edtech-skin .cv-hero .cv-kicker {
+    color: #c6f3ff;
+    font-size: .78rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+}
+
+body.edtech-skin .cv-hero h2 {
+    margin: .25em 0 .5em;
+    color: #fff;
+    font-size: 1.75rem;
+    line-height: 1.25;
+}
+
+body.edtech-skin .cv-chips span {
+    padding: 4px 13px;
+    background: rgba(255, 255, 255, .2);
+    font-size: .84rem;
+    font-weight: 700;
+}
+
+body.edtech-skin .cv-hero p {
+    margin: 12px 0 0;
+}
+
+body.edtech-skin .cv-goal {
+    margin: 0 0 8px;
+    padding: 16px 20px;
+    border-left: 6px solid var(--a-cyan);
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--a-cyan) 11%, var(--a-card));
+}
+
+body.edtech-skin .cv-step {
+    gap: 12px;
+    margin: 34px 0 12px;
+}
+
+body.edtech-skin .cv-step b {
+    width: 38px;
+    height: 38px;
+    background: var(--a-cyan);
+    color: #07263a;
+    font-weight: 900;
+    box-shadow: 0 3px 0 var(--a-cyan-d);
+}
+
+body.edtech-skin .cv-step h3 {
+    color: var(--a-ink);
+    font-size: 1.35rem;
+}
+
+body.edtech-skin .cv-step small {
+    margin-left: 4px;
+    color: var(--a-mute);
+    font-weight: 700;
+}
+
+body.edtech-skin .cv-card {
+    margin: 12px 0;
+    padding: 16px 20px;
+    border: 2px solid var(--a-line);
+    border-radius: 18px;
+    background: var(--a-card);
+}
+
+body.edtech-skin .cv-scn {
+    border-color: transparent;
+    background: var(--a-soft);
+}
+
+body.edtech-skin .cv-ask {
+    padding: 14px 18px;
+    border: 2px dashed var(--a-cyan);
+    border-radius: 18px;
+    background: var(--a-card);
+}
+
+body.edtech-skin .cv-grid {
+    gap: 14px;
+}
+
+body.edtech-skin .cv-grid .cv-card h4 {
+    color: var(--a-blue);
+    font-size: 1.02rem;
+}
+
+body.edtech-skin .cv-pair figure svg {
+    max-width: 100%;
+    height: auto;
+    border: 2px solid var(--a-line);
+    border-radius: 16px;
+}
+
+body.edtech-skin .cv-pair figcaption {
+    color: var(--a-ink2);
+    font-weight: 700;
+}
+
+body.edtech-skin .cv-tag {
+    font-weight: 800;
+}
+
+body.edtech-skin .cv-video {
+    padding: 20px 22px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #14173f, #2a2f78);
+    color: #e6e9ff;
+}
+
+body.edtech-skin .cv-video .cv-play {
+    background: var(--a-cyan);
+    color: #07263a;
+    box-shadow: 0 3px 0 var(--a-cyan-d);
+}
+
+body.edtech-skin .cv-table {
+    overflow: hidden;
+    border-radius: 16px;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 2px solid var(--a-line);
+}
+
+body.edtech-skin .cv-table th {
+    background: var(--a-blue);
+    color: #fff;
+    font-weight: 800;
+}
+
+[data-bs-theme="dark"] body.edtech-skin .cv-table th {
+    color: #0b0a2c;
+}
+
+body.edtech-skin .cv-table td {
+    border: 0;
+    border-top: 2px solid var(--a-line);
+    background: var(--a-card);
+}
+
+body.edtech-skin .cv-table tr:nth-child(even) td {
+    background: var(--a-soft);
+}
+
+body.edtech-skin .cv-memo div {
+    border-radius: 18px;
+    background: linear-gradient(135deg, #3a55bd, #2f86e6);
+}
+
+body.edtech-skin .cv-memo div span {
+    color: #c6f3ff;
+}
+
+body.edtech-skin .cv-warn {
+    padding: 14px 18px;
+    border: 2px solid color-mix(in srgb, #f59e0b 35%, var(--a-card));
+    border-radius: 18px;
+    background: color-mix(in srgb, #f59e0b 12%, var(--a-card));
+}
+
+body.edtech-skin .cv-pro {
+    padding: 14px 18px;
+    border: 2px solid color-mix(in srgb, #8b5cf6 30%, var(--a-card));
+    border-radius: 18px;
+    background: color-mix(in srgb, #8b5cf6 10%, var(--a-card));
+}
+
+body.edtech-skin .cv-next {
+    margin-top: 22px;
+    padding: 16px 20px;
+    border: 2px solid var(--a-cyan);
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--a-cyan) 14%, var(--a-card));
+    color: var(--a-ink);
+    font-weight: 800;
+}
+
+body.edtech-skin .cv-muted,
+body.edtech-skin .cv-map {
+    color: var(--a-mute);
+}
+
+/* ---------- Thanh hoạt động: thoát, tiến độ trong bài, trước/sau ---------- */
+.es-bar {
+    position: fixed;
+    z-index: 35;
+    top: 0;
+    left: 232px;
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 64px;
+    padding: 0 28px;
+    background: color-mix(in srgb, var(--a-bg) 86%, transparent);
+    backdrop-filter: blur(12px);
+    font-family: var(--a-font);
+}
+
+.es-bar * {
+    box-sizing: border-box;
+}
+
+.es-bar a {
+    text-decoration: none;
+}
+
+.es-bar__x,
+.es-bar__btn {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 2px solid var(--a-line);
+    border-radius: 14px;
+    background: var(--a-card);
+    color: var(--a-mute) !important;
+    box-shadow: 0 4px 0 var(--a-line);
+    transition: transform .08s, box-shadow .08s, color .15s;
+}
+
+.es-bar__x:hover,
+.es-bar__btn:hover {
+    color: var(--a-blue) !important;
+}
+
+.es-bar__x:active,
+.es-bar__btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--a-line);
+}
+
+.es-bar__btn--go {
+    border-color: transparent;
+    background: var(--a-cyan);
+    color: #07263a !important;
+    box-shadow: 0 4px 0 var(--a-cyan-d);
+}
+
+.es-bar__btn--go:hover {
+    color: #07263a !important;
+    background: #20cdff;
+}
+
+.es-bar__btn.is-off {
+    opacity: .4;
+    box-shadow: none;
+}
+
+.es-flip {
+    transform: scaleX(-1);
+}
+
+.es-bar__mid {
+    display: grid;
+    flex: 1;
+    gap: 6px;
+    min-width: 0;
+}
+
+.es-bar__title {
+    overflow: hidden;
+    color: var(--a-ink2);
+    font-size: .88rem;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.es-bar__track {
+    height: 10px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--a-line);
+}
+
+.es-bar__track span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--a-cyan), #5b7bff);
+    transition: width .3s;
+}
+
+.es-bar__step {
+    flex: none;
+    color: var(--a-mute);
+    font-size: .88rem;
+    font-weight: 900;
+}
+
+.es-bar__nav {
+    display: flex;
+    flex: none;
+    gap: 8px;
+}
+
+body.edtech-has-bar #topofscroll,
+body.edtech-has-bar .main-inner,
+body.edtech-has-bar #page.drawers .main-inner {
+    padding-top: 78px;
+}
+
+body.edtech-has-bar #page-header {
+    padding-top: 0;
+}
+
+body.edtech-has-bar #page.drawers.show-drawer-right ~ .es-bar,
+body.edtech-has-bar.drawer-open-right .es-bar {
+    right: 0;
+}
+
+/* ---------- Thanh bên và thanh tab: dùng kiểu của app.css, ghim cố định ---------- */
+body.edtech-skin .ea-skinnav .ea-side {
+    position: fixed;
+    z-index: 40;
+    top: 0;
+    left: 0;
+    width: 232px;
+    height: 100vh;
+}
+
+body.edtech-skin .ea-skinnav,
+body.edtech-skin .ea-skinnav * {
+    box-sizing: border-box;
+    font-family: var(--a-font);
+}
+
+body.edtech-skin .ea-skinnav a {
+    text-decoration: none;
+}
+
+/* Khung chat/FAB của Moodle không đè lên thanh tab */
+body.edtech-skin .btn-footer-popover,
+body.edtech-skin [data-region="footer-container-popover"] {
+    display: none !important;
+}
+
+/* ---------- Máy tính nhỏ ---------- */
+@media (max-width: 1180px) {
+    body.edtech-skin {
+        padding-left: 208px;
+    }
+
+    body.edtech-skin .ea-skinnav .ea-side {
+        width: 208px;
+    }
+
+    body.edtech-skin .stickyfooter {
+        left: 208px !important;
+    }
+
+    .es-bar {
+        left: 208px;
+    }
+
+}
+
+/* ---------- Điện thoại ---------- */
+@media (max-width: 860px) {
+    body.edtech-skin {
+        padding-left: 0;
+        padding-bottom: 96px;
+    }
+
+    body.edtech-skin .ea-skinnav .ea-side {
+        display: none;
+    }
+
+    body.edtech-skin .stickyfooter {
+        left: 0 !important;
+        bottom: 84px !important;
+    }
+
+    .es-bar {
+        left: 0;
+        gap: 10px;
+        height: 58px;
+        padding: 0 14px;
+    }
+
+    .es-bar__step {
+        display: none;
+    }
+
+    .es-bar__x,
+    .es-bar__btn {
+        width: 38px;
+        height: 38px;
+    }
+
+    body.edtech-has-bar #topofscroll,
+    body.edtech-has-bar .main-inner,
+    body.edtech-has-bar #page.drawers .main-inner {
+        padding-top: 70px;
+    }
+
+    /* Nút góp ý nằm trên thanh tab, không đè lên "Hồ sơ" */
+    body.edtech-skin .edtech-fab {
+        bottom: 168px !important;
+    }
+
+    body.edtech-skin #topofscroll,
+    body.edtech-skin .main-inner,
+    body.edtech-skin #page.drawers .main-inner {
+        padding: 16px 14px 24px;
+    }
+
+    body.edtech-skin #page-header h1,
+    body.edtech-skin .page-header-headings h1 {
+        font-size: 1.35rem;
+    }
+
+
+    body.edtech-skin .que .info {
+        border-right: 0;
+        border-bottom: 2px solid var(--a-line);
+    }
+
+    body.edtech-skin .btn {
+        padding: .7em 1.1em;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.edtech-skin * {
+        transition: none !important;
+    }
+}
+
+/* ---- Trang đọc chia từng bước (lesson.js) ---- */
+body.edtech-skin .cv-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    gap: 8px;
+    margin: 18px 0 6px;
+    padding: 8px;
+    overflow-x: auto;
+    border: 2px solid var(--a-line);
+    border-radius: 20px;
+    background: var(--a-card);
+    scrollbar-width: none;
+}
+
+body.edtech-skin.edtech-has-bar .cv-tabs {
+    top: 64px;
+}
+
+body.edtech-skin .cv-tab {
+    display: inline-flex;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--a-mute);
+    font: 800 .95rem/1 var(--a-font);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+body.edtech-skin .cv-tab span {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--a-soft);
+    color: var(--a-ink2);
+    font-size: .85rem;
+}
+
+body.edtech-skin .cv-tab.is-done span {
+    background: var(--a-cyan);
+    color: #07263a;
+}
+
+body.edtech-skin .cv-tab.is-on {
+    background: color-mix(in srgb, var(--a-cyan) 16%, var(--a-card));
+    color: var(--a-blue);
+    box-shadow: inset 0 0 0 2px var(--a-cyan);
+}
+
+body.edtech-skin .cv-tab.is-on span {
+    background: var(--a-blue);
+    color: #fff;
+}
+
+body.edtech-skin .cv-pane[hidden] {
+    display: none;
+}
+
+body.edtech-skin .cv-pane > .cv-step {
+    margin-top: 22px;
+}
+
+body.edtech-skin .cv-pane-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+    margin: 28px 0 8px;
+}
+
+body.edtech-skin .cv-tick {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--a-blue);
+    cursor: pointer;
+}
+
+body.edtech-skin .cv-hero .cv-chips {
+    margin-top: 10px;
+}
+
+body.edtech-skin .cv-plain > .cv-head {
+    margin-bottom: 8px;
+}
+
+body.edtech-skin .cv-plain .cv-pane > h3:first-child,
+body.edtech-skin .cv-plain .cv-pane > h2:first-child,
+body.edtech-skin .cv-plain .cv-pane > h4:first-child {
+    margin: 22px 0 12px;
+    color: var(--a-blue);
+    font-size: 1.3rem;
+}
+
+@media (max-width: 767.98px) {
+    body.edtech-skin .cv-tab b {
+        display: none;
+    }
+
+    body.edtech-skin .cv-tab.is-on b {
+        display: inline;
+    }
+
+    body.edtech-skin .cv-pane-nav .btn {
+        flex: 1 1 100%;
+    }
+}
+
+/* Diễn đàn: bỏ ô tìm kiếm và nút trợ giúp cho gọn. */
+body.edtech-skin.path-mod-forum #region-main > .box form[role="search"],
+body.edtech-skin.path-mod-forum #region-main .simplesearchform,
+body.edtech-skin.path-mod-forum #region-main .search-input-wrapper {
+    display: none;
+}
+
+/* Trang đọc tự hoàn thành khi mở: không cần khung "Điều kiện hoàn thành: Xem". */
+body.edtech-skin.path-mod-page .activity-details,
+body.edtech-skin.path-mod-page [data-region="activity-information"] {
+    display: none;
+}
+
+/* Toàn màn hình dự phòng cho video tương tác (video.js) khi Fullscreen API không dùng được. */
+body.edt-fs-on {
+    overflow: hidden;
+}
+
+#wrapper.edt-fs {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483000 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    margin: 0 !important;
+    background: #000;
+}
+
+#wrapper.edt-fs #video-wrapper {
+    height: calc(100% - 56px);
+}
+
+/* ---------- Thanh Trước / Tiếp theo: viên thuốc gọn ở giữa, cùng kiểu thanh tab dưới ---------- */
+body.edtech-skin .stickyfooter {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    pointer-events: none;
+    padding: 0 0 18px !important;
+}
+
+body.edtech-skin .stickyfooter .sticky-footer-content,
+body.edtech-skin .stickyfooter .course-linear-navigation-footer-content {
+    width: auto !important;
+    margin-inline: auto;
+}
+
+body.edtech-skin .stickyfooter .course-linear-navigation-footer-content {
+    display: inline-flex !important;
+    gap: 6px;
+    padding: 6px !important;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--a-card) 94%, transparent);
+    box-shadow: 0 0 0 2px var(--a-line), 0 14px 30px -12px rgba(20, 23, 63, .35);
+    pointer-events: auto;
+}
+
+body.edtech-skin .stickyfooter [data-for="course-linear-navigation-footer"] {
+    margin-left: 0 !important;
+}
+
+body.edtech-skin .stickyfooter .course-linear-navigation-link {
+    min-height: 40px;
+    padding: 0 18px;
+    border-radius: 99px;
+    color: var(--a-blue) !important;
+    font-size: .95rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+body.edtech-skin .stickyfooter .course-linear-navigation-link:hover {
+    background: var(--a-soft);
+}
+
+body.edtech-skin .stickyfooter [data-for="course-linear-navigation-footer"] .course-linear-navigation-link {
+    background: var(--a-blue);
+    color: #fff !important;
+}
+
+/* ---------- Trang đọc: tên bài rõ chữ, không dùng khung chữ tô nền ---------- */
+body.edtech-skin .cv-hero h2,
+body.edtech-skin .cv-hero h2 a,
+body.edtech-skin .cv-hero a {
+    color: #fff !important;
+    text-decoration: none;
+}
+
+body.edtech-skin .cv-goal,
+body.edtech-skin .cv-scn,
+body.edtech-skin .cv-ask,
+body.edtech-skin .cv-warn,
+body.edtech-skin .cv-pro,
+body.edtech-skin .cv-next {
+    margin: 14px 0;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+}
+
+body.edtech-skin .cv-goal strong:first-child,
+body.edtech-skin .cv-scn strong:first-child,
+body.edtech-skin .cv-ask strong:first-child,
+body.edtech-skin .cv-warn strong:first-child,
+body.edtech-skin .cv-pro strong:first-child {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--a-blue);
+    font-size: 1.05rem;
+}
+
+body.edtech-skin .cv-next {
+    color: var(--a-blue);
+}
+
+/* Tóm tắt cuối bài: danh sách phẳng, không hộp nền tối. */
+body.edtech-skin .cv-memo{background:none !important;border:0 !important;padding:0 !important;box-shadow:none !important}
+body.edtech-skin .cv-memo > div{background:none !important;border:0 !important;box-shadow:none !important;padding:.45rem 0 !important;color:var(--edt-ink,#0f2a44) !important;display:flex;gap:.7rem;align-items:flex-start;border-radius:0 !important}
+body.edtech-skin .cv-memo > div > span{flex:0 0 auto;width:1.6rem;height:1.6rem;border-radius:50%;background:#3a55bd !important;color:#fff !important;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem}
+
+/* Chữ nội bộ của đội làm khoá, không để người học thấy. */
+body.edtech-skin .edtech-demo{display:none !important}
+/* Chữ phụ đủ tương phản (tối thiểu 4,5:1). */
+body.edtech-skin .text-muted,body.edtech-skin .muted,body.edtech-skin small.text-muted{color:#4a5877 !important}
+/* Bảng không tràn màn hình: cuộn ngang trong khung. */
+body.edtech-skin #region-main table.generaltable,body.edtech-skin #region-main .edt-lb table{display:block;max-width:100%;overflow-x:auto}
+body.edtech-skin .cv-tick,body.edtech-skin .checklist input[type=checkbox]{width:22px;height:22px;accent-color:#3a55bd}
+/* Phiếu hướng dẫn trên điện thoại: mỗi dòng của bảng thành một thẻ có ô tick. */
+@media (max-width:640px){
+  body.edtech-skin .cv-table,body.edtech-skin .cv-table tbody,body.edtech-skin .cv-table tr,body.edtech-skin .cv-table td{display:block;width:100% !important;border:0}
+  body.edtech-skin .cv-table tr:first-child{display:none}
+  body.edtech-skin .cv-table tr{position:relative;padding:.8rem .6rem .8rem 3rem;border-bottom:1px solid #e3e9f6 !important}
+  body.edtech-skin .cv-table td{padding:.1rem 0 !important;background:none !important}
+  body.edtech-skin .cv-table td:nth-child(1){display:none}
+  body.edtech-skin .cv-table td:nth-child(2){font-weight:800;color:#17233f}
+  body.edtech-skin .cv-table td:nth-child(3)::before{content:"Đạt khi: ";font-weight:800;color:#3a55bd}
+  body.edtech-skin .cv-table td:nth-child(4){font-size:.88em;color:#4a5877}
+  body.edtech-skin .cv-table td:nth-child(4)::before{content:"Lưu ý: ";font-weight:800}
+  body.edtech-skin .cv-table td:nth-child(5){position:absolute;left:.6rem;top:.85rem;width:auto !important}
+  body.edtech-skin .cv-table td:nth-child(5) .cv-tick{width:26px;height:26px}
+}
+
+/* Chừa chỗ cho thanh trên cố định: không để tiêu đề trang nằm dưới thanh. */
+body.edtech-skin.edtech-has-bar #topofscroll{padding-top:76px !important}
+@media (max-width:640px){body.edtech-skin.edtech-has-bar #topofscroll{padding-top:72px !important}}

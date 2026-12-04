@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài tự kiểm tra đầu vào: bạn đang ở mức nào?</title>
+<link rel="stylesheet" href="style.css"><script src="scorm12.js"></script><script src="posters.js"></script>
+</head><body><div class="wrap" id="app"></div>
+<script>
+/* Điểm: Phần 2 = 30 (6 câu x 5), Phần 3 = 40 (8 lỗi x 5, bấm sai trừ 2), Phần 4 = 30 (6 tiêu chí x 5). Đạt từ 70. */
+var PASS = 70;
+var S = {step: 0, checklist: [], q: 0, p2: 0, p3: 0, p4: 0, found: [], clicks: 0, wrong: 0, answered: false, p4done: false, pr: {}};
+var PRINC = ['Phân cấp', 'Căn lề', 'Khoảng trắng', 'Màu và font', 'Tương phản', 'Thao tác Canva'];
+PRINC.forEach(function (p) { S.pr[p] = [0, 0]; });
+function rec(p, ok) { S.pr[p][1]++; if (ok) { S.pr[p][0]++; } }
+
+var CHECK = ['Tìm và chọn được mẫu phù hợp bằng từ khóa', 'Mở bảng Lớp (Layers), đưa phần tử lên trước hoặc ra sau', 'Khóa một phần tử để không kéo nhầm', 'Bật thước kẻ và kéo đường gióng để căn', 'Nhóm (Group) và bỏ nhóm các phần tử', 'Dùng phím tắt nhân bản, hoàn tác (Ctrl + D, Ctrl + Z)', 'Đổi font và cỡ chữ cho cả khối văn bản', 'Lấy màu từ ảnh bằng công cụ chọn màu', 'Thay ảnh trong khung ảnh (frame)', 'Đổi cỡ trang thiết kế', 'Lưu thiết kế và đặt tên dễ tìm', 'Tải xuống PNG và PDF'];
+
+/* ---------- Phần 2: 6 câu ---------- */
+var BASE = {title: ['ĐÊM NHẠC', 'ACOUSTIC']};
+function P(o) { return Pz.poster(Object.assign({}, o)); }
+var CONTRAST = [
+  ['#767676', '#ffffff'], ['#888888', '#ffffff'], ['#ffffff', '#e5484d'], ['#1f3a5f', '#f2a541'],
+  ['#ffffff', '#f2a541'], ['#0b7a75', '#ffffff'], ['#ffffff', '#2a9d8f'], ['#5b6b79', '#e9eef3']
+];
+var Q = [
+  {p: 'Phân cấp', kind: 'pick', ask: 'Poster dán ở cổng trường, chỉ có một buổi. Người đi ngang chỉ liếc khoảng 3 giây và phải nhớ <b>ngày giờ</b> trước tiên. Bản nào đúng mục tiêu?',
+   opts: [{html: P({ts: 36, ds: 13, dateW: 400}), l: 'Bản A'}, {html: P({ts: 22, ds: 40, dateW: 800}), l: 'Bản B'}, {html: P({ts: 24, ds: 24, dateW: 800, titleW: 800}), l: 'Bản C'}], good: 1,
+   why: 'Phân cấp là chọn <b>một</b> thứ để mắt đọc trước theo mục tiêu. Mục tiêu là ngày giờ nên bản B cho ngày giờ to nhất, tên sự kiện đứng thứ hai. Bản A làm nổi tên (không phải mục tiêu), bản C để mọi thứ ngang nhau.'},
+  {p: 'Tương phản', kind: 'multi', ask: 'Chữ thường (cỡ nội dung) cần tỉ lệ tương phản từ <b>4,5:1</b> trở lên. Chọn <b>tất cả</b> cặp chữ/nền đạt. Chú ý: mắt nhìn dễ đánh lừa.',
+   why: 'Tỉ lệ thật: '},
+  {p: 'Khoảng trắng', kind: 'pick', ask: 'Poster gốc (bên dưới) có dòng "ĐỊA ĐIỂM" dính vào ngày giờ phía trên, người xem dễ đọc nhầm. Bản nào sửa <b>đúng nguyên nhân</b>?',
+   ref: P({gap: 'inverted'}), refText: 'Poster gốc',
+   opts: [{html: P({gap: 'even'}), l: 'Bản A'}, {html: P({gap: 'grouped'}), l: 'Bản B'}, {html: P({gap: 'tight'}), l: 'Bản C'}], good: 1,
+   why: 'Nguyên tắc <b>gần nhau</b>: nhãn phải gần giá trị của nó (khoảng nhỏ) và xa nhóm khác (khoảng lớn). Bản A để mọi khoảng bằng nhau nên nhóm không tách ra, bản C càng dính hơn.'},
+  {p: 'Màu và font', kind: 'pick', ask: 'Bản nào <b>ghép font</b> đúng: tối đa hai họ font, và hai họ phải <b>khác nhau rõ</b> (không giống nhau mà lệch chút)?',
+   opts: [{html: P({f: {title: 'serif'}}), l: 'Bản A'}, {html: P({f: {title: 'sans', date: 'verdana', body: 'verdana', cta: 'verdana'}}), l: 'Bản B'}, {html: P({f: {sub: 'script', title: 'display', date: 'round', body: 'mono', cta: 'serif'}}), l: 'Bản C'}], good: 0,
+   why: 'Bản A: chữ có chân cho tiêu đề, không chân cho nội dung, tương phản vai rõ. Bản B ghép hai font không chân gần giống nhau nên trông như nhầm lẫn. Bản C có năm font.'},
+  {p: 'Màu và font', kind: 'pick', ask: 'Quy tắc <b>60-30-10</b>: khoảng 60% màu nền trung tính, 30% màu chủ đạo, 10% màu nhấn, và chữ vẫn phải đọc rõ. Bản nào đúng?',
+   opts: [{html: P({accentBody: true}), l: 'Bản A'}, {html: P({}), l: 'Bản B'}, {html: P({bg: '#e9f2ff', band: '#3a55bd', subCol: '#8fe3ff', accent: '#00c0f0', ctaCol: '#17233f', bodyCol: '#d6336c', dateCol: '#00a6cf', muted: '#d6336c'}), l: 'Bản C'}], good: 1,
+   why: 'Bản B: nền trắng, dải xanh đậm, màu cam chỉ ở nút. Bản A dùng cam (màu nhấn) cho cả chữ nội dung trên nền trắng nên tương phản chỉ khoảng 2:1. Bản C có ba màu mạnh ngang nhau, không còn điểm nhấn.'},
+  {p: 'Thao tác Canva', kind: 'txt', ask: 'Trên Canva, poster có ảnh nền phủ kín trang và 4 khối chữ chồng lên. Mỗi lần kéo khối chữ lại kéo nhầm ảnh nền, và bạn cần <b>căn thẳng cả 4 khối chữ</b> cùng một lề trái. Cách nào đúng và gọn nhất?',
+   opts: ['Nhóm ảnh nền cùng 4 khối chữ lại, rồi bấm Căn trái trong Vị trí', 'Khóa ảnh nền, giữ Shift bấm chọn 4 khối chữ, vào Vị trí rồi chọn Căn trái', 'Xóa ảnh nền, căn chữ xong rồi chèn ảnh nền lại', 'Chọn từng khối chữ, dùng phím mũi tên đẩy từng chút cho đến khi nhìn thấy thẳng'], good: 1,
+   why: 'Khóa lớp nền để không kéo nhầm, chọn nhiều khối rồi dùng Căn trái là chính xác và nhanh nhất. Cách đầu căn luôn cả ảnh nền, cách ba mất công, cách bốn chỉ đẹp mắt chứ không đo được.'}
+];
+
+/* ---------- Phần 4: bảng chỉnh ---------- */
+var E = {ts: 18, bs: 10, m: 4, align: 'messy', pal: 'neon', font: 'five', gap: 'inverted'};
+var FONTSETS = {
+  one: {label: 'Một font', f: {sub: 'sans', title: 'sans', date: 'sans', body: 'sans', cta: 'sans'}},
+  two: {label: 'Hai font', f: {sub: 'sans', title: 'serif', date: 'sans', body: 'sans', cta: 'sans'}},
+  three: {label: 'Ba font', f: {sub: 'sans', title: 'serif', date: 'sans', body: 'mono', cta: 'mono'}},
+  five: {label: 'Năm font', f: {sub: 'script', title: 'display', date: 'round', body: 'mono', cta: 'serif'}}
+};
+var PALNAMES = {navy: 'Xanh đậm, cam', teal: 'Xanh ngọc, vàng', sunny: 'Cam, trắng', neon: 'Hồng, vàng chói'};
+var GAPNAMES = {tight: 'Sát nhau', even: 'Đều nhau', grouped: 'Gom theo nhóm', inverted: 'Nhãn xa giá trị'};
+function editorPoster() {
+  var pal = Pz.PAL[E.pal];
+  return Pz.poster(Object.assign({}, pal, {title: ['ĐÊM NHẠC', 'ACOUSTIC'], ts: E.ts, bs: E.bs, m: E.m, align: E.align, gap: E.gap, f: FONTSETS[E.font].f, ds: Math.round(E.ts * 0.6)}));
+}
+function metrics() {
+  var pal = Pz.PAL[E.pal], fam = {};
+  var fs = FONTSETS[E.font].f; Object.keys(fs).forEach(function (k) { fam[fs[k]] = 1; });
+  var gp = {grouped: [4, 22], even: [12, 12], tight: [3, 6], inverted: [18, 5]}[E.gap];
+  var ds = Math.round(E.ts * 0.6), y = Math.max(E.m, 14) + 16 + 2 * (E.ts + 4) + 16 + gp[1];
+  y += 9 + gp[0] + ds + gp[1];
+  y += 9 + gp[0] + Math.max(E.bs + 2, 14) + gp[1];
+  y += 3 * (E.bs + (gp[0] > 10 ? 9 : 7)) + gp[1] - 6 + 30;
+  return {
+    ratio: E.ts / E.bs, longest: Math.ceil(0.68 * E.ts * 8), avail: 300 - 2 * E.m, bottom: y + E.m,
+    cTitle: Pz.ratio(pal.titleCol, pal.band), cText: Pz.ratio(pal.text, pal.bg), cMuted: Pz.ratio(pal.muted, pal.bg), cCta: Pz.ratio(pal.ctaCol, pal.accent),
+    families: Object.keys(fam).length
+  };
+}
+function crit() {
+  var x = metrics(), f1 = function (v) { return String(v.toFixed(1)).replace('.', ','); };
+  var minC = Math.min(x.cTitle, x.cText, x.cMuted, x.cCta);
+  return [
+    {p: 'Phân cấp', ok: x.ratio >= 2.2 && x.ratio <= 3.2 && E.bs >= 12 && E.bs <= 16 && x.longest <= x.avail && x.bottom <= 400,
+     t: 'Phân cấp và vừa khung: tiêu đề gấp ' + f1(x.ratio) + ' lần nội dung (cần 2,2 đến 3,2), nội dung ' + E.bs + ' pt (cần 12 đến 16)' + (x.longest > x.avail ? ', tiêu đề tràn ngang' : '') + (x.bottom > 400 ? ', nội dung tràn đáy khung' : '') + '.'},
+    {p: 'Căn lề', ok: E.align === 'left', t: 'Căn lề: ' + (E.align === 'left' ? 'mọi khối bám một lề trái' : 'chưa bám một đường gióng chung') + '.'},
+    {p: 'Khoảng trắng', ok: E.m >= 20 && E.m <= 32, t: 'Lề an toàn: ' + E.m + ' (cần 20 đến 32).'},
+    {p: 'Tương phản', ok: minC >= 4.5, t: 'Tương phản thấp nhất trong poster: ' + f1(minC) + ':1 (cần từ 4,5:1).'},
+    {p: 'Màu và font', ok: x.families <= 2, t: 'Số họ font: ' + x.families + ' (tối đa 2).'},
+    {p: 'Khoảng trắng', ok: E.gap === 'grouped', t: 'Khoảng cách: ' + (E.gap === 'grouped' ? 'nhãn gần giá trị, nhóm cách nhóm' : 'nhóm chưa tách rõ khỏi nhau') + '.'}
+  ];
+}
+
+/* ---------- Hiển thị ---------- */
+var app = document.getElementById('app');
+function bar(n, total) { return '<div class="progress"><div style="width:' + Math.round(100 * n / total) + '%"></div></div>'; }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+var DOTS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+function render() {
+  var h = '', i;
+  if (S.step === 0) {
+    h = '<div class="hero"><div class="k">Bài tự kiểm tra đầu vào · 20 đến 25 phút</div><h1>Bạn đang ở mức nào?</h1><p>Bài này có độ khó thật: bạn phải <b>nhìn kỹ poster, so sánh, đo và tự chỉnh</b>. Từ 70 điểm bạn có thể vào thẳng <b>Module 1</b>. Dưới 70 thì Module 0 (khoảng 24 phút) sẽ giúp bạn.</p></div>' +
+      '<div class="card"><h3>Gồm 4 phần</h3><p><span class="pill">Phần 1</span> Tự đánh giá thao tác (không tính điểm)</p><p><span class="pill">Phần 2</span> 6 câu về poster và thao tác (30 điểm)</p><p><span class="pill">Phần 3</span> Tìm 8 lỗi trên một poster, bấm sai bị trừ điểm (40 điểm)</p><p><span class="pill">Phần 4</span> Tự chỉnh một poster hỏng cho đạt 6 tiêu chí (30 điểm)</p><p class="muted">Không có gợi ý và không có đáp án trước khi bạn trả lời. Bài chẩn đoán, không phải bài thi, và bạn có thể làm lại.</p><button class="btn" onclick="S.step=1;render()">Bắt đầu</button></div>';
+  } else if (S.step === 1) {
+    h = '<div class="hero"><div class="k">Phần 1/4</div><h1>Tôi làm được mà không cần xem hướng dẫn</h1></div><div class="card">' + bar(1, 5) +
+      CHECK.map(function (c, j) { return '<label class="chk"><input type="checkbox" id="c' + j + '"> <span>' + c + '</span></label>'; }).join('') +
+      '<p class="muted">Không tính điểm. Giúp bạn biết thao tác nào cần xem kỹ ở bài 0.1.</p><button class="btn" onclick="saveChecklist()">Tiếp tục</button></div>';
+  } else if (S.step === 2) {
+    var q = Q[S.q];
+    h = '<div class="hero"><div class="k">Phần 2/4 · Câu ' + (S.q + 1) + '/6 · ' + q.p + '</div><h1>' + q.ask + '</h1></div><div class="card">' + bar(S.q + 1, 7);
+    if (q.ref) { h += '<div style="max-width:200px;margin:0 auto 10px"><p class="muted" style="text-align:center;margin:0 0 6px">' + q.refText + '</p>' + q.ref + '</div>'; }
+    if (q.kind === 'pick') {
+      h += '<div class="opts">' + q.opts.map(function (o, j) { return '<button class="opt" id="o' + j + '" onclick="pick(' + j + ')">' + o.html + '<b>' + o.l + '</b></button>'; }).join('') + '</div>';
+    } else if (q.kind === 'txt') {
+      h += '<div class="txtopts">' + q.opts.map(function (o, j) { return '<button class="opt" id="o' + j + '" onclick="pick(' + j + ')"><b style="display:inline;margin-right:8px">' + DOTS[j] + '.</b>' + o + '</button>'; }).join('') + '</div>';
+    } else {
+      S.sel = S.sel || {};
+      h += '<div class="opts">' + CONTRAST.map(function (c, j) {
+        return '<button class="chip' + (S.sel[j] ? ' on' : '') + '" id="o' + j + '" style="color:' + c[0] + ';background:' + c[1] + '" onclick="toggle(' + j + ')"><span>Giảm 50% hôm nay</span><small>' + DOTS[j] + '</small></button>';
+      }).join('') + '</div><p><button class="btn" id="chk" onclick="checkMulti()">Chốt đáp án</button></p>';
+    }
+    h += '<div id="fb" class="fb"></div><p><button class="btn" id="nx" style="display:none" onclick="nextQ()">' + (S.q === Q.length - 1 ? 'Sang phần 3' : 'Câu tiếp theo') + '</button></p></div>';
+  } else if (S.step === 3) {
+    h = '<div class="hero"><div class="k">Phần 3/4</div><h1>Tìm 8 lỗi trên poster</h1><p>Bấm vào chỗ bạn thấy có lỗi. Có <b>10 lượt bấm</b>. Mỗi lỗi đúng +5 điểm, mỗi lần bấm sai −2 điểm.</p></div><div class="card">' + bar(3, 5) + '<div class="grid2"><div class="hot" id="hot">' + Pz.flawed() + '</div><div>' +
+      '<p><b>Đã tìm:</b> <span id="fc">0</span>/8 · <b>Lượt bấm còn:</b> <span id="cl">10</span></p><ol id="fl" style="padding-left:20px"></ol>' +
+      '<button class="btn" id="fin" onclick="finish3()">Nộp phần 3</button></div></div></div>';
+  } else if (S.step === 4) {
+    h = '<div class="hero"><div class="k">Phần 4/4</div><h1>Sửa poster này cho đạt 6 tiêu chí</h1><p>Poster bên dưới đang hỏng ở nhiều chỗ. Hãy chỉnh các thông số cho đúng nguyên tắc rồi bấm nộp. Bạn chỉ nộp được <b>một lần</b>, và kết quả chỉ hiện sau khi nộp.</p></div><div class="card">' + bar(4, 5) + '<div class="grid2"><div class="hot" id="prev" style="max-width:340px">' + editorPoster() + '</div><div class="ctl" id="ctl"></div></div></div>';
+  } else {
+    var tot = S.p2 + S.p3 + S.p4, pass = tot >= PASS;
+    var weak = PRINC.filter(function (k) { return S.pr[k][1] && S.pr[k][0] < S.pr[k][1]; });
+    var missing = CHECK.filter(function (c, j) { return !S.checklist[j]; });
+    h = '<div class="hero"><div class="k">Kết quả</div><h1>' + (pass ? 'Bạn có thể vào thẳng Module 1' : 'Bạn nên học Module 0 trước') + '</h1></div>' +
+      '<div class="card grid2"><div><div class="big">' + tot + '/100</div><p>Phần 2: ' + S.p2 + '/30 · Phần 3: ' + S.p3 + '/40 · Phần 4: ' + S.p4 + '/30</p>' +
+      (pass ? '<p>Module 1 đã được mở cho bạn. Bạn vẫn xem lại Module 0 bất cứ lúc nào.</p>' : '<p>Module 0 chỉ khoảng 24 phút. Học xong Module 0 sẽ mở Module 1, và bạn có thể quay lại làm bài này.</p>') + '</div><div>' +
+      '<h3>Nguyên tắc cần ôn</h3>' + (weak.length ? '<ul>' + weak.map(function (w) { return '<li>' + w + ' (' + S.pr[w][0] + '/' + S.pr[w][1] + ')</li>'; }).join('') + '</ul>' : '<p>Bạn nắm chắc cả sáu nhóm.</p>') +
+      '<h3>Thao tác nên xem kỹ ở bài 0.1</h3>' + (missing.length ? '<ul>' + missing.slice(0, 6).map(function (w) { return '<li>' + w + '</li>'; }).join('') + '</ul>' : '<p>Bạn tự tin với mọi thao tác nền.</p>') + '</div></div>' +
+      '<div class="card"><p class="muted">Kết quả đã được ghi vào Sổ điểm. Đóng cửa sổ này để quay về khóa học.</p></div>';
+  }
+  app.innerHTML = h;
+  if (S.step === 3) { bindHot(); }
+  if (S.step === 4) { drawCtl(); }
+  window.scrollTo(0, 0);
+}
+
+function saveChecklist() {
+  S.checklist = CHECK.map(function (c, j) { return document.getElementById('c' + j).checked; });
+  SCORM.set('cmi.suspend_data', 'chk:' + S.checklist.map(Number).join('')); SCORM.commit();
+  S.step = 2; render();
+}
+function showFb(ok, why, extra) {
+  var fb = document.getElementById('fb');
+  fb.className = 'fb ' + (ok ? 'ok' : 'no');
+  fb.innerHTML = '<b>' + (ok ? 'Đúng.' : 'Chưa đúng.') + '</b> ' + (extra || '') + why;
+  document.getElementById('nx').style.display = 'inline-block';
+}
+function pick(j) {
+  if (S.answered) { return; }
+  S.answered = true;
+  var q = Q[S.q], ok = j === q.good;
+  document.getElementById('o' + j).className = 'opt ' + (ok ? 'ok' : 'no');
+  document.getElementById('o' + q.good).className = 'opt ok';
+  rec(q.p, ok); if (ok) { S.p2 += 5; }
+  showFb(ok, q.why);
+}
+function toggle(j) {
+  if (S.answered) { return; }
+  S.sel[j] = !S.sel[j];
+  document.getElementById('o' + j).classList.toggle('on', !!S.sel[j]);
+}
+function checkMulti() {
+  if (S.answered) { return; }
+  S.answered = true;
+  var q = Q[S.q], wrong = 0, lines = [];
+  CONTRAST.forEach(function (c, j) {
+    var r = Pz.ratio(c[0], c[1]), good = r >= 4.5, chose = !!S.sel[j];
+    if (good !== chose) { wrong++; }
+    var b = document.getElementById('o' + j);
+    b.classList.add(good ? 'ok' : 'no');
+    b.querySelector('small').textContent = DOTS[j] + ' · ' + r.toFixed(2).replace('.', ',') + ':1';
+    lines.push(DOTS[j] + ' ' + r.toFixed(2).replace('.', ','));
+  });
+  document.getElementById('chk').style.display = 'none';
+  var pts = wrong === 0 ? 5 : (wrong === 1 ? 2 : 0);
+  S.p2 += pts; rec(q.p, wrong === 0);
+  showFb(wrong === 0, q.why + lines.join(' · ') + '. Chọn sai ' + wrong + ' cặp (được ' + pts + '/5 điểm).');
+}
+function nextQ() {
+  S.answered = false; S.q++;
+  if (S.q >= Q.length) { S.step = 3; } render();
+}
+function bindHot() {
+  var svg = document.getElementById('fp');
+  svg.addEventListener('click', function (e) {
+    if (S.clicks >= 10 || S.done3) { return; }
+    var z = e.target.getAttribute('data-z');
+    S.clicks++;
+    if (z !== null && S.found.indexOf(+z) < 0) {
+      S.found.push(+z); e.target.setAttribute('class', 'zone found');
+      document.getElementById('fl').innerHTML += '<li><b>' + Pz.ZONES[+z].p + ':</b> ' + Pz.ZONES[+z].t + '</li>';
+    } else {
+      S.wrong++;
+      var r = svg.getBoundingClientRect(), d = document.createElement('div'); d.className = 'miss';
+      d.style.left = (e.clientX - r.left) + 'px'; d.style.top = (e.clientY - r.top) + 'px'; document.getElementById('hot').appendChild(d);
+    }
+    document.getElementById('fc').textContent = S.found.length; document.getElementById('cl').textContent = 10 - S.clicks;
+  });
+}
+function finish3() {
+  if (S.done3) { return; }
+  S.done3 = true;
+  Pz.ZONES.forEach(function (Z) { rec(Z.p, S.found.indexOf(Z.id) >= 0); });
+  S.p3 = Math.max(0, S.found.length * 5 - S.wrong * 2);
+  S.step = 4; render();
+}
+
+/* ---------- Bảng chỉnh ---------- */
+function drawCtl() {
+  var m = metrics(), h = '';
+  var seg = function (key, opts) { return '<div class="seg">' + Object.keys(opts).map(function (k) { return '<button type="button" class="' + (E[key] === k ? 'on' : '') + '" onclick="setE(\'' + key + '\',\'' + k + '\')">' + opts[k] + '</button>'; }).join('') + '</div>'; };
+  h += '<div><label>Cỡ tiêu đề: <span class="val">' + E.ts + '</span></label><input type="range" min="14" max="48" value="' + E.ts + '" oninput="setE(\'ts\',+this.value,true)"></div>';
+  h += '<div><label>Cỡ chữ nội dung: <span class="val">' + E.bs + '</span></label><input type="range" min="8" max="20" value="' + E.bs + '" oninput="setE(\'bs\',+this.value,true)"></div>';
+  h += '<div><label>Lề trang: <span class="val">' + E.m + '</span></label><input type="range" min="0" max="48" value="' + E.m + '" oninput="setE(\'m\',+this.value,true)"></div>';
+  h += '<div><label>Căn lề</label>' + seg('align', {left: 'Căn trái', center: 'Căn giữa', messy: 'Tự do'}) + '</div>';
+  h += '<div><label>Bảng màu</label><div class="seg">' + Object.keys(PALNAMES).map(function (k) {
+    var p = Pz.PAL[k];
+    return '<button type="button" class="' + (E.pal === k ? 'on' : '') + '" onclick="setE(\'pal\',\'' + k + '\')"><span class="sw" style="display:inline-flex;vertical-align:middle;width:40px;height:18px;margin-right:6px"><i style="background:' + p.bg + '"></i><i style="background:' + p.band + '"></i><i style="background:' + p.accent + '"></i></span>' + PALNAMES[k] + '</button>';
+  }).join('') + '</div></div>';
+  h += '<div><label>Font</label>' + seg('font', {one: 'Một font', two: 'Hai font', three: 'Ba font', five: 'Năm font'}) + '</div>';
+  h += '<div><label>Khoảng cách giữa các khối</label>' + seg('gap', GAPNAMES) + '</div>';
+  h += '<div><button class="btn" id="sub4" onclick="submit4()"' + (S.p4done ? ' disabled' : '') + '>Nộp bài</button></div><div id="res4"></div>';
+  document.getElementById('ctl').innerHTML = h;
+}
+function setE(k, v, live) {
+  if (S.p4done) { return; }
+  E[k] = v;
+  document.getElementById('prev').innerHTML = editorPoster();
+  if (live) {
+    var spans = document.querySelectorAll('#ctl .val'); spans[0].textContent = E.ts; spans[1].textContent = E.bs; spans[2].textContent = E.m;
+  } else { drawCtl(); }
+}
+function submit4() {
+  if (S.p4done) { return; }
+  S.p4done = true;
+  var c = crit(), pts = 0;
+  c.forEach(function (x) { rec(x.p, x.ok); if (x.ok) { pts += 5; } });
+  S.p4 = pts;
+  document.getElementById('sub4').disabled = true;
+  document.getElementById('res4').innerHTML = '<h3>Kết quả: ' + pts + '/30</h3>' + c.map(function (x) {
+    return '<div class="crit ' + (x.ok ? 'ok' : 'no') + '"><span class="t">' + (x.ok ? 'Đạt' : 'Chưa') + '</span><span>' + x.t + '</span></div>';
+  }).join('') + '<p><button class="btn" onclick="end()">Xem kết quả chung</button></p>';
+}
+function end() {
+  var tot = S.p2 + S.p3 + S.p4;
+  SCORM.set('cmi.suspend_data', 'sc:' + S.p2 + ',' + S.p3 + ',' + S.p4); SCORM.finishScore(tot, PASS);
+  S.step = 5; render();
+}
+SCORM.init(); render();
+</script></body></html>
