@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>EdTech badge</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@700;800&display=block" rel="stylesheet">
+<style>
+  /* Ảnh huy hiệu 512x512 nền trong suốt. Hash: {"kind":"gold|silver|practice","code":"M0","label":"Module 0","frog":"frog-book.png"} */
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 512px; height: 512px; background: transparent; overflow: hidden; font-family: "Be Vietnam Pro", sans-serif; }
+  .wrap { position: relative; width: 512px; height: 512px; }
+  /* huy hiệu vàng: huân chương tròn có dải ruy băng */
+  .ribbon { position: absolute; top: 300px; width: 90px; height: 190px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); }
+  .ribbon.l { left: 150px; rotate: 14deg; background: linear-gradient(#5A32FA, #4022BB); }
+  .ribbon.r { right: 150px; rotate: -14deg; background: linear-gradient(#00C4CC, #007178); }
+  .medal { position: absolute; left: 56px; top: 20px; width: 400px; height: 400px; border-radius: 50%;
+    background: conic-gradient(from 210deg, #F6D77A, #E0A82E, #FFF1B8, #D8962A, #F6D77A, #C98A1F, #F6D77A); box-shadow: 0 18px 30px -10px rgba(60,40,0,.45); }
+  .medal::before { content: ""; position: absolute; inset: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFF6D0, #F2C94C 45%, #D89B2B); box-shadow: inset 0 0 0 6px rgba(255,255,255,.55), inset 0 -10px 24px rgba(120,70,0,.35); }
+  .medal .code { position: absolute; left: 0; right: 0; top: 46px; text-align: center; font-weight: 800; font-size: 46px; color: #6B4A08; letter-spacing: .02em; }
+  .medal img { position: absolute; width: 230px; left: 85px; top: 112px; filter: drop-shadow(0 6px 6px rgba(80,50,0,.35)); }
+  /* sao bạc: ngôi sao 5 cánh */
+  .star { position: absolute; left: 36px; top: 30px; width: 440px; height: 420px; background: linear-gradient(160deg, #FFFFFF, #C9D2DA 40%, #9AA7B4 70%, #E7ECF1);
+    clip-path: polygon(50% 2%, 62% 36%, 98% 36%, 69% 58%, 80% 94%, 50% 72%, 20% 94%, 31% 58%, 2% 36%, 38% 36%); filter: drop-shadow(0 14px 16px rgba(20,30,40,.35)); }
+  .star-in { position: absolute; left: 76px; top: 72px; width: 360px; height: 344px; background: linear-gradient(160deg, #F4F7FA, #B8C3CD);
+    clip-path: polygon(50% 2%, 62% 36%, 98% 36%, 69% 58%, 80% 94%, 50% 72%, 20% 94%, 31% 58%, 2% 36%, 38% 36%); }
+  .star-code { position: absolute; left: 0; right: 0; top: 214px; text-align: center; font-weight: 800; font-size: 74px; color: #33415A; letter-spacing: -.02em; }
+  .star-label { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font-weight: 700; font-size: 22px; color: #556270; letter-spacing: .12em; }
+  /* huy hiệu thực hành (dự trù): lục giác teal */
+  .hex { position: absolute; left: 46px; top: 36px; width: 420px; height: 440px; background: linear-gradient(160deg, #38D1D7, #007178);
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); filter: drop-shadow(0 14px 16px rgba(0,40,40,.35)); }
+  .hex-in { position: absolute; left: 76px; top: 70px; width: 360px; height: 372px; background: #EDFBFB; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .hex img { display: none; }
+  .hex-frog { position: absolute; width: 230px; left: 141px; top: 120px; }
+  .hex-code { position: absolute; left: 0; right: 0; top: 352px; text-align: center; font-weight: 800; font-size: 30px; color: #007178; }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+<script>
+  const P = JSON.parse(decodeURIComponent(location.hash.slice(1) || "{}"));
+  const S = "../../06_TaiNguyenChung/ThuongHieu/LinhVat/Sticker/";
+  const w = document.getElementById("wrap");
+  if (P.kind === "gold") {
+    w.innerHTML = `<div class="ribbon l"></div><div class="ribbon r"></div><div class="medal"><div class="code">${P.code}</div><img src="${S}${P.frog || "frog-cheer.png"}" alt=""></div>`;
+  } else if (P.kind === "practice") {
+    w.innerHTML = `<div class="hex"></div><div class="hex-in"></div><img class="hex-frog" src="${S}${P.frog || "frog-letter.png"}" alt=""><div class="hex-code">${P.code}</div>`;
+  } else {
+    w.innerHTML = `<div class="star"></div><div class="star-in"></div><div class="star-code">${P.code}</div><div class="star-label">${P.label || "BÀI HỌC"}</div>`;
+  }
+  window.__ready = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.complete ? 1 : new Promise(r => i.onload = i.onerror = r))]).then(() => true);
+</script>
+</body>
+</html>

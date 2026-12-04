@@ -1,0 +1,236 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+namespace local_edtech;
+
+use local_edtech\local\assistant;
+use local_edtech\local\state;
+use local_edtech\local\util;
+
+/**
+ * Gắn giao diện riêng của khoá vào mọi trang Moodle.
+ *
+ * @package    local_edtech
+ * @copyright  2026 CLB EdTech Bách Khoa
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class hook_callbacks {
+
+    /** @var array|null cài đặt của người dùng hiện tại (đọc một lần mỗi trang) */
+    protected static $prefs = null;
+
+    /** @var bool|null trang hiện tại có phải trang khoá học dạng ếch Tếch không */
+    protected static $heropage = null;
+
+    /** Những trang không gắn gì thêm. */
+    protected static function skip(): bool {
+        global $PAGE;
+        if (during_initial_install() || (defined('CLI_SCRIPT') && CLI_SCRIPT) || (defined('AJAX_SCRIPT') && AJAX_SCRIPT)) {
+            return true;
+        }
+        return in_array($PAGE->pagelayout, ['embedded', 'popup', 'redirect', 'maintenance', 'print', 'secure', 'frametop'], true);
+    }
+
+    /** Cài đặt đã lưu (âm thanh, chuyển động, cỡ chữ). */
+    public static function prefs(): array {
+        global $USER, $DB;
+        if (self::$prefs !== null) {
+            return self::$prefs;
+        }
+        $defaults = ['music' => 0, 'musicvol' => 35, 'sfx' => 1, 'sfxvol' => 60, 'voice' => 1, 'voicevol' => 70,
+            'reducemotion' => 0, 'font' => 'md', 'reminders' => 1, 'frog' => 1];
+        $saved = [];
+        if (isloggedin() && !isguestuser()) {
+            $json = $DB->get_field('local_edtech_state', 'prefs', ['userid' => $USER->id]);
+            $saved = $json ? (json_decode($json, true) ?: []) : [];
+        }
+        return self::$prefs = array_merge($defaults, array_intersect_key($saved, $defaults));
+    }
+
+    /** Trang chính của khoá Canva khi học viên xem (không ở chế độ sửa). */
+    public static function is_hero_page(): bool {
+        global $PAGE, $USER;
+        if (self::$heropage !== null) {
+            return self::$heropage;
+        }
+        self::$heropage = false;
+        if (!isloggedin() || isguestuser() || empty($PAGE->course->id) || (int) $PAGE->course->id !== util::courseid()) {
+            return false;
+        }
+        // Chỉ trang chính của khoá (course/view.php); trang một mục (course/section.php) vẫn hiện nội dung mục đó.
+        if ((string) $PAGE->pagetype !== 'course-view-' . $PAGE->course->format || $PAGE->user_is_editing()) {
+            return false;
+        }
+        return self::$heropage = util::is_student((int) $USER->id);
+    }
+
+    /**
+     * Trước khi gửi trang: giáo viên đang chờ duyệt và người đăng nhập bằng Google chưa chọn vai trò được đưa tới trang phù hợp.
+     */
+    public static function before_http_headers(\core\hook\output\before_http_headers $hook): void {
+        global $PAGE, $USER, $DB;
+        if (self::skip() || !isloggedin() || isguestuser() || is_siteadmin() || \core\session\manager::is_loggedinas()) {
+            return;
+        }
+        if (!$PAGE->has_set_url()) {
+            return;
+        }
+        $path = $PAGE->url->get_path(false);
+        foreach (['/local/edtech/', '/login/', '/user/edit', '/admin/tool/policy/', '/user/policy.php', '/auth/'] as $prefix) {
+            if (strpos($path, $prefix) !== false) {
+                return;
+            }
+        }
+        $st = $DB->get_record('local_edtech_state', ['userid' => $USER->id], 'id, role, rolestatus');
+        if ($st && $st->role === 'teacher' && $st->rolestatus === 'pending') {
+            redirect(new \moodle_url('/local/edtech/pending.php'));
+        }
+        if ((!$st || empty($st->role)) && $USER->auth === 'oauth2' && !enrol_get_all_users_courses($USER->id, false, 'id')) {
+            redirect(new \moodle_url('/local/edtech/onboarding.php'));
+        }
+    }
+
+    /** Thuộc tính trên thẻ html: chế độ ếch Tếch, giảm chuyển động, cỡ chữ. */
+    public static function before_html_attributes(\core\hook\output\before_html_attributes $hook): void {
+        if (self::skip()) {
+            return;
+        }
+        if (self::is_hero_page()) {
+            $hook->add_attribute('data-edtech-hero', '1');
+        }
+        $prefs = self::prefs();
+        if (!empty($prefs['reducemotion'])) {
+            $hook->add_attribute('data-edtech-motion', 'reduce');
+        }
+        if (in_array($prefs['font'], ['lg', 'xl'], true)) {
+            $hook->add_attribute('data-edtech-font', $prefs['font']);
+        }
+    }
+
+    /** Phông Be Vietnam Pro (phông duy nhất của khoá) và màu thanh trình duyệt. */
+    public static function before_standard_head_html_generation(\core\hook\output\before_standard_head_html_generation $hook): void {
+        if (during_initial_install()) {
+            return;
+        }
+        $hook->add_html('<link rel="preconnect" href="https://fonts.googleapis.com">'
+            . '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+            . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap">'
+            . '<meta name="theme-color" content="#00C4CC">');
+    }
+
+    /** Cuối trang: nút góp ý, bảng cài đặt, ếch Tếch, lời thoại video, cấu hình cho JavaScript. */
+    public static function before_footer_html_generation(\core\hook\output\before_footer_html_generation $hook): void {
+        global $PAGE, $USER, $DB, $CFG;
+        if (self::skip()) {
+            return;
+        }
+        try {
+            $loggedin = isloggedin() && !isguestuser();
+            $islogin = $PAGE->pagelayout === 'login';
+            $courseid = !empty($PAGE->course->id) ? (int) $PAGE->course->id : 0;
+            $maincourse = $courseid === util::courseid();
+            $student = $loggedin && $maincourse && util::is_student((int) $USER->id);
+
+            $toasts = [];
+            if ($loggedin) {
+                $toasts = json_decode((string) get_user_preferences('local_edtech_toasts', '[]'), true) ?: [];
+                if ($toasts) {
+                    unset_user_preference('local_edtech_toasts');
+                }
+            }
+
+            $cmid = 0;
+            $modname = '';
+            if ($PAGE->cm) {
+                $cmid = (int) $PAGE->cm->id;
+                $modname = $PAGE->cm->modname;
+            }
+            $transcript = null;
+            if ($cmid && $modname === 'interactivevideo' && strpos((string) $PAGE->pagetype, 'mod-interactivevideo-view') === 0) {
+                $vtt = $DB->get_field('local_edtech_transcript', 'vtt', ['cmid' => $cmid]);
+                if ($vtt) {
+                    $transcript = \local_edtech\local\transcript::parse($vtt);
+                }
+            }
+
+            $config = [
+                'loggedin' => $loggedin,
+                'login' => $islogin,
+                'signup' => strpos((string) $PAGE->pagetype, 'login-signup') === 0,
+                'courseid' => $courseid,
+                'maincourse' => $maincourse,
+                'student' => $student,
+                'heartbeat' => $student && (strpos((string) $PAGE->pagetype, 'course-') === 0 || strpos((string) $PAGE->pagetype, 'mod-') === 0),
+                'hero' => self::is_hero_page(),
+                'cmid' => $cmid,
+                'modname' => $modname,
+                'prefs' => self::prefs(),
+                'toasts' => array_values($toasts),
+                'frogs' => [
+                    'hero' => util::frog_url('hero'), 'wave' => util::frog_url('wave'), 'cheer' => util::frog_url('cheer'),
+                    'back' => util::frog_url('back'), 'letter' => util::frog_url('letter'), 'book' => util::frog_url('book'),
+                    'megaphone' => util::frog_url('megaphone'), 'magnifier' => util::frog_url('magnifier'),
+                ],
+                'wwwroot' => $CFG->wwwroot,
+            ];
+
+            /** @var \local_edtech\output\renderer $renderer */
+            $renderer = $PAGE->get_renderer('local_edtech');
+            $html = '';
+            if ($islogin) {
+                $html .= $renderer->render_from_template('local_edtech/login_hero', self::login_data());
+            }
+            if (self::is_hero_page()) {
+                $course = get_course($courseid);
+                $html .= $renderer->render_from_template('local_edtech/hero', assistant::hero($course, $USER));
+            }
+            $html .= $renderer->render_from_template('local_edtech/chrome', [
+                'loggedin' => $loggedin,
+                'islogin' => $islogin,
+                'prefs' => self::prefs(),
+                'musicon' => !empty(self::prefs()['music']),
+                'sfxon' => !empty(self::prefs()['sfx']),
+                'voiceon' => !empty(self::prefs()['voice']),
+                'reduceon' => !empty(self::prefs()['reducemotion']),
+                'reminderson' => !empty(self::prefs()['reminders']),
+                'fontmd' => self::prefs()['font'] === 'md',
+                'fontlg' => self::prefs()['font'] === 'lg',
+                'fontxl' => self::prefs()['font'] === 'xl',
+                'frog' => util::frog_url('letter'),
+                'profileurl' => (new \moodle_url('/local/edtech/profile.php'))->out(false),
+                'email' => $loggedin ? $USER->email : '',
+                'configjson' => json_encode($config, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
+                'transcriptjson' => $transcript ? json_encode($transcript, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) : '',
+            ]);
+            $hook->add_html($html);
+            $PAGE->requires->js_call_amd('local_edtech/app', 'init');
+        } catch (\Throwable $e) {
+            debugging('local_edtech footer: ' . $e->getMessage(), DEBUG_DEVELOPER);
+        }
+    }
+
+    /** Dữ liệu trang đăng nhập/đăng ký. */
+    protected static function login_data(): array {
+        global $CFG, $PAGE;
+        $course = get_course(util::courseid());
+        $modinfo = get_fast_modinfo($course, -1);
+        return [
+            'logo' => (new \moodle_url('/local/edtech/pix/logo-full.png'))->out(false),
+            'mark' => (new \moodle_url('/local/edtech/pix/logo-mark.png'))->out(false),
+            'canva' => (new \moodle_url('/local/edtech/pix/canva-wordmark.svg'))->out(false),
+            'frog' => util::frog_url('hero'),
+            'frogwave' => util::frog_url('wave'),
+            'coursename' => format_string($course->fullname),
+            'landing' => (new \moodle_url('/local/edtech/landing/index.html'))->out(false),
+            'issignup' => strpos((string) $PAGE->pagetype, 'login-signup') === 0,
+            'signupurl' => (new \moodle_url('/login/signup.php'))->out(false),
+            'loginurl' => (new \moodle_url('/login/index.php'))->out(false),
+            'selfreg' => !empty($CFG->registerauth),
+        ];
+    }
+}

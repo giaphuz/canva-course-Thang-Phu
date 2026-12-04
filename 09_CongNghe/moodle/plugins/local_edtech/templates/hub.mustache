@@ -1,0 +1,108 @@
+{{!
+    @template local_edtech/hub
+
+    Cột phải của khoá: ôn tập nhanh (Anki), chuỗi ngày học, sao và thẻ bảo vệ, huy hiệu, bảng xếp hạng theo lộ trình.
+}}
+<div class="edtech-hub" data-region="edtech-hub">
+    {{#isstudent}}
+    <section class="edtech-card edtech-review" data-region="edtech-review" data-initial="{{initialjson}}" aria-labelledby="edtech-review-title">
+        <header class="edtech-card__head">
+            <h3 id="edtech-review-title">Ôn tập nhanh</h3>
+            <span class="edtech-chip" data-region="edtech-due">{{due}} câu đến hạn</span>
+        </header>
+        <div class="edtech-review__body" data-region="edtech-review-body">
+            <p class="edtech-muted">Đang tải câu hỏi…</p>
+        </div>
+        <p class="edtech-note">Tự chọn Lại / Khó / Được / Dễ để hẹn lần ôn sau. Ôn tập không cộng sao.</p>
+    </section>
+
+    <section class="edtech-card edtech-streak" aria-labelledby="edtech-streak-title">
+        <h3 id="edtech-streak-title" class="visually-hidden">Chuỗi ngày học</h3>
+        <div class="edtech-streak__row">
+            <span class="edtech-flame{{#summary.earnedtoday}} is-lit{{/summary.earnedtoday}}" aria-hidden="true">🔥</span>
+            <div>
+                <p class="edtech-streak__num"><b data-region="edtech-streak">{{summary.streak}}</b> ngày liên tiếp</p>
+                <p class="edtech-muted">{{summary.pathlabel}} · kỷ lục {{summary.beststreak}} ngày</p>
+            </div>
+        </div>
+        {{#hasthreshold}}
+        <p class="edtech-streak__today">Hôm nay <b data-region="edtech-today">{{summary.todayminutes}}</b>/{{summary.needminutes}} phút để giữ chuỗi</p>
+        <span class="edtech-bar edtech-bar--flame"><span data-region="edtech-todaybar" style="width: {{summary.percent}}%"></span></span>
+        {{/hasthreshold}}
+        {{^hasthreshold}}
+        <p class="edtech-streak__today">{{#summary.earnedtoday}}Đã giữ chuỗi hôm nay.{{/summary.earnedtoday}}{{^summary.earnedtoday}}Vào học mỗi ngày là giữ được chuỗi.{{/summary.earnedtoday}}</p>
+        {{/hasthreshold}}
+
+        <div class="edtech-wallet">
+            <p class="edtech-wallet__stars"><span aria-hidden="true">⭐</span> <b data-region="edtech-stars">{{summary.stars}}</b> sao</p>
+            <p class="edtech-wallet__freeze" aria-label="Thẻ bảo vệ chuỗi: {{summary.freezes}} trên {{summary.maxfreezes}}">
+                <span aria-hidden="true">🛡️</span>
+                {{#slots}}<span class="edtech-slot{{#filled}} is-filled{{/filled}}" data-region="edtech-slot"></span>{{/slots}}
+            </p>
+        </div>
+        <button type="button" class="edtech-btn edtech-btn--soft edtech-btn--block" data-action="edtech-buyfreeze"{{^canbuy}} aria-disabled="true"{{/canbuy}}>
+            Đổi thẻ bảo vệ · {{summary.freezeprice}} ⭐
+        </button>
+        <p class="edtech-note" data-region="edtech-freeze-note">{{#freezefull}}Đang giữ tối đa {{summary.maxfreezes}} thẻ.{{/freezefull}}{{^freezefull}}{{#needsfreeze}}Còn thiếu {{needsfreeze}} sao.{{/needsfreeze}}{{^needsfreeze}}Lỡ một ngày, thẻ tự dùng.{{/needsfreeze}}{{/freezefull}}</p>
+    </section>
+
+    <section class="edtech-card edtech-badgebox" aria-labelledby="edtech-badges-title">
+        <header class="edtech-card__head">
+            <h3 id="edtech-badges-title">Huy hiệu</h3>
+            <span class="edtech-chip">{{badgecount}}/{{badgetotal}}</span>
+        </header>
+        {{#hasbadges}}
+        <ul class="edtech-badgerow">
+            {{#badges}}<li><a href="{{url}}" title="{{name}}"><img src="{{image}}" alt="{{name}}" width="44" height="44" loading="lazy"></a></li>{{/badges}}
+        </ul>
+        {{/hasbadges}}
+        {{^hasbadges}}<p class="edtech-muted">Xong một bài nhận sao bạc, xong một module nhận huy hiệu vàng.</p>{{/hasbadges}}
+        <a class="edtech-link" href="{{profileurl}}">Trang thành tích của bạn →</a>
+    </section>
+    {{/isstudent}}
+
+    <section class="edtech-card edtech-board" aria-labelledby="edtech-board-title">
+        <header class="edtech-card__head">
+            <h3 id="edtech-board-title">Bảng xếp hạng</h3>
+            {{^multiboard}}{{#boards}}<span class="edtech-chip">{{short}}</span>{{/boards}}{{/multiboard}}
+        </header>
+        {{#nopath}}
+        <div class="edtech-empty">
+            <img src="{{frog}}" alt="" width="64" height="64">
+            <p>Chọn lộ trình (1, 3, 6 tháng hoặc không giới hạn) để vào bảng xếp hạng của lộ trình đó.</p>
+            {{#pathchoiceurl}}<a class="edtech-btn edtech-btn--soft" href="{{pathchoiceurl}}">Chọn lộ trình</a>{{/pathchoiceurl}}
+        </div>
+        {{/nopath}}
+        {{#multiboard}}
+        <div class="edtech-tabs" role="tablist">
+            {{#boards}}<button type="button" role="tab" class="edtech-tab" data-action="edtech-board-tab" data-key="{{key}}" aria-selected="{{#active}}true{{/active}}{{^active}}false{{/active}}">{{short}}</button>{{/boards}}
+        </div>
+        {{/multiboard}}
+        {{#boards}}
+        <div class="edtech-board__panel" data-board="{{key}}" {{^active}}hidden{{/active}}>
+            {{#empty}}<p class="edtech-muted">Chưa có ai trong bảng {{pathlabel}}.</p>{{/empty}}
+            <ol class="edtech-lb">
+                {{#rows}}
+                <li class="edtech-lb__row{{#isme}} is-me{{/isme}}{{#top3}} is-top{{/top3}}">
+                    <span class="edtech-lb__rank">{{#medal}}{{medal}}{{/medal}}{{^medal}}{{rank}}{{/medal}}</span>
+                    {{{avatar}}}
+                    <span class="edtech-lb__name">{{name}}{{#isme}} <em>(bạn)</em>{{/isme}}</span>
+                    <span class="edtech-lb__streak" title="Chuỗi ngày học">🔥{{streak}}</span>
+                </li>
+                {{/rows}}
+            </ol>
+            {{#hasme}}{{#me}}
+            <ol class="edtech-lb edtech-lb--me" start="{{rank}}">
+                <li class="edtech-lb__row is-me">
+                    <span class="edtech-lb__rank">{{rank}}</span>{{{avatar}}}
+                    <span class="edtech-lb__name">{{name}} <em>(bạn)</em></span>
+                    <span class="edtech-lb__streak">🔥{{streak}}</span>
+                </li>
+            </ol>
+            {{/me}}{{/hasme}}
+        </div>
+        {{/boards}}
+        <p class="edtech-note">Xếp theo chuỗi; bằng nhau thì ai dùng ít thẻ bảo vệ hơn, nhiều huy hiệu hơn, rồi theo tên.</p>
+        <a class="edtech-link" href="{{boardurl}}">Xem đầy đủ →</a>
+    </section>
+</div>

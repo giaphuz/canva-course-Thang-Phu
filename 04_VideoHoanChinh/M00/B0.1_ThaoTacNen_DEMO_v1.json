@@ -1,0 +1,38 @@
+{
+ "code": "0.1",
+ "title": "Thao tác nền",
+ "duration": 41,
+ "intro": 5,
+ "chapters": [
+  {
+   "title": "01 · Tìm và chọn mẫu",
+   "start": 5,
+   "end": 11,
+   "say": "Đoạn một: tìm và chọn mẫu. Gõ từ khoá, lọc theo loại thiết kế, rồi chọn mẫu gần với mục đích của bạn nhất."
+  },
+  {
+   "title": "02 · Lớp (Layers)",
+   "start": 11,
+   "end": 17,
+   "say": "Đoạn hai: lớp. Mở bảng Layers để đưa thành phần lên trước, ra sau, và khoá lớp nền để không bị kéo nhầm."
+  },
+  {
+   "title": "03 · Thước kẻ và đường gióng",
+   "start": 17,
+   "end": 23,
+   "say": "Đoạn ba: thước kẻ và đường gióng. Bật thước kẻ, kéo đường gióng ra, rồi căn tiêu đề và nội dung theo cùng một lề."
+  },
+  {
+   "title": "04 · Nhóm và phím tắt",
+   "start": 23,
+   "end": 29,
+   "say": "Đoạn bốn: nhóm và phím tắt. Chọn nhiều thành phần, bấm Ctrl G để nhóm. Ctrl D để nhân bản, Ctrl Z để hoàn tác."
+  },
+  {
+   "title": "05 · Lưu và tải về",
+   "start": 29,
+   "end": 35,
+   "say": "Đoạn năm: lưu và tải về. Đặt tên file rõ ràng, tải PNG để đăng mạng xã hội, PDF để in."
+  }
+ ]
+}

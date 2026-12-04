@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>EdTech video frame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=block" rel="stylesheet">
+<style>
+  /* Khung đồ hoạ dùng chung cho intro (5s), outro (6s) và thumbnail (1280x720).
+     Điều khiển bằng hash: #{"kind":"intro","code":"1.2",...}. render.js tua từng khung bằng window.__seek(t). */
+  :root {
+    --teal: #00C4CC; --tealInk: #06222A; --teal800: #007178; --teal50: #EDFBFB;
+    --violet: #5A32FA; --ruby: #D50D38; --ink: #0F1720; --line: #CBD3DA; --white: #fff;
+    --ease: cubic-bezier(.22,1,.36,1); --pop: cubic-bezier(.34,1.56,.64,1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: "Be Vietnam Pro", sans-serif; color: var(--tealInk); -webkit-font-smoothing: antialiased; }
+  .stage { position: absolute; inset: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  .panel { position: absolute; inset: 0; background: var(--teal); overflow: hidden;
+    background-image: linear-gradient(rgba(6,34,42,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(6,34,42,.07) 1px, transparent 1px);
+    background-size: 48px 48px; }
+  .logo { position: absolute; left: 96px; top: 72px; display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 30px; }
+  .logo img { width: 58px; }
+  .chip { position: absolute; left: 96px; top: 250px; display: inline-flex; gap: 14px; align-items: center; font-weight: 700; font-size: 32px; }
+  .chip b { background: var(--tealInk); color: #fff; padding: 12px 24px; border-radius: 99px; letter-spacing: .02em; }
+  .chip span { font-weight: 600; }
+  .title { position: absolute; left: 96px; top: 340px; width: 980px; }
+  .main { font-weight: 800; font-size: 132px; line-height: 1.0; letter-spacing: -0.035em; }
+  .main .ln { display: block; overflow: hidden; padding: .06em 0 .1em; margin: -.06em 0 -.1em; }
+  .main .ln > span { display: inline-block; }
+  .sub { margin-top: 30px; font-size: 44px; font-weight: 500; line-height: 1.25; max-width: 980px; }
+  .sel { position: absolute; border: 4px solid var(--violet); border-radius: 3px; pointer-events: none; }
+  .sel i { position: absolute; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 4px solid var(--violet); }
+  .sel i:nth-child(1) { left: -12px; top: -12px; } .sel i:nth-child(2) { right: -12px; top: -12px; }
+  .sel i:nth-child(3) { left: -12px; bottom: -12px; } .sel i:nth-child(4) { right: -12px; bottom: -12px; }
+  .sel em { position: absolute; right: -4px; top: -62px; font: 600 24px/1 "Be Vietnam Pro"; font-style: normal; color: #fff; background: var(--violet); padding: 10px 14px; border-radius: 8px; white-space: nowrap; }
+  .frog { position: absolute; right: 110px; bottom: 90px; width: 560px; filter: drop-shadow(0 18px 24px rgba(6,34,42,.25)); }
+  .mock { position: absolute; right: 180px; top: 170px; background: #fff; border-radius: 18px; box-shadow: 0 30px 60px -30px rgba(6,34,42,.55); padding: 22px; display: grid; gap: 14px; align-content: start; rotate: -6deg; }
+  .mock i { display: block; height: 18px; border-radius: 9px; background: #D8DEE4; }
+  .mock i.h { height: 34px; background: var(--ink); width: 70%; }
+  .mock i.img { background: var(--teal50); border: 3px dashed #9FE3E7; }
+  .mock i.s { width: 55%; }
+  .next { position: absolute; left: 96px; top: 760px; width: 1040px; background: #fff; border-radius: 26px; padding: 28px 36px; display: flex; gap: 24px; align-items: center; box-shadow: 0 20px 40px -24px rgba(6,34,42,.5); }
+  .next small { font-weight: 700; font-size: 26px; color: var(--teal800); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+  .next b { font-size: 34px; line-height: 1.25; color: var(--ink); }
+  .note { position: absolute; font-family: "Be Vietnam Pro", sans-serif; font-weight: 600; font-size: 36px; color: var(--tealInk); }
+  .whiteout { position: absolute; inset: 0; background: #fff; opacity: 0; }
+
+  /* ---------- animations (thời gian tính theo giây trong video) ---------- */
+  @keyframes wipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes pop { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+  @keyframes rise { from { translate: 0 110%; } to { translate: 0 0; } }
+  @keyframes fadeUp { from { opacity: 0; translate: 0 30px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes slap { 0% { opacity: 0; scale: 1.5; translate: 0 -40px; } 60% { opacity: 1; } 100% { opacity: 1; scale: 1; translate: 0 0; } }
+  @keyframes draw { from { opacity: 0; scale: .94; } to { opacity: 1; scale: 1; } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes bob { 0%,100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+  @keyframes tilt { from { opacity: 0; rotate: 4deg; translate: 60px 40px; } to { opacity: 1; rotate: -6deg; translate: 0 0; } }
+
+  .anim .panel { animation: wipe .55s var(--ease) both; }
+  .anim .logo { animation: fadeIn .4s ease .35s both; }
+  .anim .chip { animation: pop .5s var(--pop) .4s both; transform-origin: left center; }
+  .anim .main .ln > span { animation: rise .75s var(--ease) both; }
+  .anim .main .ln:nth-child(1) > span { animation-delay: .55s; } .anim .main .ln:nth-child(2) > span { animation-delay: .65s; } .anim .main .ln:nth-child(3) > span { animation-delay: .75s; }
+  .anim .sub { animation: fadeUp .6s var(--ease) .95s both; }
+  .anim .mock { animation: tilt .8s var(--ease) .8s both; }
+  .anim .frog { animation: slap .7s var(--pop) 1.15s both, bob 2.4s ease-in-out 1.9s infinite; }
+  .anim .sel { animation: draw .4s var(--ease) 1.75s both; }
+  .anim .sel em { animation: fadeUp .35s var(--ease) 2.0s both; }
+  .anim .next { animation: fadeUp .6s var(--ease) 1.4s both; }
+  .anim .note { animation: fadeIn .5s ease 2.2s both; }
+  .anim .whiteout { animation: fadeIn .45s ease var(--outAt) both; }
+
+  /* thumbnail: không animation, khung 1280x720 thu từ 1920x1080 */
+  .thumb .main { font-size: var(--thumbSize, 150px); }
+  .thumb .sub { font-size: 48px; }
+  .thumb .chip { font-size: 46px; top: 220px; }
+  .thumb .title { top: 330px; }
+  .thumb .sel em { display: none; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="panel">
+    <div class="logo"><img src="../../06_TaiNguyenChung/ThuongHieu/Logo/edtech-mark.png" alt="">CLB EdTech Bách Khoa</div>
+    <div class="chip"><b id="code"></b><span id="mod"></span></div>
+    <div class="title"><div class="main" id="main"></div><div class="sub" id="sub"></div></div>
+    <div class="mock" id="mock"></div>
+    <img class="frog" id="frog" alt="">
+    <div class="sel" id="sel"><i></i><i></i><i></i><i></i><em id="selTag"></em></div>
+    <div class="next" id="next"><small>Bài tiếp theo</small><b id="nextName"></b></div>
+    <div class="note" id="note"></div>
+  </div>
+  <div class="whiteout"></div>
+</div>
+<script>
+  const P = JSON.parse(decodeURIComponent(location.hash.slice(1) || "{}"));
+  const kind = P.kind || "intro";
+  const $ = id => document.getElementById(id);
+  const stage = $("stage");
+  document.body.classList.add(kind === "thumb" ? "thumb" : "anim");
+  document.documentElement.style.setProperty("--outAt", (kind === "outro" ? 5.4 : 4.55) + "s");
+
+  $("code").textContent = P.codeLabel;
+  $("mod").textContent = P.moduleLabel;
+  $("frog").src = "../../06_TaiNguyenChung/ThuongHieu/LinhVat/Sticker/" + (kind === "outro" ? "frog-wave.png" : P.frog);
+
+  // Tiêu đề chia dòng thủ công theo từ để hiệu ứng "rise" chạy từng dòng
+  const mainText = kind === "outro" ? "Giờ tới lượt bạn." : P.main;
+  $("main").innerHTML = '<span class="ln"><span>' + mainText + "</span></span>";
+  $("sub").textContent = kind === "outro" ? "Mở file mẫu, làm theo từng bước, rồi tự chấm bằng bảng tiêu chí." : (P.sub || "");
+  if (kind === "outro") {
+    $("code").textContent = "HẾT " + P.codeLabel;
+    $("mock").remove();
+    if (P.next) $("nextName").textContent = P.next; else $("next").remove();
+    $("note").remove();
+  } else {
+    $("next").remove();
+    $("note").remove();
+    // khung sản phẩm theo module
+    const m = $("mock"), shape = P.mock;
+    const dims = { card: [420, 300], poster: [380, 500], slide: [560, 330], doc: [360, 500], video: [520, 330] }[shape] || [420, 300];
+    m.style.width = dims[0] + "px"; m.style.height = dims[1] + "px";
+    const inner = { card: '<i class="h"></i><i></i><i class="s"></i>',
+      poster: '<i class="img" style="height:230px"></i><i class="h"></i><i></i><i class="s"></i>',
+      slide: '<i class="h" style="width:55%"></i><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><i class="img" style="height:150px"></i><div style="display:grid;gap:12px;align-content:start"><i></i><i></i><i class="s"></i></div></div>',
+      doc: '<i class="h" style="width:60%"></i><i class="img" style="height:120px"></i><i></i><i></i><i class="s"></i><i class="img" style="height:90px"></i>',
+      video: '<i class="img" style="height:200px"></i><i class="h" style="width:60%"></i><i class="s"></i>' }[shape];
+    m.innerHTML = inner;
+  }
+
+  // Chỉnh cỡ tiêu đề để vừa tối đa 2 dòng (thumbnail) / 3 dòng (intro)
+  function fit() {
+    const main = $("main"), maxLines = kind === "thumb" ? 2 : 2;
+    let size = kind === "thumb" ? 150 : (kind === "outro" ? 132 : 132);
+    const lh = () => parseFloat(getComputedStyle(main).fontSize) * 1.0;
+    main.style.fontSize = size + "px";
+    const k0 = stage.getBoundingClientRect().width / 1920;
+    while (main.getBoundingClientRect().height / k0 > lh() * maxLines * 1.22 && size > 64) { size -= 4; main.style.fontSize = size + "px"; }
+    // khung chọn ôm tiêu đề chính
+    const r = main.querySelector(".ln > span").getBoundingClientRect(), s = stage.getBoundingClientRect();
+    const k = s.width / 1920;
+    const sel = $("sel");
+    sel.style.left = (r.left - s.left) / k - 18 + "px"; sel.style.top = (r.top - s.top) / k - 10 + "px";
+    sel.style.width = r.width / k + 36 + "px"; sel.style.height = r.height / k + 20 + "px";
+    $("selTag").textContent = kind === "outro" ? "Đến lượt bạn" : (P.minutes ? P.minutes + " phút · có file mẫu" : "");
+    if (kind === "outro") $("selTag").textContent = "Bài tập của bạn";
+  }
+
+  // Thumbnail: thu 1920x1080 về khung viewport (1280x720)
+  function scale() { stage.style.transform = "scale(" + innerWidth / 1920 + ")"; }
+  scale();
+  window.__seek = t => { document.getAnimations().forEach(a => { a.pause(); a.currentTime = t * 1000; }); return t; };
+  // đo ở trạng thái cuối animation để khung chọn ôm đúng chữ
+  window.__ready = document.fonts.ready.then(() => { window.__seek(3.5); fit(); window.__seek(0); return true; });
+</script>
+</body>
+</html>

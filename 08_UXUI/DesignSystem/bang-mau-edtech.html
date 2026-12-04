@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hệ màu EdTech</title>
+<meta name="description" content="Hệ màu EdTech v3: Canva teal, trắng, chế độ tối — trình bày như một file thiết kế đang mở trên bàn làm việc.">
+<link rel="icon" href="../../06_TaiNguyenChung/ThuongHieu/Logo/edtech-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="edtech-tokens.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("edtech-theme"); } catch (e) {}
+    if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<style>
+  :root {
+    --select: var(--violet-500);
+    --grid: color-mix(in srgb, var(--text) 5.5%, transparent);
+    --r-art: 6px; --r-ui: 10px;
+  }
+  [data-theme="dark"] { --select: #8B7BFF; --grid: color-mix(in srgb, var(--text) 5%, transparent); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; font-family: var(--font-sans); font-size: 16px; line-height: 1.6; color: var(--text);
+    background-color: var(--bg);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px; background-position: -1px -1px;
+    -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  }
+  /* grain — một chút "vật liệu" để bớt cảm giác kỹ thuật số */
+  body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 200; opacity: .05; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  [data-theme="dark"] body::after { mix-blend-mode: soft-light; opacity: .09; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 4px; }
+  .wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+  .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .9em; }
+  h1, h2, h3 { font-family: var(--font-display); }
+
+  /* ============ EDITOR BAR ============ */
+  .bar { position: sticky; top: 0; z-index: 60; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .bar-in { display: flex; align-items: center; gap: 14px; height: 60px; }
+  .logo { display: flex; align-items: center; gap: 9px; font-family: var(--font-display); font-weight: 800; font-size: 19px; letter-spacing: -0.02em; }
+  .logo img { width: 28px; }
+  .sep { width: 1px; height: 24px; background: var(--border); }
+  .doc { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-muted); min-width: 0; }
+  .doc b { color: var(--text); font-weight: 600; padding: 4px 8px; border-radius: 6px; border: 1px solid transparent; white-space: nowrap; }
+  .doc b:hover { border-color: var(--border-strong); }
+  .doc svg { width: 16px; height: 16px; flex: none; }
+  .saved { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+  .bar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .avatars { display: flex; }
+  .avatars span { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; border: 2px solid var(--surface); margin-left: -8px; overflow: hidden; background: #fff; }
+  .avatars span:first-child { margin-left: 0; }
+  .avatars img { width: 120%; max-width: none; margin-top: 6px; }
+  .icon-btn { width: 38px; height: 38px; display: grid; place-items: center; border-radius: var(--r-ui); border: 1px solid var(--border); background: var(--surface); cursor: pointer; transition: border-color .16s, transform .16s var(--ease-out); }
+  .icon-btn:hover { border-color: var(--border-strong); }
+  .icon-btn:active { transform: scale(.94); }
+  .icon-btn svg { width: 18px; height: 18px; }
+  .icon-btn .moon { display: none; }
+  [data-theme="dark"] .icon-btn .sun { display: none; }
+  [data-theme="dark"] .icon-btn .moon { display: block; }
+
+  /* ============ BUTTONS (Canva-like 10px, không pill) ============ */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 20px; border-radius: var(--r-ui); font-weight: 600; font-size: 15px; border: 1px solid transparent; cursor: pointer; white-space: nowrap; transition: transform .16s var(--ease-out), background-color .16s, border-color .16s, box-shadow .26s var(--ease-out); }
+  .btn svg { width: 17px; height: 17px; transition: transform .26s var(--ease-out); }
+  .btn:hover svg { transform: translateY(2px); }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary-edge); box-shadow: 0 2px 0 var(--primary-edge); }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-primary:active { box-shadow: 0 1px 0 var(--primary-edge); }
+  .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); box-shadow: 0 2px 0 var(--border); }
+  .btn-secondary:hover { border-color: var(--text-muted); }
+  .btn-accent { background: var(--accent); color: var(--on-accent); box-shadow: 0 2px 0 var(--violet-700); }
+  .btn-ghost { background: transparent; color: var(--brand-text); }
+  .btn-ghost:hover { background: var(--brand-soft); }
+  .btn-sm { height: 36px; padding: 0 14px; font-size: 14px; border-radius: 8px; }
+
+  /* ============ PAGES (artboards) ============ */
+  .page { margin-top: 72px; }
+  .page:first-of-type { margin-top: 40px; }
+  .page-label { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-muted); margin: 0 0 10px 2px; }
+  .page-label b { color: var(--text); font-weight: 600; }
+  .page-label .tools { margin-left: auto; display: flex; gap: 2px; }
+  .page-label .tools i { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; }
+  .page-label .tools i:hover { background: var(--surface-2); }
+  .page-label .tools svg { width: 15px; height: 15px; }
+  .art { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-art); padding: 64px; box-shadow: 0 1px 2px rgba(15,23,32,.04), 0 12px 32px -20px rgba(15,23,32,.18); }
+  [data-theme="dark"] .art { box-shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 20px 40px -24px rgba(0,0,0,.7); }
+
+  .eyebrow-hand { font: var(--fw-label) var(--text-label)/1.4 var(--font-sans); color: var(--brand-text); display: inline-block; }
+  .title { font-size: clamp(30px, 3.6vw, 48px); line-height: 1.06; letter-spacing: -0.035em; font-weight: 750; margin: 6px 0 14px; max-width: 18ch; text-wrap: balance; }
+  .lede { color: var(--text-muted); max-width: 60ch; margin: 0; font-size: 17px; text-wrap: pretty; }
+  .head { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: end; margin-bottom: 44px; }
+
+  /* marker highlight vẽ dần */
+  .mark { background-image: linear-gradient(transparent 58%, color-mix(in srgb, var(--teal-400) 45%, transparent) 58%, color-mix(in srgb, var(--teal-400) 45%, transparent) 92%, transparent 92%); background-repeat: no-repeat; background-size: 0% 100%; transition: background-size 1s var(--ease-out) .25s; padding: 0 .06em; }
+  .in .mark, .mark.in { background-size: 100% 100%; }
+
+  /* nét vẽ tay */
+  .draw path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s var(--ease-out) .35s; }
+  .in .draw path, .draw.in path { stroke-dashoffset: 0; }
+
+  /* sticker */
+  .sticker { position: absolute; z-index: 5; width: var(--w, 150px); rotate: var(--r, -6deg); filter: drop-shadow(0 8px 10px rgba(15,23,32,.18)) drop-shadow(0 1px 1px rgba(15,23,32,.2)); cursor: grab; user-select: none; -webkit-user-drag: none; transition: rotate .4s var(--ease-out), scale .4s var(--ease-out); }
+  .sticker.stick { animation: slap .7s cubic-bezier(.34,1.56,.64,1) both; }
+  @keyframes slap { 0% { opacity: 0; scale: 1.45; translate: 0 -14px; } 60% { opacity: 1; } 100% { opacity: 1; scale: 1; translate: 0 0; } }
+  .sticker:not(.stick) { opacity: 0; }
+  .sticker:hover { rotate: calc(var(--r, -6deg) + 7deg); scale: 1.06; }
+  .sticker.wiggle { animation: wiggle .6s var(--ease-out); }
+  @keyframes wiggle { 0%,100% { rotate: var(--r); } 25% { rotate: calc(var(--r) - 9deg); } 55% { rotate: calc(var(--r) + 7deg); } 80% { rotate: calc(var(--r) - 3deg); } }
+  .note { position: absolute; z-index: 6; font: var(--fw-label) 14px/1.3 var(--font-sans); color: var(--brand-text); pointer-events: none; }
+  .note svg { position: absolute; overflow: visible; }
+  .note svg path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ============ HERO ============ */
+  .hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 24px; align-items: center; padding: 72px 64px 64px; overflow: hidden; min-height: 600px; }
+  .hero h1 { font-size: clamp(38px, 5.2vw, 76px); line-height: 1.02; letter-spacing: var(--track-display); font-weight: 800; margin: 14px 0 26px; }
+  .hero h1 .ln { display: block; overflow: hidden; padding: .04em 0 .1em; margin: -.04em 0 -.1em; }
+  .hero h1 .ln > span { display: inline-block; translate: 0 110%; animation: rise .95s var(--ease-out) forwards; }
+  .hero h1 .ln:nth-child(2) { overflow: visible; }
+  .hero h1 .ln:nth-child(2) > span { animation-delay: .1s; } .hero h1 .ln:nth-child(3) > span { animation-delay: .2s; }
+  @keyframes rise { to { translate: 0 0; } }
+  .teal-word { color: var(--brand-text); }
+  /* khung chọn kiểu Canva */
+  .sel { position: relative; display: inline-block; }
+  .sel::before { content: ""; position: absolute; inset: -4px -10px -2px; border: 2px solid var(--select); border-radius: 2px; opacity: 0; scale: .96; animation: selIn .45s var(--ease-out) 1.25s forwards; pointer-events: none; }
+  .sel .h { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--select); opacity: 0; animation: fadeIn .3s 1.5s forwards; }
+  .sel .h.tl { left: -16px; top: -10px; } .sel .h.tr { right: -16px; top: -10px; } .sel .h.bl { left: -16px; bottom: -8px; } .sel .h.br { right: -16px; bottom: -8px; }
+  .sel .tag { position: absolute; left: calc(100% + 24px); top: 50%; margin-top: -12px; font: 600 12px/1 var(--font-sans); letter-spacing: 0; color: #fff; background: var(--select); padding: 6px 8px; border-radius: 6px; white-space: nowrap; opacity: 0; translate: -6px 0; animation: tagIn .35s var(--ease-out) 1.6s forwards; }
+  [data-theme="dark"] .sel .tag { color: var(--night-950); }
+  [data-theme="dark"] .fan .c { box-shadow: 0 10px 24px -10px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.14); }
+  [data-theme="dark"] .credit i span { border-color: var(--surface); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+  @keyframes selIn { to { opacity: 1; scale: 1; } }
+  @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes tagIn { to { opacity: 1; translate: 0 0; } }
+  .hero .lede { font-size: 18px; max-width: 52ch; }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+  .credit { margin-top: 26px; font-size: 13px; color: var(--text-muted); display: flex; gap: 12px; align-items: center; }
+  .credit i { display: inline-flex; }
+  .credit i span { width: 18px; height: 18px; border-radius: 4px; margin-right: -5px; border: 2px solid var(--surface); }
+
+  .desk { position: relative; height: 480px; }
+  .fan { position: absolute; left: 50%; bottom: 36px; width: 0; height: 0; }
+  .fan .c { position: absolute; left: -58px; bottom: 0; width: 116px; height: 300px; border-radius: 8px; transform-origin: 50% 92%; rotate: 0deg; transition: rotate .8s var(--ease-out); box-shadow: 0 10px 24px -10px rgba(15,23,32,.35), inset 0 0 0 1px rgba(15,23,32,.08); overflow: hidden; background: var(--sw); }
+  .fan .c::after { content: attr(data-n); position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #fff; color: #0F1720; font: 600 11px/1.3 var(--font-sans); padding: 10px; white-space: pre-line; }
+  .fan .c::before { content: ""; position: absolute; left: 50%; bottom: 22px; translate: -50% 0; width: 8px; height: 8px; border-radius: 50%; background: #CBD3DA; z-index: 2; }
+  .desk.open .fan .c:nth-child(1) { rotate: -34deg; } .desk.open .fan .c:nth-child(2) { rotate: -17deg; }
+  .desk.open .fan .c:nth-child(3) { rotate: 0deg; } .desk.open .fan .c:nth-child(4) { rotate: 17deg; } .desk.open .fan .c:nth-child(5) { rotate: 34deg; }
+  .desk.open:hover .fan .c:nth-child(1) { rotate: -44deg; } .desk.open:hover .fan .c:nth-child(2) { rotate: -22deg; }
+  .desk.open:hover .fan .c:nth-child(4) { rotate: 22deg; } .desk.open:hover .fan .c:nth-child(5) { rotate: 44deg; }
+  .desk .frog { --w: 270px; --r: 4deg; left: 50%; bottom: 0; margin-left: -110px; z-index: 4; }
+  .frog-sel { position: absolute; z-index: 5; left: 50%; bottom: -8px; width: 290px; height: 300px; margin-left: -120px; border: 2px solid var(--select); border-radius: 2px; rotate: 4deg; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .frog-sel i { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--select); }
+  .frog-sel i:nth-child(1) { left: -7px; top: -7px; } .frog-sel i:nth-child(2) { right: -7px; top: -7px; } .frog-sel i:nth-child(3) { left: -7px; bottom: -7px; } .frog-sel i:nth-child(4) { right: -7px; bottom: -7px; }
+  .frog-sel b { position: absolute; left: 50%; top: -42px; translate: -50% 0; width: 26px; height: 26px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border-strong); display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+  .frog-sel b svg { width: 14px; height: 14px; }
+  .desk:hover .frog-sel { opacity: 1; }
+  .desk .note.n1 { right: -6px; top: 6px; width: 150px; rotate: 4deg; text-align: right; }
+  .desk .note.n1 svg { left: 4px; top: 56px; width: 70px; height: 70px; }
+
+  /* con trỏ cộng tác */
+  .cursor { position: absolute; z-index: 20; pointer-events: none; left: 0; top: 0; }
+  .cursor svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+  .cursor span { position: absolute; left: 16px; top: 16px; font: 600 12px/1 var(--font-sans); color: #fff; padding: 5px 8px; border-radius: 6px 6px 6px 2px; white-space: nowrap; }
+  .cur-a { color: var(--violet-500); animation: roamA 16s var(--ease-in-out) infinite; }
+  .cur-a span { background: var(--violet-500); }
+  .cur-b { color: var(--ruby-600); animation: roamB 19s var(--ease-in-out) infinite; animation-delay: -6s; }
+  .cur-b span { background: var(--ruby-600); }
+  @keyframes roamA { 0%,8% { left: 40%; top: 30%; } 22%,34% { left: 24%; top: 58%; } 48%,58% { left: 70%; top: 40%; } 72%,86% { left: 14%; top: 84%; } 100% { left: 40%; top: 30%; } }
+  @keyframes roamB { 0%,10% { left: 78%; top: 72%; } 26%,40% { left: 88%; top: 22%; } 56%,66% { left: 52%; top: 66%; } 82%,92% { left: 64%; top: 88%; } 100% { left: 78%; top: 72%; } }
+
+  /* ============ MOCKUP + TOOLBAR ============ */
+  .tryout { position: relative; display: grid; gap: 18px; }
+  .toolbar { position: relative; z-index: 3; justify-self: center; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; padding: 8px 10px 8px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 10px 30px -14px rgba(15,23,32,.35); font-size: 14px; }
+  .toolbar .lbl { color: var(--text-muted); }
+  .swatches { display: flex; gap: 6px; }
+  .swatches button { width: 32px; height: 32px; border-radius: 8px; border: 0; cursor: pointer; background: var(--c); box-shadow: inset 0 0 0 1px rgba(127,127,127,.45); position: relative; transition: transform .16s var(--ease-out); }
+  .swatches button:hover { transform: translateY(-2px); }
+  .swatches button[aria-pressed="true"]::after { content: ""; position: absolute; inset: -4px; border-radius: 10px; border: 2px solid var(--select); }
+  .readout { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; background: var(--surface-2); font-variant-numeric: tabular-nums; }
+  .readout b { font-weight: 700; }
+  .pill { font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 99px; white-space: nowrap; }
+  .pill.ok { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); }
+  .pill.no { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
+
+  .stage { position: relative; }
+  .stage[data-accent="violet"] { --primary: var(--violet-500); --primary-hover: var(--violet-400); --on-primary: #fff; --primary-edge: var(--violet-700); --brand-text: var(--violet-600); --brand-soft: var(--violet-50); }
+  .stage[data-accent="ruby"] { --primary: var(--ruby-600); --primary-hover: var(--ruby-700); --on-primary: #fff; --primary-edge: var(--ruby-800); --brand-text: var(--ruby-700); --brand-soft: var(--ruby-50); }
+  .stage[data-accent="ink"] { --primary: var(--ink); --primary-hover: #232C37; --on-primary: #fff; --primary-edge: #000; --brand-text: var(--ink); --brand-soft: var(--mist); }
+  [data-theme="dark"] .stage[data-accent="violet"] { --primary-hover: var(--violet-600); --brand-text: #A79BFF; --brand-soft: rgba(90,50,250,.2); }
+  [data-theme="dark"] .stage[data-accent="ruby"] { --brand-text: #FF5C7A; --brand-soft: rgba(248,15,64,.16); }
+  [data-theme="dark"] .stage[data-accent="ink"] { --primary: var(--snow); --primary-hover: #fff; --on-primary: var(--night-950); --primary-edge: var(--fog-400); --brand-text: var(--snow); --brand-soft: var(--night-800); }
+  .stage * { transition: background-color .35s var(--ease-out), color .35s var(--ease-out), border-color .35s var(--ease-out); }
+
+  .window { border-radius: 12px; background: var(--surface); border: 1px solid var(--border-strong); overflow: hidden; box-shadow: 0 40px 80px -40px rgba(15,23,32,.35); }
+  .win-bar { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+  .win-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); }
+  .win-url { margin: 0 auto; font-size: 12px; color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); padding: 3px 14px; border-radius: 6px; }
+  .app { display: grid; grid-template-columns: 216px 1fr; min-height: 500px; }
+  .side { border-right: 1px solid var(--border); padding: 18px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .side .logo { font-size: 16px; margin: 0 8px 16px; } .side .logo img { width: 22px; }
+  .side a { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-muted); padding: 9px 10px; border-radius: 8px; }
+  .side a svg { width: 17px; height: 17px; }
+  .side a.on { background: var(--brand-soft); color: var(--brand-text); font-weight: 600; }
+  .side .help { margin-top: auto; display: flex; gap: 10px; align-items: end; padding: 12px; border-radius: 10px; background: var(--surface-2); font-size: 13px; line-height: 1.4; }
+  .side .help img { width: 54px; margin: -26px -4px -6px -6px; }
+  .side .help b { display: block; }
+  .main { padding: 26px; display: grid; gap: 18px; align-content: start; background: var(--bg); }
+  .main-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; }
+  .main-head h3 { margin: 0; font-size: 24px; letter-spacing: -0.025em; }
+  .main-head p { margin: 2px 0 0; font-size: 14px; color: var(--text-muted); }
+  .streak { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; padding: 7px 11px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); white-space: nowrap; }
+  .streak svg { width: 16px; height: 16px; color: var(--hot); }
+  .continue { display: grid; grid-template-columns: 210px 1fr; gap: 20px; padding: 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+  .thumb { position: relative; border-radius: 8px; aspect-ratio: 4/3; overflow: hidden; background: var(--brand-soft); }
+  .poster { position: absolute; inset: 12% 24%; border-radius: 4px; background: #fff; box-shadow: 0 8px 18px -8px rgba(15,23,32,.4); padding: 8px; display: grid; gap: 5px; align-content: start; }
+  .poster i { display: block; height: 5px; border-radius: 3px; background: #D8DEE4; }
+  .poster i:first-child { height: 30px; background: var(--primary); }
+  .poster i:nth-child(3) { width: 60%; }
+  .poster img { position: absolute; width: 50px; right: -18px; bottom: -12px; rotate: 8deg; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 6px; }
+  .tag-hot { background: var(--hot); color: var(--on-hot); }
+  .tag-brand { background: var(--brand-soft); color: var(--brand-text); }
+  .tag-accent { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-text); }
+  .tag-ok { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
+  .continue h4 { margin: 8px 0 4px; font: 700 19px/1.3 var(--font-display); letter-spacing: -0.015em; }
+  .continue .meta { font-size: 13px; color: var(--text-muted); }
+  .prog { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin: 14px 0 8px; }
+  .prog i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--primary); transition: width 1.4s var(--ease-out) .2s, background-color .35s; }
+  .in .prog i { width: var(--w); }
+  .prog-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); }
+  .continue .btn { margin-top: 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .kpi { padding: 14px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+  .kpi small { font-size: 12px; color: var(--text-muted); }
+  .kpi b { display: block; font: 700 28px/1.2 var(--font-display); letter-spacing: -0.03em; margin-top: 2px; }
+  .kpi b em { font: 600 13px var(--font-sans); color: var(--brand-text); margin-left: 6px; font-style: normal; letter-spacing: 0; }
+  .tryout .note.n2 { left: 6%; top: 2px; width: 190px; rotate: -5deg; }
+  .tryout .note.n2 svg { left: 112px; top: 10px; width: 90px; height: 40px; }
+
+  /* ============ PAINT CHIPS ============ */
+  .chips-desk { position: relative; display: flex; flex-wrap: wrap; gap: 22px; justify-content: center; padding: 40px 0 54px; }
+  .chip { position: relative; width: 186px; border: 0; padding: 0; background: #fff; border-radius: 6px; cursor: pointer; text-align: left; rotate: var(--r, 0deg); box-shadow: 0 1px 2px rgba(15,23,32,.08), 0 14px 26px -16px rgba(15,23,32,.45), inset 0 0 0 1px rgba(15,23,32,.06); transition: rotate .45s var(--ease-out), translate .45s var(--ease-out), box-shadow .45s var(--ease-out), opacity .8s var(--ease-out); align-self: flex-start; }
+  .chip:hover, .chip:focus-visible { rotate: 0deg; translate: 0 -10px; box-shadow: 0 2px 4px rgba(15,23,32,.08), 0 30px 40px -22px rgba(15,23,32,.55), inset 0 0 0 1px rgba(15,23,32,.06); }
+  .chip .sw { display: block; height: 196px; border-radius: 6px 6px 0 0; background: var(--c); position: relative; }
+  .chip.big { width: 250px; } .chip.big .sw { height: 250px; }
+  .chip .lab { display: block; padding: 12px 14px 14px; color: #0F1720; }
+  .chip .brand { display: block; font: 800 11px var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: #6B7A8C; }
+  .chip .nm { display: block; font: 700 17px/1.2 var(--font-display); letter-spacing: -0.01em; margin: 2px 0 6px; }
+  .chip .cd { font: 12px/1.5 ui-monospace, Consolas, monospace; color: #556270; display: block; }
+  .chip .usefor { display: block; font-size: 12.5px; color: #3A4552; margin-top: 8px; line-height: 1.4; }
+  .chip .stamp { position: absolute; right: 10px; top: 10px; font: 700 13px var(--font-sans); color: #0F1720; background: rgba(255,255,255,.9); padding: 2px 8px; border-radius: 4px; rotate: -8deg; scale: .6; opacity: 0; transition: opacity .2s, scale .35s cubic-bezier(.34,1.56,.64,1); }
+  .chip.copied .stamp { opacity: 1; scale: 1; }
+  .chip.white .sw { box-shadow: inset 0 0 0 1px #E3E8EC; }
+  [data-theme="dark"] .chip .sw { box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+  .chips-desk .note.n3 { left: 0; top: -4px; width: 170px; rotate: -4deg; }
+  .chips-desk .note.n3 svg { left: 150px; top: 10px; width: 80px; height: 50px; }
+  .chips-desk .note.n4 { left: 4%; bottom: 6px; width: 160px; rotate: -3deg; }
+  .chips-desk .note.n4 svg { left: 128px; top: -34px; width: 56px; height: 44px; }
+  .grad-strip { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grad-strip > div { border-radius: 8px; padding: 22px; min-height: 128px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: translate .3s var(--ease-out); }
+  .grad-strip > div:hover { translate: 0 -3px; }
+  .g1 { background: var(--gradient-brand); color: #06222A; }
+  .g1 span { color: #06222A; }
+  .g2 { background: var(--gradient-deep); color: #fff; }
+  .grad-strip b { font: 700 18px var(--font-display); }
+  .grad-strip span { font-size: 13px; max-width: 34ch; }
+
+  /* ============ SCALES ============ */
+  .scales { display: grid; gap: 18px; }
+  .scale-row { display: grid; grid-template-columns: 140px 1fr; gap: 20px; align-items: center; }
+  .scale-row h3 { margin: 0; font-size: 17px; letter-spacing: -0.01em; }
+  .scale-row h3 small { display: block; font: 400 12px var(--font-sans); color: var(--text-muted); margin-top: 2px; }
+  .steps { display: grid; grid-template-columns: repeat(10, 1fr); border-radius: 8px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(127,127,127,.2); }
+  .step { height: 76px; border: 0; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; cursor: pointer; position: relative; }
+  .step b { font-size: 12px; font-weight: 600; }
+  .step span { font-size: 10.5px; font-family: ui-monospace, Consolas, monospace; opacity: 0; transition: opacity .16s; }
+  .step:hover span, .step:focus-visible span { opacity: .9; }
+  .step.key::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 6px; height: 3px; border-radius: 3px; background: currentColor; opacity: .7; }
+
+  /* ============ THEMES ============ */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .panel { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 24px; display: grid; gap: 18px; align-content: start; }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; }
+  .panel-head h3 { margin: 0; font-size: 20px; letter-spacing: -0.02em; display: flex; gap: 10px; align-items: center; }
+  .panel-head h3 svg { width: 20px; height: 20px; color: var(--brand-text); }
+  .roles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .role { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; }
+  .role i { width: 28px; height: 28px; border-radius: 6px; flex: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent); }
+  .role code { display: block; font-size: 11px; color: var(--text-muted); }
+  .demo { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; display: grid; gap: 14px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .field input { width: 100%; height: 44px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); padding: 0 14px; font: inherit; font-size: 15px; transition: border-color .16s, box-shadow .16s; }
+  .field input::placeholder { color: var(--text-muted); }
+  .field input:focus { outline: none; border-color: var(--focus-ring); box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus-ring) 22%, transparent); }
+  .field small { display: block; margin-top: 6px; font-size: 12px; color: var(--text-muted); }
+  .alert { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 8px; background: var(--brand-soft); font-size: 14px; }
+  .alert img { width: 44px; margin: -12px 0 -12px -6px; flex: none; }
+  .alert b { color: var(--text); }
+  .lesson { display: flex; gap: 14px; align-items: center; }
+  .ring { --p: 68; width: 54px; height: 54px; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(var(--primary) calc(var(--p) * 1%), var(--surface-2) 0); }
+  .ring span { width: 42px; height: 42px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+  .lesson h4 { margin: 0 0 2px; font-size: 15px; } .lesson p { margin: 0; font-size: 13px; color: var(--text-muted); }
+  .lesson .btn { margin-left: auto; }
+
+  /* ============ CONTRAST ============ */
+  .c-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .c-card { border-radius: 8px; border: 1px solid var(--border); overflow: hidden; background: var(--surface); }
+  .c-sample { height: 96px; display: grid; place-items: center; font: 700 30px var(--font-display); }
+  .c-info { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .c-info b { font: 700 20px var(--font-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .c-info small { display: block; font-size: 11.5px; color: var(--text-muted); line-height: 1.35; }
+  .c-group { font: 700 15px var(--font-sans); color: var(--text-muted); margin: 30px 0 10px; }
+  .c-group.bad { color: var(--danger); }
+
+  /* ============ WHY ============ */
+  .why { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .why-card { padding: 26px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); display: grid; gap: 18px; grid-template-rows: auto 1fr; }
+  .why-card .n { font: 800 15px/1 var(--font-sans); color: var(--brand-text); }
+  .why-card h3 { margin: 6px 0 8px; font-size: 21px; letter-spacing: -0.02em; line-height: 1.25; }
+  .why-card p { margin: 0; color: var(--text-muted); font-size: 15px; }
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-self: end; }
+  .vs > div { border-radius: 8px; padding: 14px; font-size: 12px; display: grid; gap: 10px; justify-items: start; border: 1px solid var(--border); }
+  .vs .lbl { font: 700 13px/1.2 var(--font-sans); }
+  .vs .bad .lbl { color: var(--danger); } .vs .good .lbl { color: var(--success); }
+  .mini-btn { padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; }
+
+  /* ============ USE ============ */
+  .use { display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px; }
+  .code { margin: 0; border-radius: 8px; background: #0A0F1C; color: #C5D0DB; padding: 24px; overflow: auto; font-size: 13.5px; line-height: 1.7; border: 1px solid #243044; }
+  .code .k { color: #75DFE3; } .code .v { color: #A79BFF; } .code .c { color: #6B7A8C; }
+  .use-card { position: relative; border-radius: 8px; padding: 28px; background: var(--gradient-deep); color: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-height: 280px; }
+  .use-card h3 { font-size: 28px; letter-spacing: -0.03em; line-height: 1.12; margin: 0; max-width: 14ch; }
+  .use-card p { margin: 8px 0 0; opacity: .9; max-width: 34ch; }
+  .use-card .btn { background: #fff; color: #0F1720; align-self: start; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+
+  /* ============ FOOTER ============ */
+  footer { position: relative; margin: 96px 0 0; padding: 40px 0 56px; }
+  .foot { display: flex; align-items: end; gap: 24px; flex-wrap: wrap; justify-content: space-between; font-size: 13px; color: var(--text-muted); }
+  .bye { display: flex; align-items: end; gap: 16px; }
+  .bye img { width: 92px; rotate: -4deg; }
+  .bye p { margin: 0 0 8px; font: 700 18px/1.3 var(--font-sans); color: var(--text); }
+
+  /* ============ TOAST ============ */
+  .toast { position: fixed; left: 50%; bottom: 24px; z-index: 300; display: flex; gap: 10px; align-items: center; padding: 8px 14px 8px 8px; border-radius: 10px; background: var(--text); color: var(--bg); font-size: 14px; font-weight: 500; box-shadow: 0 20px 40px -16px rgba(0,0,0,.5); translate: -50% calc(100% + 48px); opacity: 0; visibility: hidden; transition: translate .5s var(--ease-out), opacity .25s, visibility 0s .5s; }
+  .toast.show { translate: -50% 0; opacity: 1; visibility: visible; transition: translate .5s var(--ease-out), opacity .25s, visibility 0s; }
+  .toast i { width: 24px; height: 24px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(127,127,127,.4); }
+
+  /* reveal */
+  [data-reveal] { opacity: 0; translate: 0 22px; transition: opacity .8s var(--ease-out), translate .8s var(--ease-out), rotate .45s var(--ease-out), box-shadow .45s var(--ease-out); transition-delay: calc(var(--i, 0) * 80ms); }
+  [data-reveal].in { opacity: 1; translate: 0 0; }
+  .chip[data-reveal].in:hover, .chip[data-reveal].in:focus-visible { translate: 0 -10px; transition-delay: 0s; }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 1020px) {
+    .hero { grid-template-columns: 1fr; padding: 56px 40px 40px; }
+    .sel .tag { font-size: 11px; }
+    .desk { height: 420px; }
+    .art { padding: 44px 40px; }
+    .head { grid-template-columns: 1fr; gap: 14px; }
+    .doc .saved { display: none; }
+  }
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; } .side { display: none; }
+    .duo, .why, .use, .grad-strip { grid-template-columns: 1fr; }
+    .c-grid { grid-template-columns: repeat(2, 1fr); }
+    .avatars, .doc { display: none; }
+    .tryout .note.n2 { display: none; }
+  }
+  @media (max-width: 600px) {
+    .wrap { padding: 0 12px; }
+    .bar .sep { display: none; }
+    .bar .btn { display: none; }
+    .art { padding: 32px 18px; }
+    .hero { padding: 40px 18px 24px; min-height: 0; }
+    .hero h1 { font-size: 44px; }
+    .sel .tag { display: none; }
+    .desk { height: 360px; }
+    .fan .c { width: 92px; height: 230px; left: -46px; }
+    .desk .frog { --w: 200px; margin-left: -84px; }
+    .frog-sel { width: 216px; height: 222px; margin-left: -92px; }
+    .desk .note.n1 { right: 0; top: 0; font-size: 17px; width: 110px; }
+    .desk .note.n1 svg { display: none; }
+    .cur-b { display: none; }
+    .main { padding: 14px; } .continue { grid-template-columns: 1fr; }
+    .main-head .streak { display: none; }
+    .kpis { gap: 8px; } .kpi { padding: 10px 12px; } .kpi b { font-size: 21px; } .kpi b em { display: none; }
+    .chips-desk { gap: 14px; padding: 8px 0; } .chip { width: calc(50% - 8px); } .chip.big { width: 100%; } .chip .sw { height: 120px; } .chip.big .sw { height: 150px; } .chip .usefor { display: none; }
+    .chips-desk .note { display: none; }
+    .scale-row { grid-template-columns: 1fr; gap: 8px; }
+    .steps { grid-template-columns: repeat(5, 1fr); }
+    .roles { grid-template-columns: 1fr; }
+    .panel { padding: 16px; }
+    .lesson { flex-wrap: wrap; } .lesson .btn { margin-left: 0; }
+    .c-grid { grid-template-columns: 1fr; }
+    .sticker.hide-sm { display: none; }
+    .page { margin-top: 48px; }
+    .page-label .tools { display: none; }
+    .vs { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    [data-reveal] { opacity: 1; translate: none; }
+    .hero h1 .ln > span { translate: none; }
+    .sel::before, .sel .h, .sel .tag { opacity: 1; scale: 1; translate: none; }
+    .sticker:not(.stick) { opacity: 1; }
+    .mark { background-size: 100% 100%; }
+    .draw path { stroke-dashoffset: 0; }
+    .cur-a { left: 36%; top: 30%; } .cur-b { left: 80%; top: 70%; }
+    .prog i { width: var(--w); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= EDITOR BAR ================= -->
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="#top"><img src="../../06_TaiNguyenChung/ThuongHieu/Logo/edtech-mark.png" alt="">EdTech</a>
+    <span class="sep"></span>
+    <div class="doc">
+      <b title="Tên tài liệu">Hệ màu EdTech · bản 3</b>
+      <span class="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/><path d="m9 13 2 2 4-4"/></svg>Đã lưu</span>
+    </div>
+    <div class="bar-right">
+      <div class="avatars" aria-label="Đang cùng chỉnh sửa: Cô Lan, Minh, Ếch">
+        <span style="background:var(--violet-500)" title="Cô Lan">L</span>
+        <span style="background:var(--ruby-600)" title="Minh">M</span>
+        <span title="Ếch phù thủy"><img src="../../06_TaiNguyenChung/ThuongHieu/LinhVat/Sticker/frog-hero.png" alt=""></span>
+      </div>
+      <button class="icon-btn" id="themeBtn" aria-label="Đổi chế độ sáng / tối">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="edtech-tokens.css" download>Tải token</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <!-- ================= TRANG 1 — BÌA ================= -->
+  <section class="page">
+    <div class="page-label"><b>Trang 1</b> — Bìa
+      <span class="tools" aria-hidden="true"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></i><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></i><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i></span>
+    </div>
+    <div class="art hero">
+      <div class="cursor cur-a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 2l17 9-7.5 2L9 21z"/></svg><span>Cô Lan</span></div>
+      <div class="cursor cur-b" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 2l17 9-7.5 2L9 21z"/></svg><span>Minh</span></div>
+
+      <div>
+        <span class="eyebrow-hand">bản 3 — đã bớt "mùi AI" rồi nhé</span>
+        <h1>
+          <span class="ln"><span>Bảng màu cho</span></span>
+          <span class="ln"><span class="sel"><span class="teal-word">lớp học Canva</span><i class="h tl"></i><i class="h tr"></i><i class="h bl"></i><i class="h br"></i><span class="tag">Be Vietnam Pro · 800</span></span></span>
+          <span class="ln"><span>của EdTech.</span></span>
+        </h1>
+        <p class="lede">Teal mượn từ Canva để học viên thấy quen tay, nền trắng để bài học có chỗ thở, và một chú ếch phù thủy để mọi thứ bớt nghiêm túc. Bấm vào bất cứ ô màu nào trên trang, mã màu sẽ được chép ngay.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="#mau">Lấy mã màu <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+          <button class="btn btn-secondary" id="themeBtn2">Bật chế độ tối</button>
+        </div>
+        <div class="credit"><i><span style="background:#00C4CC"></span><span style="background:#FFFFFF;box-shadow:inset 0 0 0 1px #CBD3DA"></span><span style="background:#5A32FA"></span><span style="background:#D50D38"></span><span style="background:#0F1720"></span></i>5 màu · 50 sắc độ · 24 cặp chữ/nền đã đo</div>
+      </div>
+
+      <div class="desk" id="desk">
+        <div class="fan" aria-hidden="true">
+          <div class="c" style="--sw:#5A32FA" data-n="ET-V500&#10;Violet"></div>
+          <div class="c" style="--sw:#0F1720" data-n="ET-K900&#10;Ink"></div>
+          <div class="c" style="--sw:#00C4CC" data-n="ET-T500&#10;Canva Teal"></div>
+          <div class="c" style="--sw:#F5F7F8" data-n="ET-P050&#10;Paper"></div>
+          <div class="c" style="--sw:#D50D38" data-n="ET-R600&#10;Ruby"></div>
+        </div>
+        <img class="sticker frog" src="../../06_TaiNguyenChung/ThuongHieu/LinhVat/Sticker/frog-hero.png" alt="Linh vật ếch phù thủy của EdTech" data-sticker>
+        <div class="frog-sel" aria-hidden="true"><i></i><i></i><i></i><i></i><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></b></div>
+        <div class="note n1 draw">linh vật — đừng ai xoá nha!
+          <svg viewBox="0 0 70 70"><path pathLength="1" d="M60 4 C 40 10, 22 26, 16 52 M16 52 l -8 -10 M16 52 l 12 -6"/></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TRANG 2 — THỬ ================= -->
+  <section class="page">
+    <div class="page-label"><b>Trang 2</b> — Thử trên giao diện học</div>
+    <div class="art">
+      <div class="head" data-reveal>
+        <div><span class="eyebrow-hand">thử đổi màu xem sao</span><h2 class="title">Màu tốt là màu <span class="mark">đọc được</span>, không chỉ đẹp.</h2></div>
+        <p class="lede">Chọn một màu ở thanh công cụ: cả giao diện đổi theo, và chữ trên nút được đo tương phản ngay lập tức. Teal phải đi với chữ tối; violet, ruby và ink đi với chữ trắng.</p>
+      </div>
+      <div class="tryout" id="tryout">
+        <div class="note n2 draw">bấm vào đây!
+          <svg viewBox="0 0 90 40"><path pathLength="1" d="M2 20 C 30 4, 60 6, 84 22 M84 22 l -12 -2 M84 22 l -4 -11"/></svg>
+        </div>
+        <div class="toolbar" role="group" aria-label="Đổi màu chủ đạo của giao diện mẫu">
+          <span class="lbl">Màu chủ đạo</span>
+          <div class="swatches">
+            <button style="--c:#00C4CC" data-accent="teal" aria-pressed="true" aria-label="Teal"></button>
+            <button style="--c:#5A32FA" data-accent="violet" aria-pressed="false" aria-label="Violet"></button>
+            <button style="--c:#D50D38" data-accent="ruby" aria-pressed="false" aria-label="Ruby"></button>
+            <button style="--c:#0F1720" data-accent="ink" aria-pressed="false" aria-label="Ink"></button>
+          </div>
+          <span class="readout" id="readout" aria-live="polite">Chữ trên nút <b>—</b></span>
+        </div>
+        <div class="stage" id="stage" data-accent="teal">
+          <div class="window" aria-label="Giao diện mẫu: trang tổng quan học viên">
+            <div class="win-bar"><i></i><i></i><i></i><div class="win-url">hoc.edtech.vn/tong-quan</div></div>
+            <div class="app">
+              <aside class="side">
+                <div class="logo"><img src="../../06_TaiNguyenChung/ThuongHieu/Logo/edtech-mark.png" alt="">EdTech</div>
+                <a class="on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Tổng quan</a>
+                <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6h6a4 4 0 0 1 4 4v10a3 3 0 0 0-3-3H2zM22 6h-6a4 4 0 0 0-4 4v10a3 3 0 0 1 3-3h7z"/></svg>Khoá học</a>
+                <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Bài tập</a>
+                <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m3 15 5-5 4 4 3-3 6 6"/></svg>Thư viện mẫu</a>
+                <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="6"/><path d="m8.5 14.2-1.5 7.8 5-3 5 3-1.5-7.8"/></svg>Chứng chỉ</a>
+                <div class="help"><img src="../../06_TaiNguyenChung/ThuongHieu/LinhVat/Sticker/frog-book.png" alt=""><div><b>Hỏi ếch</b>Kẹt ở đâu cứ hỏi nhé.</div></div>
+              </aside>
+              <div class="main">
+                <div class="main-head">
+                  <div><h3>Chào buổi sáng, Minh</h3><p>Tuần này bạn đã học 3 ngày liền.</p></div>
+                  <span class="streak"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2s.5 3.5-2 6c-1.6 1.6-3.5 3-3.5 6a5 5 0 0 0 10 0c0-2-1-3.5-1-3.5S18 12 17 14c2-6-3.5-12-3.5-12z"/></svg>Chuỗi 12 ngày</span>
+                </div>
+                <div class="continue">
+                  <div class="thumb"><div class="poster"><i></i><i></i><i></i><i></i><img src="../../06_TaiNguyenChung/ThuongHieu/LinhVat/Sticker/frog-megaphone.png" alt=""></div></div>
+                  <div>
+                    <span class="tag tag-hot">Mới</span> <span class="tag tag-brand">Module 3</span>
+                    <h4>Thiết kế poster sự kiện trong 10 phút</h4>
+                    <div class="meta">Bài 2 / 6 · 10 phút video + 1 thử thách</div>
+                    <div class="prog"><i style="--w:68%"></i></div>
+                    <div class="prog-row"><span>Tiến độ module</span><span>68%</span></div>
+                    <a class="btn btn-primary btn-sm" href="#" id="probe">Tiếp tục học</a>
+                  </div>
+                </div>
+                <div class="kpis">
+                  <div class="kpi"><small>Bài đã xong</small><b>14<em>+3 tuần này</em></b></div>
+                  <div class="kpi"><small>Điểm số</small><b>8.6<em>/10</em></b></div>
+                  <div class="kpi"><small>Huy hiệu</small><b>4<em>/12</em></b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TRANG 3 — THẺ MÀU ================= -->
+  <section class="page" id="mau">
+    <div class="page-label"><b>Trang 3</b> — Năm màu cốt lõi</div>
+    <div class="art">
+      <div class="head" data-reveal>
+        <div><span class="eyebrow-hand">bày hết lên bàn</span><h2 class="title">Một màu <span class="mark">dẫn dắt</span>, một màu nền, ba màu đi kèm.</h2></div>
+        <p class="lede">Mỗi thẻ là một màu, như thẻ màu sơn ngoài tiệm. Bấm vào thẻ để chép mã HEX; dòng chữ nhỏ trên thẻ ghi rõ màu đó dùng vào việc gì.</p>
+      </div>
+      <div class="chips-desk" id="chips">
+        <div class="note n3 draw">màu chính — luôn đi với chữ tối
+          <svg viewBox="0 0 80 50"><path pathLength="1" d="M2 8 C 30 6, 60 18, 74 44 M74 44 l 2 -13 M74 44 l -12 -5"/></svg>
+        </div>
+        <button class="chip big" style="--c:#00C4CC;--r:-3deg" data-copy="#00C4CC" data-reveal><span class="sw"><span class="stamp">đã chép!</span></span><span class="lab"><span class="brand">EdTech · ET-T500</span><span class="nm">Canva Teal</span><span class="cd">#00C4CC · rgb(0,196,204)</span><span class="usefor">Nút chính, tiến độ, dấu ấn thương hiệu.</span></span></button>
+        <button class="chip white" style="--c:#FFFFFF;--r:2deg;--i:1" data-copy="#FFFFFF" data-reveal><span class="sw"><span class="stamp">đã chép!</span></span><span class="lab"><span class="brand">EdTech · ET-W000</span><span class="nm">Trắng</span><span class="cd">#FFFFFF</span><span class="usefor">Card, panel, cửa sổ.</span></span></button>
+        <button class="chip" style="--c:#F5F7F8;--r:-1.5deg;--i:2" data-copy="#F5F7F8" data-reveal><span class="sw"><span class="stamp">đã chép!</span></span><span class="lab"><span class="brand">EdTech · ET-P050</span><span class="nm">Paper</span><span class="cd">#F5F7F8</span><span class="usefor">Nền trang, để card trắng nổi lên.</span></span></button>
+        <button class="chip" style="--c:#5A32FA;--r:3deg;--i:3" data-copy="#5A32FA" data-reveal><span class="sw"><span class="stamp">đã chép!</span></span><span class="lab"><span class="brand">EdTech · ET-V500</span><span class="nm">Violet</span><span class="cd">#5A32FA</span><span class="usefor">Pro, nhãn đặc biệt, viền focus.</span></span></button>
+        <button class="chip" style="--c:#D50D38;--r:-2deg;--i:4" data-copy="#D50D38" data-reveal><span class="sw"><span class="stamp">đã chép!</span></span><span class="lab"><span class="brand">EdTech · ET-R600</span><span class="nm">Ruby</span><span class="cd">#D50D38</span><span class="usefor">Lấy từ logo. "Mới", hạn nộp — dùng ít.</span></span></button>
+        <button class="chip" style="--c:#0F1720;--r:1.5deg;--i:5" data-copy="#0F1720" data-reveal><span class="sw"><span class="stamp">đã chép!</span></span><span class="lab"><span class="brand">EdTech · ET-K900</span><span class="nm">Ink</span><span class="cd">#0F1720</span><span class="usefor">Chữ chính chế độ sáng.</span></span></button>
+        <button class="chip" style="--c:#0A0F1C;--r:-2.5deg;--i:6" data-copy="#0A0F1C" data-reveal><span class="sw"><span class="stamp">đã chép!</span></span><span class="lab"><span class="brand">EdTech · ET-N950</span><span class="nm">Night</span><span class="cd">#0A0F1C</span><span class="usefor">Nền chế độ tối, không đen tuyệt đối.</span></span></button>
+        <div class="note n4 draw">ruby chỉ là gia vị thôi
+          <svg viewBox="0 0 56 44"><path pathLength="1" d="M2 40 C 18 36, 40 26, 52 4 M52 4 l -11 6 M52 4 l 1 13"/></svg>
+        </div>
+      </div>
+      <div class="grad-strip" data-reveal>
+        <div class="g1" data-copy="linear-gradient(120deg, #00C4CC 0%, #2B7FF0 55%, #5A32FA 100%)"><b>Gradient sáng</b><span>Cho chữ lớn, thanh tiến độ, viền nổi bật. Không đặt chữ nhỏ lên trên.</span></div>
+        <div class="g2" data-copy="linear-gradient(120deg, #007178 0%, #2459D6 55%, #4022BB 100%)"><b>Gradient đậm</b><span>Làm nền có chữ trắng — mọi điểm đều ≥ 4.5:1.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TRANG 4 — SẮC ĐỘ ================= -->
+  <section class="page" id="sac-do">
+    <div class="page-label"><b>Trang 4</b> — Sắc độ</div>
+    <div class="art">
+      <div class="head" data-reveal>
+        <div><span class="eyebrow-hand">10 bậc mỗi màu</span><h2 class="title">Nhạt để làm nền, <span class="mark">đậm để làm chữ</span>.</h2></div>
+        <p class="lede">Bậc 50–200 cho nền nhạt và badge, 500 là màu gốc, 700–900 cho chữ và trạng thái hover. Vạch nhỏ dưới ô là bậc được dùng nhiều nhất. Rê chuột để xem mã, bấm để chép.</p>
+      </div>
+      <div class="scales" id="scaleList"></div>
+    </div>
+  </section>
+
+  <!-- ================= TRANG 5 — SÁNG & TỐI ================= -->
+  <section class="page" id="che-do">
+    <div class="page-label"><b>Trang 5</b> — Sáng &amp; tối</div>
+    <div class="art">
+      <div class="head" data-reveal>
+        <div><span class="eyebrow-hand">một component, hai bộ áo</span><h2 class="title">Đổi chế độ mà <span class="mark">không viết lại</span> CSS.</h2></div>
+        <p class="lede">Component chỉ gọi tên vai trò (<span class="mono">--primary</span>, <span class="mono">--surface</span>…). Đổi <span class="mono">data-theme</span> là cả giao diện đổi theo. Bấm vào ô nhập để xem viền focus.</p>
+      </div>
+      <div class="duo">
+        <div class="panel" data-theme="light" data-reveal>
+          <div class="panel-head"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Chế độ sáng</h3><span class="tag tag-brand">Mặc định</span></div>
+          <div class="roles" data-roles></div><div class="demo" data-demo></div>
+        </div>
+        <div class="panel" data-theme="dark" data-reveal style="--i:1">
+          <div class="panel-head"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>Chế độ tối</h3><span class="tag tag-accent">Đầy đủ</span></div>
+          <div class="roles" data-roles></div><div class="demo" data-demo></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TRANG 6 — TƯƠNG PHẢN ================= -->
+  <section class="page" id="tuong-phan">
+    <div class="page-label"><b>Trang 6</b> — Đo tương phản</div>
+    <div class="art">
+      <img class="sticker hide-sm" src="../../06_TaiNguyenChung/ThuongHieu/LinhVat/Sticker/frog-magnifier.png" alt="" style="--w:150px;--r:8deg;right:-34px;top:-56px" data-sticker>
+      <div class="head" data-reveal>
+        <div><span class="eyebrow-hand">ếch soi kỹ từng cặp</span><h2 class="title">Đọc được hay không, <span class="mark">đo là biết</span>.</h2></div>
+        <p class="lede">Các tỉ lệ dưới đây được tính ngay trong trang theo công thức WCAG 2.2. Chuẩn AA: chữ thường cần từ 4.5:1 trở lên; viền focus và thành phần giao diện cần từ 3:1.</p>
+      </div>
+      <div class="c-group">✓ những cặp đang dùng</div>
+      <div class="c-grid" id="passGrid"></div>
+      <div class="c-group bad">✗ những cặp bị cấm — và dùng gì thay</div>
+      <div class="c-grid" id="failGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= TRANG 7 — PHẢN BIỆN ================= -->
+  <section class="page" id="ly-do">
+    <div class="page-label"><b>Trang 7</b> — Tôi phản biện gì</div>
+    <div class="art">
+      <img class="sticker hide-sm" src="../../06_TaiNguyenChung/ThuongHieu/LinhVat/Sticker/frog-megaphone.png" alt="" style="--w:170px;--r:-7deg;left:-46px;top:-60px" data-sticker>
+      <div class="head" data-reveal>
+        <div><span class="eyebrow-hand">giữ ý bạn, sửa chỗ chưa ổn</span><h2 class="title">Năm điều tôi <span class="mark">đã cãi lại</span>.</h2></div>
+        <p class="lede">Bạn muốn teal của Canva và màu trắng làm chủ đạo, kèm thêm hiệu ứng. Tôi giữ nguyên hướng đó, nhưng có năm chỗ phải sửa để bảng màu dùng được thật chứ không chỉ đẹp trên ảnh.</p>
+      </div>
+      <div class="why">
+        <article class="why-card" data-reveal>
+          <div><span class="n">01</span><h3>Teal của Canva không gánh được chữ trắng</h3><p>Chữ trắng trên #00C4CC chỉ đạt 2.15:1, người mắt kém gần như không đọc được. Giữ đúng màu teal cho nút, nhưng chữ trên nút phải tối (8.9:1). Chữ teal trên nền trắng thì dùng Teal 800.</p></div>
+          <div class="vs"><div class="bad"><span class="lbl">✗ 2.15:1</span><span class="mini-btn" style="background:#00C4CC;color:#fff">Tiếp tục học</span></div><div class="good"><span class="lbl">✓ 8.90:1</span><span class="mini-btn" style="background:#00C4CC;color:#0A0F1C">Tiếp tục học</span></div></div>
+        </article>
+        <article class="why-card" data-reveal style="--i:1">
+          <div><span class="n">02</span><h3>Gần Canva, nhưng không phải Canva</h3><p>Bê nguyên tím #8B3DFF (màu nút của Canva) và gradient của họ thì học viên dễ tưởng đây là sản phẩm chính thức của Canva, và bạn có rủi ro vi phạm quy định thương hiệu (nên tự đọc brand guideline của Canva trước khi phát hành). Teal là cầu nối; ruby từ logo và chú ếch là dấu ấn riêng.</p></div>
+          <div class="vs"><div class="bad"><span class="lbl">✗ bản sao</span><span class="mini-btn" style="background:#8B3DFF;color:#fff">Tím nút Canva</span></div><div class="good"><span class="lbl">✓ của mình</span><span style="display:flex;gap:6px;align-items:center"><span class="mini-btn" style="background:#00C4CC;color:#0A0F1C">Học tiếp</span><span class="tag" style="background:#D50D38;color:#fff">Mới</span></span></div></div>
+        </article>
+        <article class="why-card" data-reveal>
+          <div><span class="n">03</span><h3>Thêm hiệu ứng chưa chắc đã đẹp hơn</h3><p>Bạn muốn thêm hiệu ứng, nhưng chính việc nhồi hiệu ứng chung chung (nền mờ ảo, chữ gradient, bộ đếm số) làm trang "lộ AI". Bản này bỏ hết những thứ đó. Hiệu ứng nào còn lại cũng phải kể chuyện "đang thiết kế trên Canva": con trỏ cộng tác, khung chọn, thẻ màu, sticker ếch.</p></div>
+          <div class="vs"><div class="bad"><span class="lbl">✗ hiệu ứng vì hiệu ứng</span><span style="font-size:12px;color:var(--text-muted)">aurora, chữ gradient, đếm số</span></div><div class="good"><span class="lbl">✓ hiệu ứng có lý do</span><span style="font-size:12px;color:var(--text-muted)">đổi màu thử, đo tương phản</span></div></div>
+        </article>
+        <article class="why-card" data-reveal style="--i:1">
+          <div><span class="n">04</span><h3>Trắng tinh khắp nơi làm giao diện phẳng</h3><p>Lightspark, Gumloop và chính Canva đều dùng nền trắng ngà rất nhạt, còn card mới là trắng tinh. Chênh lệch nhỏ đó tạo chiều sâu mà không cần bóng đổ nặng.</p></div>
+          <div class="vs" data-theme="light" style="background:transparent"><div class="bad" style="background:#fff"><span class="lbl">✗ trắng trên trắng</span><span style="display:block;width:100%;height:30px;border-radius:6px;background:#fff;border:1px solid #F2F4F6"></span></div><div class="good" style="background:#F5F7F8"><span class="lbl">✓ card trên Paper</span><span style="display:block;width:100%;height:30px;border-radius:6px;background:#fff;border:1px solid #E3E8EC;box-shadow:0 1px 2px rgba(15,23,32,.06)"></span></div></div>
+        </article>
+        <article class="why-card" data-reveal style="grid-column:1/-1">
+          <div><span class="n">05</span><h3>Chế độ tối không phải là đảo màu</h3><p>Nền là mực xanh đêm #0A0F1C, vì đen tuyệt đối gây chói và mỏi mắt khi đọc lâu. Độ cao thể hiện bằng nền sáng dần thay vì bóng đổ. Teal giữ nguyên vì trên nền tối nó còn rực hơn; violet và ruby được làm sáng lên để vẫn đọc được.</p></div>
+          <div class="vs" data-theme="dark" style="background:transparent;max-width:560px"><div class="bad" style="background:#000;color:#fff;border-color:#222"><span class="lbl">✗ đen #000</span><span style="display:block;width:100%;height:30px;border-radius:6px;background:#000;border:1px solid #111"></span></div><div class="good" style="background:#0A0F1C;color:#EAF0F5;border-color:#243044"><span class="lbl">✓ lớp nền tối</span><span style="display:block;width:100%;height:30px;border-radius:6px;background:#111827;border:1px solid #243044"></span></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TRANG 8 — DÙNG ================= -->
+  <section class="page" id="dung">
+    <div class="page-label"><b>Trang 8</b> — Mang đi dùng</div>
+    <div class="art">
+      <img class="sticker hide-sm" src="../../06_TaiNguyenChung/ThuongHieu/LinhVat/Sticker/frog-letter.png" alt="" style="--w:150px;--r:6deg;right:-30px;bottom:-50px" data-sticker>
+      <div class="head" data-reveal>
+        <div><span class="eyebrow-hand">một file là đủ</span><h2 class="title">Gọi màu theo <span class="mark">vai trò</span>, đừng gọi theo mã.</h2></div>
+        <p class="lede">Component chỉ nên gọi tên vai trò. Sau này đổi chế độ sáng/tối hay đổi cả bảng màu, bạn chỉ phải sửa đúng một chỗ.</p>
+      </div>
+      <div class="use">
+<pre class="code" data-reveal><span class="c">/* 1. Nhúng token */</span>
+&lt;link rel="stylesheet" href="edtech-tokens.css"&gt;
+
+<span class="c">/* 2. Gọi theo vai trò */</span>
+.btn-primary {
+  <span class="k">background</span>: <span class="v">var(--primary)</span>;
+  <span class="k">color</span>: <span class="v">var(--on-primary)</span>;
+}
+.card {
+  <span class="k">background</span>: <span class="v">var(--surface)</span>;
+  <span class="k">border</span>: 1px solid <span class="v">var(--border)</span>;
+}
+
+<span class="c">/* 3. Đổi chế độ */</span>
+&lt;html data-theme="dark"&gt;</pre>
+        <div class="use-card" data-reveal style="--i:1">
+          <div><h3>Dùng cho landing, LMS lẫn slide bài giảng.</h3><p>Token gồm màu, cỡ chữ, khoảng cách, bo góc, bóng đổ và chuyển động.</p></div>
+          <a class="btn" href="edtech-tokens.css" download>Tải edtech-tokens.css</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div class="bye"><img src="../../06_TaiNguyenChung/ThuongHieu/LinhVat/Sticker/frog-back.png" alt=""><p>Hết trang rồi.<br>Ếch đi ngủ đây.</p></div>
+    <span>Hệ màu EdTech · bản 3 · 04/12/2026 — teal tham chiếu từ canva.com, ruby từ logo EdTech</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><i id="toastSw"></i><span id="toastTx">Đã chép</span></div>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- contrast ---------- */
+  const toRGB = s => {
+    if (s.startsWith("#")) { const h = s.slice(1); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+    const m = s.match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : [0, 0, 0];
+  };
+  const lum = c => { const v = toRGB(c).map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+  const readable = bg => ratio("#FFFFFF", bg) >= ratio("#0F1720", bg) ? "#FFFFFF" : "#0F1720";
+
+  /* ---------- live accent + readout ---------- */
+  const stage = document.getElementById("stage"), probe = document.getElementById("probe"), readout = document.getElementById("readout");
+  function updateReadout() {
+    setTimeout(() => {
+      const cs = getComputedStyle(probe), r = ratio(cs.color, cs.backgroundColor), ok = r >= 4.5;
+      readout.innerHTML = `Chữ trên nút <b>${r.toFixed(2)}:1</b> <span class="pill ${ok ? "ok" : "no"}">${ok ? (r >= 7 ? "AAA" : "AA") : "Không đạt"}</span>`;
+    }, reduce ? 30 : 450);
+  }
+  document.querySelectorAll(".swatches button").forEach(b => b.addEventListener("click", () => {
+    stage.dataset.accent = b.dataset.accent;
+    document.querySelectorAll(".swatches button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    updateReadout();
+  }));
+  updateReadout();
+
+  /* ---------- theme ---------- */
+  const themeLabel = () => { document.getElementById("themeBtn2").textContent = root.dataset.theme === "dark" ? "Về chế độ sáng" : "Bật chế độ tối"; };
+  function setTheme(next, x, y) {
+    const apply = () => { root.dataset.theme = next; try { localStorage.setItem("edtech-theme", next); } catch (e) {} themeLabel(); updateReadout(); };
+    if (!document.startViewTransition || reduce) return apply();
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(apply).ready.then(() => root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+      { duration: 650, easing: "cubic-bezier(.22,1,.36,1)", pseudoElement: "::view-transition-new(root)" }));
+  }
+  ["themeBtn", "themeBtn2"].forEach(id => document.getElementById(id).addEventListener("click", e => {
+    const b = e.currentTarget.getBoundingClientRect();
+    setTheme(root.dataset.theme === "dark" ? "light" : "dark", b.left + b.width / 2, b.top + b.height / 2);
+  }));
+  themeLabel();
+
+  /* ---------- toast + copy ---------- */
+  const toast = document.getElementById("toast"); let tt;
+  function copy(val, label, el) {
+    const done = () => {
+      document.getElementById("toastSw").style.background = val;
+      document.getElementById("toastTx").textContent = "Đã chép " + (label || val);
+      toast.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove("show"), 1700);
+      if (el && el.classList.contains("chip")) { el.classList.add("copied"); setTimeout(() => el.classList.remove("copied"), 1200); }
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(val).then(done, done); else done();
+  }
+  document.querySelectorAll("[data-copy]").forEach(el => el.addEventListener("click", () =>
+    copy(el.dataset.copy, el.dataset.copy.startsWith("linear") ? "CSS gradient" : null, el)));
+
+  /* ---------- scales ---------- */
+  const steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
+  const scales = [
+    ["Teal", "Màu chủ đạo", ["#EDFBFB","#D9F6F7","#ADECEF","#75DFE3","#38D1D7","#00C4CC","#00A8B0","#008D94","#007178","#00565C"], [5, 8]],
+    ["Violet", "Màu phụ", ["#F3F1FF","#E6E0FE","#CABDFD","#A690FC","#7E5FFB","#5A32FA","#4D2ADA","#4022BB","#341B9B","#27137C"], [5]],
+    ["Ruby", "Từ logo EdTech", ["#FFEEF2","#FEDBE2","#FDB2C2","#FB7D98","#FA446A","#F80F40","#D50D38","#B20B2F","#900A27","#6D081E"], [6]],
+    ["Slate", "Trung tính sáng", ["#FFFFFF","#F5F7F8","#EDF1F4","#E3E8EC","#CBD3DA","#8A97A6","#556270","#3A4552","#232C37","#0F1720"], [0, 1, 9]],
+    ["Night", "Trung tính tối", ["#EAF0F5","#C5D0DB","#93A3B5","#6B7A8C","#4A5870","#33415A","#243044","#1A2333","#111827","#0A0F1C"], [0, 9]],
+  ];
+  const list = document.getElementById("scaleList");
+  scales.forEach(([name, sub, hexes, keys], r) => {
+    const row = document.createElement("div"); row.className = "scale-row"; row.dataset.reveal = ""; row.style.setProperty("--i", r);
+    row.innerHTML = `<h3>${name}<small>${sub}</small></h3><div class="steps">${hexes.map((h, i) =>
+      `<button class="step${keys.includes(i) ? " key" : ""}" data-copy="${h}" style="background:${h};color:${readable(h)}" aria-label="${name} ${steps[i]} ${h}"><b>${steps[i]}</b><span>${h}</span></button>`).join("")}</div>`;
+    list.appendChild(row);
+    row.querySelectorAll("[data-copy]").forEach(el => el.addEventListener("click", () => copy(el.dataset.copy, `${name} ${el.querySelector("b").textContent} · ${el.dataset.copy}`)));
+  });
+
+  /* ---------- theme panels ---------- */
+  const roleList = [["--bg", "Nền trang"], ["--surface", "Bề mặt"], ["--text", "Chữ chính"], ["--text-muted", "Chữ phụ"], ["--primary", "Hành động chính"], ["--brand-text", "Chữ thương hiệu"], ["--accent", "Nhấn phụ"], ["--hot", "Điểm nóng"]];
+  document.querySelectorAll("[data-roles]").forEach(box => box.innerHTML = roleList.map(([v, n]) => `<div class="role"><i style="background:var(${v})"></i><div>${n}<code>${v}</code></div></div>`).join(""));
+  const demo = `
+    <div class="row"><button class="btn btn-primary btn-sm">Tiếp tục học</button><button class="btn btn-accent btn-sm">Nâng cấp Pro</button><button class="btn btn-secondary btn-sm">Xem mẫu</button><button class="btn btn-ghost btn-sm">Bỏ qua</button></div>
+    <div class="row"><span class="tag tag-hot">Mới</span><span class="tag tag-brand">Module 3</span><span class="tag tag-accent">Pro</span><span class="tag tag-ok">Đã nộp</span></div>
+    <div class="field"><label>Link thiết kế Canva</label><input placeholder="https://www.canva.com/design/…"><small>Chia sẻ ở chế độ "Chỉ xem" trước khi nộp.</small></div>
+    <div class="alert"><img src="../../06_TaiNguyenChung/ThuongHieu/LinhVat/Sticker/frog-book.png" alt=""><div><b>Mẹo của ếch:</b> dùng Brand Kit để giữ màu nhất quán giữa các bài.</div></div>
+    <div class="lesson"><div class="ring"><span>68%</span></div><div><h4>Nguyên lý phối màu</h4><p>Module 2 · còn 2 bài</p></div><button class="btn btn-primary btn-sm">Học tiếp</button></div>`;
+  document.querySelectorAll("[data-demo]").forEach(d => d.innerHTML = demo);
+
+  /* ---------- contrast cards ---------- */
+  const pass = [
+    ["#0A0F1C", "#00C4CC", "Chữ tối trên nút Teal", "sáng & tối"], ["#0F1720", "#F5F7F8", "Ink trên Paper", "chữ chính · sáng"],
+    ["#556270", "#FFFFFF", "Slate 500 trên trắng", "chữ phụ · sáng"], ["#007178", "#FFFFFF", "Teal 800 trên trắng", "link · sáng"],
+    ["#FFFFFF", "#5A32FA", "Trắng trên Violet", "nút Pro"], ["#FFFFFF", "#D50D38", "Trắng trên Ruby 600", "nhãn Mới · sáng"],
+    ["#EAF0F5", "#0A0F1C", "Snow trên Night", "chữ chính · tối"], ["#93A3B5", "#111827", "Fog trên Night 900", "chữ phụ · tối"],
+    ["#75DFE3", "#111827", "Teal 300 trên Night 900", "link · tối"], ["#A79BFF", "#111827", "Violet sáng trên Night", "nhấn · tối"],
+    ["#0A0F1C", "#FF5C7A", "Chữ tối trên Ruby sáng", "nhãn Mới · tối"], ["#5A32FA", "#FFFFFF", "Viền focus Violet", "UI ≥ 3:1 · sáng", 3],
+  ];
+  const fail = [
+    ["#FFFFFF", "#00C4CC", "Trắng trên Teal", "→ dùng chữ tối"], ["#00C4CC", "#FFFFFF", "Chữ Teal trên trắng", "→ dùng Teal 800"],
+    ["#FFFFFF", "#F80F40", "Trắng trên Ruby gốc", "→ dùng Ruby 600"], ["#FFFFFF", "#7E5FFB", "Trắng trên Violet 400", "→ dùng Violet 500"],
+  ];
+  const card = ([fg, bg, name, use, min = 4.5], i) => {
+    const r = ratio(fg, bg), ok = r >= min, grade = !ok ? "Không đạt" : min === 3 ? "UI 3:1" : r >= 7 ? "AAA" : "AA";
+    return `<div class="c-card" data-reveal style="--i:${i % 4}"><div class="c-sample" style="background:${bg};color:${fg}">Aa</div>
+      <div class="c-info"><div><b>${r.toFixed(2)}:1</b><small>${name}<br>${use}</small></div><span class="pill ${ok ? "ok" : "no"}">${grade}</span></div></div>`;
+  };
+  document.getElementById("passGrid").innerHTML = pass.map(card).join("");
+  document.getElementById("failGrid").innerHTML = fail.map(card).join("");
+
+  /* ---------- stickers: wiggle on click ---------- */
+  document.querySelectorAll("[data-sticker]").forEach(s => s.addEventListener("click", () => {
+    s.classList.remove("wiggle"); void s.offsetWidth; s.classList.add("wiggle");
+  }));
+
+  /* ---------- reveal ---------- */
+  const io = new IntersectionObserver(es => es.forEach(en => {
+    if (!en.isIntersecting) return;
+    const t = en.target;
+    if (t.matches("[data-sticker]")) t.classList.add("stick"); else t.classList.add("in");
+    io.unobserve(t);
+  }), { threshold: .2, rootMargin: "0px 0px -40px 0px" });
+  document.querySelectorAll("[data-reveal], [data-sticker], .draw, #tryout, #desk").forEach(el => io.observe(el));
+  setTimeout(() => document.getElementById("desk").classList.add("open"), reduce ? 0 : 500);
+})();
+</script>
+</body>
+</html>

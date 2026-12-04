@@ -1,0 +1,26 @@
+{
+ "code": "V1",
+ "title": "Video mở đầu khoá học",
+ "duration": 29,
+ "intro": 5,
+ "chapters": [
+  {
+   "title": "01 · Khoá học dạy gì",
+   "start": 5,
+   "end": 11,
+   "say": "Chào bạn! Khoá này giúp bạn làm slide, poster, bài đăng, CV và infographic bằng Canva, gọn và đẹp hơn. Mỗi bài cho ra một sản phẩm của chính bạn."
+  },
+  {
+   "title": "02 · Cách học từng bài",
+   "start": 11,
+   "end": 17,
+   "say": "Mỗi bài đều đi theo bốn bước: xem sản phẩm mẫu, làm theo trên file mẫu, thay bằng nội dung của bạn, rồi tự chấm theo bảng tiêu chí."
+  },
+  {
+   "title": "03 · Thử thách cuối khoá",
+   "start": 17,
+   "end": 23,
+   "say": "Cuối khoá, bạn làm một infographic về chủ đề tự chọn. Đạt từ 70 điểm trên thang 100, bạn nhận chứng nhận của CLB EdTech Bách Khoa."
+  }
+ ]
+}

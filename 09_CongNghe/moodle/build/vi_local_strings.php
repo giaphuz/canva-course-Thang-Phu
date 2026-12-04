@@ -1,0 +1,144 @@
+<?php
+// Bản dịch tiếng Việt bổ sung cho những chữ còn tiếng Anh trên giao diện học viên (gói tiếng Việt chính thức của
+// Moodle 5.3 chưa dịch). Ghi vào $CFG->dataroot/lang/vi_local/ (cơ chế "tuỳ chỉnh ngôn ngữ" chuẩn của Moodle).
+//
+//   C:\wamp64\bin\php\php8.3.28\php.exe 09_CongNghe/moodle/build/vi_local_strings.php
+//
+// Lưu ý: nếu sau này dùng Quản trị site › Ngôn ngữ › Tuỳ chỉnh ngôn ngữ rồi "Lưu vào gói", hãy chạy lại script này.
+
+define('CLI_SCRIPT', true);
+require((getenv('MOODLE_DIR') ?: 'C:/wamp64/www/moodle') . '/config.php');
+
+$t = [
+    'moodle' => [
+        'loginenterpassword' => 'Nhập mật khẩu',
+        'loginenterusernameoremail' => 'Nhập tên tài khoản hoặc email',
+        'loginforgotpassword' => 'Quên mật khẩu?',
+        'loginseparatoror' => 'HOẶC',
+        'showless' => 'Thu gọn',
+        'showmore' => 'Xem thêm',
+        'statusdone' => 'Đã xong',
+    ],
+    'blog' => ['myprofilesiteblogs' => 'Xem các bài blog của trang'],
+    'completion' => [
+        'completionrequirements' => 'Điều kiện hoàn thành:',
+        'detail_desc:receivegrade' => 'Có điểm',
+        'detail_desc:receivepassgrade' => 'Đạt điểm qua',
+        'done' => 'Đã xong',
+        'todo' => 'Cần làm',
+    ],
+    'course' => [
+        'completion_manual:done' => 'Đã xong',
+        'completion_manual:markdone' => 'Đánh dấu đã xong',
+        'completionrequirements' => 'Điều kiện hoàn thành của {$a}',
+    ],
+    'form' => ['togglesensitive' => 'Hiện/ẩn mật khẩu'],
+    'grades' => [
+        'contributiontocoursetotal' => 'Đóng góp vào tổng điểm khoá',
+        'pass' => 'Đạt',
+        'showcontributiontocoursetotal' => 'Hiện phần đóng góp vào tổng điểm khoá',
+    ],
+    'h5p' => ['showless' => 'Thu gọn', 'showmore' => 'Xem thêm'],
+    'message' => [
+        'nopermissiontosend' => 'Bạn không có quyền gửi tin nhắn trong cuộc trò chuyện này',
+        'privacy_desc' => 'Bạn có thể giới hạn ai được nhắn tin cho bạn',
+        'shownotificationwindownonew' => 'Mở cửa sổ thông báo (không có thông báo mới)',
+        'shownotificationwindowwithcount' => 'Mở cửa sổ thông báo ({$a} thông báo mới)',
+        'togglemessagemenu' => 'Mở/đóng ngăn tin nhắn',
+    ],
+    'availability_completion' => [
+        'requires_complete' => 'Hoạt động <strong>{$a}</strong> đã hoàn thành',
+        'requires_not_complete_pass' => 'Hoạt động <strong>{$a}</strong> chưa hoàn thành nhưng đã đạt',
+        'requires_not_complete_fail' => 'Hoạt động <strong>{$a}</strong> chưa hoàn thành và chưa đạt',
+        'requires_previous_complete' => '<strong>Hoạt động ngay trước</strong> đã hoàn thành',
+    ],
+    'availability_date' => [
+        'full_from_date' => 'Từ ngày <strong>{$a}</strong>',
+        'short_from' => 'Mở từ <strong>{$a}</strong>',
+        'short_from_date' => 'Mở từ <strong>{$a}</strong>',
+    ],
+    'qtype_multichoice' => ['clearchoice' => 'Bỏ chọn', 'correctansweris' => 'Đáp án đúng là: {$a}'],
+    'qtype_match' => ['correctansweris' => 'Đáp án đúng là: {$a}'],
+    'qtype_shortanswer' => ['correctansweris' => 'Đáp án đúng là: {$a}'],
+    'qtype_ddwtos' => ['correctansweris' => 'Đáp án đúng là: {$a}'],
+    'qtype_gapselect' => ['correctansweris' => 'Đáp án đúng là: {$a}'],
+    'qtype_ddimageortext' => ['correctansweris' => 'Đáp án đúng là: {$a}'],
+    'qtype_ddmarker' => ['correctansweris' => 'Đáp án đúng là: {$a}'],
+    'qbehaviour_adaptive' => ['notcomplete' => 'Chưa xong'],
+    'qbehaviour_immediatefeedback' => ['notcomplete' => 'Chưa xong'],
+    'quiz' => [
+        'attemptquiz' => 'Làm bài kiểm tra',
+        'attemptsubmitted' => 'Đã nộp bài.',
+        'submission_confirmation' => 'Nộp tất cả câu trả lời và kết thúc?',
+        'submission_confirmation_unanswered' => 'Số câu chưa trả lời: {$a}',
+        'summaryofattemptscaption' => 'Tóm tắt lần làm {$a}',
+    ],
+    'quiz_overview' => ['done' => 'Đã xong'],
+    'customcert' => [
+        'emailstudentcertificatelinktext' => 'Xem chứng nhận',
+        'getcustomcert' => 'Xem chứng nhận',
+    ],
+    'interactivevideo' => [
+        'changeplaybackspeed' => 'Tốc độ phát',
+        'chapterlist' => 'Danh sách chương',
+        'chaptermetadata' => 'Thông tin chương',
+        'chapters' => 'Chương',
+        'closechapterpanel' => 'Đóng mục lục chương',
+        'completiondetail:percentage' => 'Hoàn thành {$a}% câu tương tác',
+        'completionmarkincomplete' => 'Đã xong',
+        'playbackcontrols' => 'Điều khiển phát video',
+        'sharethismoment' => 'Chia sẻ thời điểm này (S)',
+        'showless' => 'Thu gọn',
+        'showmore' => 'Xem thêm',
+        'startscreen' => 'Màn hình bắt đầu',
+        'todo' => 'Cần làm',
+        'togglechapter' => 'Mở/đóng mục lục chương (C)',
+        'togglefullscreen' => 'Toàn màn hình (F)',
+    ],
+    'ivplugin_richtext' => ['speed' => 'Tốc độ phát'],
+    'block_completion_progress' => ['showallinfo' => 'Xem đầy đủ thông tin'],
+    'block_xp' => [
+        'congratulationsyouleveledup' => 'Chúc mừng!',
+        'coolthanks' => 'Tuyệt, cảm ơn!',
+        'youleveledupexcl' => 'Bạn đã lên cấp!',
+    ],
+    'theme_boost' => [
+        'colourmode:auto' => 'Theo máy',
+        'colourmode:dark' => 'Tối',
+        'colourmode:light' => 'Sáng',
+        'colourmodeselected' => 'Chế độ màu: {$a}',
+    ],
+    'theme_boost_union' => ['loginpagelabel_welcome' => 'Chào bạn!'],
+    'checklist' => ['or' => 'HOẶC'],
+];
+
+$dir = $CFG->dataroot . '/lang/vi_local/';
+if (!is_dir($dir)) {
+    mkdir($dir, $CFG->directorypermissions, true);
+}
+$total = 0;
+foreach ($t as $file => $strings) {
+    $path = $dir . $file . '.php';
+    $string = [];
+    if (file_exists($path)) {
+        include($path);
+    }
+    $merged = array_merge($string, $strings);
+    ksort($merged);
+    $out = "<?php\n// Bản dịch bổ sung cho khoá Canva (09_CongNghe/moodle/build/vi_local_strings.php).\n\n"
+        . "defined('MOODLE_INTERNAL') || die();\n\n";
+    foreach ($merged as $key => $value) {
+        $out .= '$string[' . var_export($key, true) . '] = ' . var_export($value, true) . ";\n";
+    }
+    file_put_contents($path, $out);
+    $total += count($strings);
+}
+
+// Mô tả khối cấp độ (Level Up XP) của khoá đang là câu tiếng Anh mặc định.
+if ($DB->get_manager()->table_exists('block_xp_config')) {
+    $DB->set_field('block_xp_config', 'blockdescription', 'Xem video, làm bài và góp ý ở Phòng tranh để nhận XP và lên cấp!',
+        ['courseid' => 5]);
+}
+
+get_string_manager()->reset_caches(true);
+mtrace("Đã ghi {$total} chuỗi vào {$dir} và làm mới bộ nhớ đệm chuỗi.");

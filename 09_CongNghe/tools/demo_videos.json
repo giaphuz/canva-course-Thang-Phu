@@ -1,0 +1,47 @@
+{
+  "_note": "Video DEMO cho bản demo hết Module 0. Mỗi đoạn = 1 thẻ (6 giây) + lời thoại demo trong file VTT. Thay bằng video thật khi nhóm quay xong.",
+  "videos": [
+    {
+      "code": "V1", "file": "V1_MoDauKhoa", "frog": "frog-hero.png",
+      "title": "Video mở đầu khoá học",
+      "chapters": [
+        { "t": "Khoá học dạy gì", "s": "Làm slide, poster, bài đăng, CV, infographic bằng Canva, gọn và đẹp hơn.",
+          "say": "Chào bạn! Khoá này giúp bạn làm slide, poster, bài đăng, CV và infographic bằng Canva, gọn và đẹp hơn. Mỗi bài cho ra một sản phẩm của chính bạn." },
+        { "t": "Cách học từng bài", "s": "Xem sản phẩm mẫu, làm theo trên file mẫu, thay bằng nội dung của bạn, rồi tự chấm.",
+          "say": "Mỗi bài đều đi theo bốn bước: xem sản phẩm mẫu, làm theo trên file mẫu, thay bằng nội dung của bạn, rồi tự chấm theo bảng tiêu chí." },
+        { "t": "Thử thách cuối khoá", "s": "Một infographic chủ đề tự chọn. Từ 70 điểm được cấp chứng nhận của CLB.",
+          "say": "Cuối khoá, bạn làm một infographic về chủ đề tự chọn. Đạt từ 70 điểm trên thang 100, bạn nhận chứng nhận của CLB EdTech Bách Khoa." }
+      ]
+    },
+    {
+      "code": "0.1", "file": "B0.1_ThaoTacNen", "frog": "frog-book.png",
+      "title": "Thao tác nền",
+      "chapters": [
+        { "t": "Tìm và chọn mẫu", "s": "Gõ từ khoá, lọc theo loại thiết kế, chọn mẫu gần với mục đích nhất.",
+          "say": "Đoạn một: tìm và chọn mẫu. Gõ từ khoá, lọc theo loại thiết kế, rồi chọn mẫu gần với mục đích của bạn nhất." },
+        { "t": "Lớp (Layers)", "s": "Đưa lên trước, đưa ra sau, khoá lớp nền để không kéo nhầm.",
+          "say": "Đoạn hai: lớp. Mở bảng Layers để đưa thành phần lên trước, ra sau, và khoá lớp nền để không bị kéo nhầm." },
+        { "t": "Thước kẻ và đường gióng", "s": "Bật thước kẻ, kéo đường gióng để căn mọi thứ thẳng hàng.",
+          "say": "Đoạn ba: thước kẻ và đường gióng. Bật thước kẻ, kéo đường gióng ra, rồi căn tiêu đề và nội dung theo cùng một lề." },
+        { "t": "Nhóm và phím tắt", "s": "Ctrl + G để nhóm, Ctrl + D để nhân bản, Ctrl + Z để hoàn tác.",
+          "say": "Đoạn bốn: nhóm và phím tắt. Chọn nhiều thành phần, bấm Ctrl G để nhóm. Ctrl D để nhân bản, Ctrl Z để hoàn tác." },
+        { "t": "Lưu và tải về", "s": "Đặt tên file, tải PNG để đăng, PDF để in.",
+          "say": "Đoạn năm: lưu và tải về. Đặt tên file rõ ràng, tải PNG để đăng mạng xã hội, PDF để in." }
+      ]
+    },
+    {
+      "code": "0.2", "file": "B0.2_BonNguyenTacNhin", "frog": "frog-magnifier.png",
+      "title": "Bốn nguyên tắc nhìn",
+      "chapters": [
+        { "t": "Phân cấp thị giác", "s": "Tiêu đề, nội dung chính, chú thích: mắt đọc theo thứ tự bạn sắp đặt.",
+          "say": "Nguyên tắc một: phân cấp. Tiêu đề lớn nhất, nội dung chính vừa, chú thích nhỏ. Mắt người đọc sẽ đi theo thứ tự bạn sắp đặt." },
+        { "t": "Căn lề", "s": "Dùng thước kẻ và đường gióng; mọi thứ bám vào cùng một lề.",
+          "say": "Nguyên tắc hai: căn lề. Dùng thước kẻ và đường gióng, để mọi thành phần bám vào cùng một lề." },
+        { "t": "Khoảng trắng", "s": "Chừa chỗ thở quanh tiêu đề và giữa các nhóm nội dung.",
+          "say": "Nguyên tắc ba: khoảng trắng. Chừa chỗ thở quanh tiêu đề và giữa các nhóm nội dung, đừng lấp kín trang." },
+        { "t": "Màu và font", "s": "Bảng 3–4 màu, tối đa 2 font. Ít mà nhất quán.",
+          "say": "Nguyên tắc bốn: màu và font. Chọn bảng ba đến bốn màu và tối đa hai font. Ít mà nhất quán." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,254 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+namespace local_edtech;
+
+use local_edtech\local\state;
+use local_edtech\local\srs;
+use local_edtech\local\util;
+
+/**
+ * Xử lý sự kiện.
+ *
+ * @package    local_edtech
+ * @copyright  2026 CLB EdTech Bách Khoa
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class observer {
+
+    /** Tên rút gọn của trường hồ sơ "Bạn đăng ký với vai trò". */
+    const ROLEFIELD = 'vaitro';
+
+    /** idnumber của hoạt động "Chọn lộ trình". */
+    const PATHCHOICE = 'edtech_path';
+
+    /**
+     * Người dùng mới (tự đăng ký): học viên được ghi danh ngay, giáo viên chờ duyệt.
+     */
+    public static function user_created(\core\event\user_created $event): void {
+        global $DB;
+        $userid = (int) $event->objectid;
+        $value = $DB->get_field_sql(
+            "SELECT d.data FROM {user_info_data} d JOIN {user_info_field} f ON f.id = d.fieldid
+              WHERE d.userid = ? AND f.shortname = ?", [$userid, self::ROLEFIELD]);
+        if ($value === false || $value === null || $value === '') {
+            return; // Tài khoản do admin tạo hoặc đăng nhập Google: chọn vai trò ở trang chào mừng.
+        }
+        self::apply_role($userid, \core_text::strpos(\core_text::strtolower($value), 'giáo viên') !== false ? 'teacher' : 'student');
+    }
+
+    /**
+     * Ghi vai trò đã chọn và làm bước tiếp theo.
+     */
+    public static function apply_role(int $userid, string $role): void {
+        $st = state::get($userid);
+        $st->role = $role;
+        if ($role === 'teacher') {
+            $st->rolestatus = 'pending';
+            state::save($st);
+            self::notify_admins_teacher_request($userid);
+        } else {
+            $st->rolestatus = 'approved';
+            state::save($st);
+            self::enrol($userid, 'student');
+        }
+    }
+
+    /** Ghi danh vào khoá chính qua phương thức ghi danh thủ công. */
+    public static function enrol(int $userid, string $archetype): bool {
+        global $DB;
+        $courseid = util::courseid();
+        $instance = $DB->get_record('enrol', ['courseid' => $courseid, 'enrol' => 'manual'], '*', IGNORE_MULTIPLE);
+        $plugin = enrol_get_plugin('manual');
+        if (!$instance || !$plugin) {
+            return false;
+        }
+        $role = $DB->get_record('role', ['shortname' => $archetype === 'teacher' ? 'editingteacher' : 'student']);
+        $plugin->enrol_user($instance, $userid, $role->id);
+        if ($archetype === 'teacher') {
+            // Học viên được duyệt lên giáo viên: bỏ vai trò học viên để không lọt vào bảng xếp hạng.
+            $student = $DB->get_record('role', ['shortname' => 'student']);
+            role_unassign($student->id, $userid, \context_course::instance($courseid)->id);
+        }
+        return true;
+    }
+
+    /** Báo cho ban quản trị có người xin làm giáo viên. */
+    protected static function notify_admins_teacher_request(int $userid): void {
+        $user = \core_user::get_user($userid);
+        $url = new \moodle_url('/local/edtech/teachers.php');
+        foreach (get_admins() as $admin) {
+            $message = new \core\message\message();
+            $message->component = 'local_edtech';
+            $message->name = 'teacherrequest';
+            $message->userfrom = \core_user::get_noreply_user();
+            $message->userto = $admin;
+            $message->subject = 'Yêu cầu làm giáo viên: ' . fullname($user);
+            $message->fullmessage = fullname($user) . ' (' . $user->email . ') vừa đăng ký với vai trò giáo viên. Duyệt tại: ' . $url->out(false);
+            $message->fullmessageformat = FORMAT_PLAIN;
+            $message->fullmessagehtml = '<p><b>' . s(fullname($user)) . '</b> (' . s($user->email) . ') vừa đăng ký với vai trò giáo viên.</p>'
+                . '<p><a href="' . $url->out() . '">Mở trang duyệt giáo viên</a></p>';
+            $message->smallmessage = 'Có yêu cầu làm giáo viên mới';
+            $message->notification = 1;
+            $message->contexturl = $url->out(false);
+            $message->contexturlname = 'Duyệt giáo viên';
+            try {
+                message_send($message);
+            } catch (\Throwable $e) {
+                debugging('local_edtech: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            }
+        }
+    }
+
+    /**
+     * Đăng nhập: chốt chuỗi (lộ trình không giới hạn được giữ chuỗi khi đăng nhập) và đưa học viên thẳng vào khoá.
+     */
+    public static function user_loggedin(\core\event\user_loggedin $event): void {
+        global $SESSION, $CFG;
+        $userid = (int) $event->objectid;
+        if (isguestuser($userid)) {
+            return;
+        }
+        try {
+            if (util::is_student($userid)) {
+                state::track($userid, 0);
+                $home = [$CFG->wwwroot, $CFG->wwwroot . '/', $CFG->wwwroot . '/my/', $CFG->wwwroot . '/my/index.php',
+                    $CFG->wwwroot . '/index.php'];
+                $wants = isset($SESSION->wantsurl) ? (string) $SESSION->wantsurl : '';
+                if ($wants === '' || in_array($wants, $home, true)) {
+                    $SESSION->wantsurl = (new \moodle_url('/course/view.php', ['id' => util::courseid()]))->out(false);
+                }
+            }
+        } catch (\Throwable $e) {
+            debugging('local_edtech: ' . $e->getMessage(), DEBUG_DEVELOPER);
+        }
+    }
+
+    /**
+     * Nộp bài kiểm tra: mỗi câu vào bộ ôn tập; câu đúng ở lần làm đầu được +10 sao, đúng hết +10 sao nữa.
+     */
+    public static function quiz_submitted(\mod_quiz\event\attempt_submitted $event): void {
+        global $DB, $CFG;
+        require_once($CFG->libdir . '/questionlib.php');
+        $attempt = $DB->get_record('quiz_attempts', ['id' => $event->objectid]);
+        if (!$attempt || !empty($attempt->preview)) {
+            return;
+        }
+        $quiz = $DB->get_record('quiz', ['id' => $attempt->quiz], 'id, course, name');
+        if (!$quiz || (int) $quiz->course !== util::courseid()) {
+            return;
+        }
+        $userid = (int) $attempt->userid;
+        $first = (int) $attempt->attempt === 1;
+        $quba = \question_engine::load_questions_usage_by_activity($attempt->uniqueid);
+        $correct = 0;
+        $total = 0;
+        $earned = 0;
+        foreach ($quba->get_slots() as $slot) {
+            $qa = $quba->get_question_attempt($slot);
+            $fraction = $qa->get_fraction();
+            if ($fraction === null) {
+                continue;
+            }
+            $question = $qa->get_question(false);
+            $total++;
+            $ok = $fraction >= 0.999;
+            if ($ok) {
+                $correct++;
+            }
+            if (in_array($question->get_type_name(), ['multichoice', 'truefalse'], true)) {
+                srs::add_card($userid, (int) $question->id, $ok);
+            }
+            if ($ok && $first && state::award_stars($userid, util::stars_per_correct(), 'quizq', (int) $question->id)) {
+                $earned += util::stars_per_correct();
+            }
+        }
+        if ($first && $total > 0 && $correct === $total
+                && state::award_stars($userid, util::perfect_bonus(), 'quizperfect', (int) $quiz->id)) {
+            $earned += util::perfect_bonus();
+        }
+        if ($earned > 0) {
+            self::queue_toast($userid, "+{$earned} ⭐ từ " . format_string($quiz->name) . ($correct === $total ? ' · đúng hết, giỏi quá!' : ''));
+        } else if (!$first) {
+            self::queue_toast($userid, 'Làm lại để nhớ lâu hơn. Sao chỉ tính ở lần làm đầu, còn câu sai đã vào ô Ôn tập nhanh.');
+        }
+    }
+
+    /** Lưu một lời chúc để hiện ở lần tải trang tới. */
+    public static function queue_toast(int $userid, string $text): void {
+        $list = json_decode((string) get_user_preferences('local_edtech_toasts', '[]', $userid), true) ?: [];
+        $list[] = $text;
+        set_user_preference('local_edtech_toasts', json_encode(array_slice($list, -3), JSON_UNESCAPED_UNICODE), $userid);
+    }
+
+    /**
+     * Chọn lộ trình: đọc lựa chọn hiện tại của người học trong hoạt động "Chọn lộ trình".
+     */
+    public static function choice_answered(\core\event\base $event): void {
+        global $DB;
+        $cm = $DB->get_record('course_modules', ['id' => $event->contextinstanceid], 'id, instance, idnumber, course');
+        if (!$cm || $cm->idnumber !== self::PATHCHOICE) {
+            return;
+        }
+        $userid = (int) ($event->relateduserid ?: $event->userid);
+        $text = $DB->get_field_sql(
+            "SELECT o.text FROM {choice_answers} a JOIN {choice_options} o ON o.id = a.optionid
+              WHERE a.choiceid = ? AND a.userid = ? ORDER BY a.timemodified DESC", [$cm->instance, $userid], IGNORE_MULTIPLE);
+        $path = '';
+        if ($text !== false) {
+            $t = \core_text::strtolower(strip_tags($text));
+            $path = str_contains($t, '1 tháng') ? '1m' : (str_contains($t, '3 tháng') ? '3m'
+                : (str_contains($t, '6 tháng') ? '6m' : 'free'));
+        }
+        state::set_path($userid, $path);
+        self::sync_path_group($userid, $path, (int) $cm->course);
+        if ($path) {
+            self::queue_toast($userid, 'Đã chọn ' . util::path_label($path) . '. Mục tiêu và bảng xếp hạng của bạn đã cập nhật.');
+        }
+    }
+
+    /** Đưa học viên vào nhóm theo lộ trình (giúp giáo viên lọc báo cáo, sổ điểm). */
+    public static function sync_path_group(int $userid, string $path, int $courseid): void {
+        global $DB, $CFG;
+        require_once($CFG->dirroot . '/group/lib.php');
+        foreach (util::paths() as $key => $def) {
+            $groupid = $DB->get_field('groups', 'id', ['courseid' => $courseid, 'idnumber' => 'edtech_path_' . $key]);
+            if (!$groupid) {
+                continue;
+            }
+            if ($key === $path) {
+                groups_add_member($groupid, $userid);
+            } else if (groups_is_member($groupid, $userid)) {
+                groups_remove_member($groupid, $userid);
+            }
+        }
+    }
+
+    /** Ghi danh vào khoá chính: mở sẵn hai cột cho lần vào đầu tiên. */
+    public static function user_enrolled(\core\event\user_enrolment_created $event): void {
+        if ((int) $event->courseid !== util::courseid()) {
+            return;
+        }
+        $userid = (int) $event->relateduserid;
+        if (get_user_preferences('drawer-open-block', null, $userid) === null) {
+            set_user_preference('drawer-open-block', 1, $userid);
+        }
+        if (get_user_preferences('drawer-open-index', null, $userid) === null) {
+            set_user_preference('drawer-open-index', 1, $userid);
+        }
+    }
+
+    /** Xoá dữ liệu khi xoá người dùng. */
+    public static function user_deleted(\core\event\user_deleted $event): void {
+        global $DB;
+        $userid = (int) $event->objectid;
+        foreach (['local_edtech_state', 'local_edtech_day', 'local_edtech_srs', 'local_edtech_stars'] as $table) {
+            $DB->delete_records($table, ['userid' => $userid]);
+        }
+    }
+}

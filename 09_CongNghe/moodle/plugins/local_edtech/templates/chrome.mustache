@@ -1,0 +1,100 @@
+{{!
+    @template local_edtech/chrome
+
+    Phần gắn vào cuối mọi trang: cấu hình cho JavaScript, nút góp ý ở góc, bảng cài đặt (âm thanh, giao diện), vùng thông báo.
+}}
+<script type="application/json" id="edtech-config">{{{configjson}}}</script>
+{{#transcriptjson}}<script type="application/json" id="edtech-transcript">{{{transcriptjson}}}</script>{{/transcriptjson}}
+
+<div class="edtech-toasts" data-region="edtech-toasts" aria-live="polite" aria-atomic="false"></div>
+
+<button type="button" class="edtech-fab" data-action="edtech-feedback-toggle" aria-haspopup="dialog" aria-controls="edtech-feedback" aria-expanded="false">
+    <img src="{{frog}}" alt="" width="34" height="34">
+    <span>Góp ý</span>
+</button>
+
+<div class="edtech-panel edtech-feedback" id="edtech-feedback" role="dialog" aria-labelledby="edtech-feedback-title" hidden>
+    <header class="edtech-panel__head">
+        <img src="{{frog}}" alt="" width="52" height="52">
+        <div>
+            <h2 id="edtech-feedback-title">Gửi thư cho ếch Tếch</h2>
+            <p>Góp ý, nhờ trợ giúp hay báo lỗi đều được. Ban quản trị đọc hết.</p>
+        </div>
+        <button type="button" class="edtech-x" data-action="edtech-panel-close" aria-label="Đóng">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"/></svg>
+        </button>
+    </header>
+    <form class="edtech-form" data-region="edtech-feedback-form" novalidate>
+        <fieldset class="edtech-seg">
+            <legend class="visually-hidden">Loại thư</legend>
+            <label><input type="radio" name="kind" value="gopy" checked><span>Góp ý</span></label>
+            <label><input type="radio" name="kind" value="trogiup"><span>Cần trợ giúp</span></label>
+            <label><input type="radio" name="kind" value="baoloi"><span>Báo lỗi</span></label>
+        </fieldset>
+        <label class="edtech-field">
+            <span>Nội dung</span>
+            <textarea name="message" rows="4" maxlength="3000" required placeholder="Bạn muốn nhắn gì? Ví dụ: video bài 0.1 bị giật ở phút thứ 2…"></textarea>
+        </label>
+        {{^loggedin}}
+        <label class="edtech-field">
+            <span>Email để nhận trả lời (không bắt buộc)</span>
+            <input type="email" name="email" autocomplete="email" placeholder="ban@gmail.com">
+        </label>
+        {{/loggedin}}
+        <button type="submit" class="edtech-btn edtech-btn--primary edtech-btn--block">Gửi thư</button>
+        <p class="edtech-note" data-region="edtech-feedback-status" role="status"></p>
+    </form>
+</div>
+
+{{#loggedin}}
+<div class="edtech-panel edtech-settings" id="edtech-settings" role="dialog" aria-labelledby="edtech-settings-title" hidden>
+    <header class="edtech-panel__head">
+        <div>
+            <h2 id="edtech-settings-title">Cài đặt</h2>
+            <p>Lưu tự động cho tài khoản của bạn.</p>
+        </div>
+        <button type="button" class="edtech-x" data-action="edtech-panel-close" aria-label="Đóng">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"/></svg>
+        </button>
+    </header>
+
+    <section class="edtech-settings__group">
+        <h3>Giao diện</h3>
+        <div class="edtech-seg edtech-seg--3" data-region="edtech-theme" role="radiogroup" aria-label="Chế độ màu">
+            <button type="button" data-mode="light" role="radio" aria-checked="false">☀️ Sáng</button>
+            <button type="button" data-mode="dark" role="radio" aria-checked="false">🌙 Tối</button>
+            <button type="button" data-mode="auto" role="radio" aria-checked="false">🖥️ Theo máy</button>
+        </div>
+        <div class="edtech-seg edtech-seg--3" data-region="edtech-font" role="radiogroup" aria-label="Cỡ chữ">
+            <button type="button" data-font="md" role="radio" aria-checked="{{#fontmd}}true{{/fontmd}}{{^fontmd}}false{{/fontmd}}">A</button>
+            <button type="button" data-font="lg" role="radio" aria-checked="{{#fontlg}}true{{/fontlg}}{{^fontlg}}false{{/fontlg}}">A+</button>
+            <button type="button" data-font="xl" role="radio" aria-checked="{{#fontxl}}true{{/fontxl}}{{^fontxl}}false{{/fontxl}}">A++</button>
+        </div>
+        <label class="edtech-switch"><input type="checkbox" data-pref="reducemotion"{{#reduceon}} checked{{/reduceon}}><span>Giảm hiệu ứng chuyển động</span></label>
+    </section>
+
+    <section class="edtech-settings__group">
+        <h3>Âm thanh</h3>
+        <div class="edtech-sound">
+            <label class="edtech-switch"><input type="checkbox" data-pref="music"{{#musicon}} checked{{/musicon}}><span>Nhạc nền</span></label>
+            <input type="range" min="0" max="100" step="5" value="{{prefs.musicvol}}" data-pref="musicvol" aria-label="Âm lượng nhạc nền">
+        </div>
+        <div class="edtech-sound">
+            <label class="edtech-switch"><input type="checkbox" data-pref="sfx"{{#sfxon}} checked{{/sfxon}}><span>Âm thanh hiệu ứng</span></label>
+            <input type="range" min="0" max="100" step="5" value="{{prefs.sfxvol}}" data-pref="sfxvol" aria-label="Âm lượng hiệu ứng">
+        </div>
+        <div class="edtech-sound">
+            <label class="edtech-switch"><input type="checkbox" data-pref="voice"{{#voiceon}} checked{{/voiceon}}><span>Tiếng ếch Tếch</span></label>
+            <input type="range" min="0" max="100" step="5" value="{{prefs.voicevol}}" data-pref="voicevol" aria-label="Âm lượng tiếng ếch Tếch">
+        </div>
+        <button type="button" class="edtech-linkbtn" data-action="edtech-sound-test">Nghe thử</button>
+    </section>
+
+    <section class="edtech-settings__group">
+        <h3>Thông báo</h3>
+        <label class="edtech-switch"><input type="checkbox" data-pref="reminders"{{#reminderson}} checked{{/reminderson}}><span>Nhắc giữ chuỗi lúc 19:30 (trong khoá và email)</span></label>
+    </section>
+
+    <a class="edtech-btn edtech-btn--soft edtech-btn--block" href="{{profileurl}}">Trang cá nhân và thành tích</a>
+</div>
+{{/loggedin}}

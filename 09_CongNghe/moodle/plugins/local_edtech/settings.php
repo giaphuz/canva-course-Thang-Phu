@@ -1,0 +1,49 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+/**
+ * Cài đặt quản trị.
+ *
+ * @package    local_edtech
+ * @copyright  2026 CLB EdTech Bách Khoa
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+if ($hassiteconfig) {
+    $ADMIN->add('localplugins', new admin_category('local_edtech_cat', 'Khoá Canva (EdTech)'));
+
+    $settings = new admin_settingpage('local_edtech', 'Cài đặt chung');
+    $settings->add(new admin_setting_heading('local_edtech/h1', 'Khoá học', ''));
+    $settings->add(new admin_setting_configtext('local_edtech/courseid', 'ID khoá học chính',
+        'Khoá dùng cho ếch Tếch, chuỗi ngày học, ghi danh tự động khi đăng ký.', 5, PARAM_INT));
+
+    $settings->add(new admin_setting_heading('local_edtech/h2', 'Lộ trình (phút học mục tiêu mỗi ngày)',
+        'Học đủ 50% số phút này trong ngày thì giữ được chuỗi. Lộ trình không giới hạn: chỉ cần vào học.'));
+    $settings->add(new admin_setting_configtext('local_edtech/target1m', 'Lộ trình 1 tháng', '', 25, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/target3m', 'Lộ trình 3 tháng', '', 10, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/target6m', 'Lộ trình 6 tháng', '', 5, PARAM_INT));
+
+    $settings->add(new admin_setting_heading('local_edtech/h3', 'Sao và thẻ bảo vệ chuỗi', ''));
+    $settings->add(new admin_setting_configtext('local_edtech/starspercorrect', 'Sao cho mỗi câu đúng ở lần làm đầu', '', 10, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/perfectbonus', 'Thưởng thêm khi đúng hết ở lần làm đầu', '', 10, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/freezeprice', 'Giá một thẻ bảo vệ (sao)', '', 100, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/maxfreezes', 'Số thẻ giữ tối đa', '', 2, PARAM_INT));
+
+    $settings->add(new admin_setting_heading('local_edtech/h4', 'Phần thưởng top 5 hằng tháng', ''));
+    $settings->add(new admin_setting_configtextarea('local_edtech/rewardtext', 'Nội dung phần thưởng (gửi kèm thư chúc mừng)', '',
+        'Phần quà DEMO: ban tổ chức sẽ liên hệ qua email này để gửi quà.'));
+    $ADMIN->add('local_edtech_cat', $settings);
+
+    $ADMIN->add('local_edtech_cat', new admin_externalpage('local_edtech_teachers', 'Duyệt giáo viên',
+        new moodle_url('/local/edtech/teachers.php'), 'local/edtech:manage'));
+    $ADMIN->add('local_edtech_cat', new admin_externalpage('local_edtech_feedbacks', 'Hộp thư góp ý',
+        new moodle_url('/local/edtech/feedbacks.php'), 'local/edtech:manage'));
+    $settings = null;
+}

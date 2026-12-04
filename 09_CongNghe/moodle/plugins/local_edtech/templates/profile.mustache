@@ -1,0 +1,68 @@
+{{!
+    @template local_edtech/profile
+
+    Trang cá nhân: chuỗi, sao, thẻ bảo vệ, lịch học 12 tuần, huy hiệu, chứng nhận, hạng.
+}}
+<div class="edtech-page edtech-profile">
+    <header class="edtech-profile__head">
+        {{{avatar}}}
+        <div class="edtech-profile__who">
+            <h2>{{name}}</h2>
+            <p>{{#email}}{{email}} · {{/email}}Tham gia từ {{since}}</p>
+            <span class="edtech-chip">{{pathlabel}}</span>
+            {{#isme}}<p><a class="edtech-link" href="{{editurl}}">Sửa hồ sơ, ảnh đại diện</a></p>{{/isme}}
+        </div>
+        <img class="edtech-profile__frog" src="{{frog}}" alt="" width="120" height="120">
+    </header>
+
+    <div class="edtech-tiles">
+        <div class="edtech-tile"><span aria-hidden="true">🔥</span><b>{{summary.streak}}</b><small>ngày liên tiếp · kỷ lục {{summary.beststreak}}</small></div>
+        <div class="edtech-tile"><span aria-hidden="true">⭐</span><b>{{summary.stars}}</b><small>sao tích luỹ</small></div>
+        <div class="edtech-tile"><span aria-hidden="true">🛡️</span><b>{{summary.freezes}}/{{summary.maxfreezes}}</b><small>thẻ bảo vệ · đã dùng {{summary.freezesused}}</small></div>
+        <div class="edtech-tile"><span aria-hidden="true">🏅</span><b>{{earnedbadges}}</b><small>huy hiệu</small></div>
+        <div class="edtech-tile"><span aria-hidden="true">📈</span><b>{{progress}}%</b><small>tiến độ khoá</small></div>
+        <div class="edtech-tile"><span aria-hidden="true">⏱️</span><b>{{totalminutes}}</b><small>phút đã học</small></div>
+        <div class="edtech-tile"><span aria-hidden="true">🏆</span><b>{{#hasrank}}#{{rank}}{{/hasrank}}{{^hasrank}}–{{/hasrank}}</b><small>hạng trong lộ trình</small></div>
+        {{#haslevel}}{{#level}}<div class="edtech-tile"><span aria-hidden="true">🎯</span><b>Cấp {{lvl}}</b><small>{{xp}} XP</small></div>{{/level}}{{/haslevel}}
+    </div>
+
+    <section class="edtech-section">
+        <h3>Lịch học 12 tuần</h3>
+        <div class="edtech-heat" role="img" aria-label="Lịch học 12 tuần gần đây">
+            {{#calendar}}<div class="edtech-heat__col">{{#cells}}<span class="edtech-heat__cell is-{{state}}" title="{{title}}"></span>{{/cells}}</div>{{/calendar}}
+        </div>
+        <p class="edtech-legend">
+            <span><i style="background: var(--edt-teal)"></i>Giữ chuỗi</span>
+            <span><i style="background: rgba(0,196,204,.35)"></i>Có học, chưa đủ</span>
+            <span><i style="background: #7aa7ff"></i>Dùng thẻ bảo vệ</span>
+            <span><i style="background: var(--edt-line)"></i>Không học</span>
+        </p>
+    </section>
+
+    <section class="edtech-section">
+        <h3>Huy hiệu</h3>
+        {{#hasbadges}}
+        <ul class="edtech-badgegrid">
+            {{#badges}}<li class="{{^earned}}is-locked{{/earned}}"><img src="{{image}}" alt="" width="72" height="72" loading="lazy"><p>{{name}}</p><small class="edtech-muted">{{date}}</small></li>{{/badges}}
+        </ul>
+        {{/hasbadges}}
+        {{^hasbadges}}<p class="edtech-muted">Khoá chưa có huy hiệu.</p>{{/hasbadges}}
+    </section>
+
+    <section class="edtech-section">
+        <h3>Chứng nhận</h3>
+        {{#hascerts}}
+        <table class="edtech-table">
+            <thead><tr><th>Chứng nhận</th><th>Ngày cấp</th><th>Mã</th><th></th></tr></thead>
+            <tbody>{{#certs}}<tr><td>{{name}}</td><td>{{date}}</td><td>{{code}}</td><td><a class="edtech-btn edtech-btn--soft" href="{{url}}">Tải PDF</a></td></tr>{{/certs}}</tbody>
+        </table>
+        {{/hascerts}}
+        {{^hascerts}}<p class="edtech-muted">Học xong Module 0 để nhận chứng nhận đầu tiên (bản demo).</p>{{/hascerts}}
+    </section>
+
+    <section class="edtech-section">
+        <h3>Ôn tập</h3>
+        <p>Bạn có <b>{{cards}}</b> thẻ ôn tập, <b>{{due}}</b> thẻ đến hạn. Ôn ở cột bên phải của khoá học.</p>
+        <p><a class="edtech-btn edtech-btn--primary" href="{{courseurl}}">Về khoá học</a> <a class="edtech-btn edtech-btn--ghost" href="{{boardurl}}">Bảng xếp hạng</a></p>
+    </section>
+</div>

@@ -1,0 +1,32 @@
+{
+ "code": "0.2",
+ "title": "Bốn nguyên tắc nhìn",
+ "duration": 35,
+ "intro": 5,
+ "chapters": [
+  {
+   "title": "01 · Phân cấp thị giác",
+   "start": 5,
+   "end": 11,
+   "say": "Nguyên tắc một: phân cấp. Tiêu đề lớn nhất, nội dung chính vừa, chú thích nhỏ. Mắt người đọc sẽ đi theo thứ tự bạn sắp đặt."
+  },
+  {
+   "title": "02 · Căn lề",
+   "start": 11,
+   "end": 17,
+   "say": "Nguyên tắc hai: căn lề. Dùng thước kẻ và đường gióng, để mọi thành phần bám vào cùng một lề."
+  },
+  {
+   "title": "03 · Khoảng trắng",
+   "start": 17,
+   "end": 23,
+   "say": "Nguyên tắc ba: khoảng trắng. Chừa chỗ thở quanh tiêu đề và giữa các nhóm nội dung, đừng lấp kín trang."
+  },
+  {
+   "title": "04 · Màu và font",
+   "start": 23,
+   "end": 29,
+   "say": "Nguyên tắc bốn: màu và font. Chọn bảng ba đến bốn màu và tối đa hai font. Ít mà nhất quán."
+  }
+ ]
+}

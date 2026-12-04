@@ -1,0 +1,60 @@
+# Moodle chạy trên máy cho bản demo khoá Canva (EdTech).
+# Chạy:   docker compose up -d        (lần đầu mất vài phút để cài)
+# Mở:     http://localhost:8090
+# Dừng:   docker compose stop         Xoá hẳn dữ liệu: docker compose down -v
+# Mật khẩu và cấu hình riêng nằm trong .env (không đưa lên GitHub). Mẫu: .env.example
+
+name: edtech-moodle
+
+services:
+  postgres:
+    image: postgres:17-alpine          # ghim bản lớn để không tự nâng cấp
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: moodle
+      POSTGRES_USER: moodle
+      POSTGRES_PASSWORD: ${DB_PASS}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moodle -d moodle"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  moodle:
+    image: erseco/alpine-moodle:5.3    # Moodle 5.3 LTS; ghim X.Y vì nâng cấp DB không quay lại được
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SITE_URL: http://localhost:8090
+      DB_TYPE: pgsql
+      DB_HOST: postgres
+      DB_NAME: moodle
+      DB_USER: moodle
+      DB_PASS: ${DB_PASS}
+      MOODLE_USERNAME: ${MOODLE_ADMIN_USER}
+      MOODLE_PASSWORD: ${MOODLE_ADMIN_PASSWORD}
+      MOODLE_EMAIL: ${MOODLE_ADMIN_EMAIL}
+      MOODLE_SITENAME: "EdTech · Khoá học Canva (demo)"
+      MOODLE_LANGUAGE: en              # gói tiếng Việt cài sau trong trang quản trị
+      # Demo trên máy: không gửi email thật
+      SMTP_HOST: ""
+      MOODLE_MAIL_NOREPLY_ADDRESS: ""
+      MOODLE_MAIL_PREFIX: ""
+      upload_max_filesize: 200M        # video bài học ~10-14 phút
+      post_max_size: 200M
+      client_max_body_size: 200M
+      memory_limit: 512M
+    ports:
+      - "127.0.0.1:8090:8080"          # chỉ mở trên máy này
+    volumes:
+      - moodledata:/var/www/moodledata
+      - moodlehtml:/var/www/html
+
+volumes:
+  postgres:
+  moodledata:
+  moodlehtml:

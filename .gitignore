@@ -1,0 +1,50 @@
+# ---------------------------------------------------------------
+# Tài liệu nội bộ của nhóm: kế hoạch có MSSV và thông tin thành viên.
+# Chỉ lưu trên Drive, KHÔNG đẩy lên GitHub.
+# ---------------------------------------------------------------
+00_QuanLy/
+
+# ---------------------------------------------------------------
+# File sinh tự động. Tạo lại bằng script trong 09_CongNghe/tools
+# (xem README.md). Bản giao cho nhóm để trên Drive.
+# ---------------------------------------------------------------
+06_TaiNguyenChung/Intro/
+06_TaiNguyenChung/Outro/
+06_TaiNguyenChung/Thumbnail/
+06_TaiNguyenChung/TemplateSlide/*.pptx
+06_TaiNguyenChung/ChungNhan/*.pdf
+06_TaiNguyenChung/ChungNhan/*.png
+
+# ---------------------------------------------------------------
+# Video, âm thanh và bản sao lưu: nặng, bản chính nằm trên Drive.
+# Chỉ giữ README.md của các thư mục này trên GitHub.
+# ---------------------------------------------------------------
+03_VideoTho/**/*.mp4
+03_VideoTho/**/*.mov
+03_VideoTho/**/*.mkv
+03_VideoTho/**/*.wav
+03_VideoTho/**/*.mp3
+03_VideoTho/**/*.m4a
+04_VideoHoanChinh/**/*.mp4
+04_VideoHoanChinh/**/*.mov
+07_SaoLuu/*
+!07_SaoLuu/README.md
+
+# Mật khẩu, cấu hình riêng
+.env
+**/.env
+!**/.env.example
+
+# Cấu hình Claude Code trên máy cá nhân
+.claude/
+
+# File tạm của Office, hệ điều hành, công cụ
+~$*
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
+__pycache__/
+*.log
+.vscode/
+.claude/settings.local.json

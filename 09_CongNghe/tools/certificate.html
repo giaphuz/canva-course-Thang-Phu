@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Chứng nhận hoàn thành — CLB EdTech Bách Khoa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=block" rel="stylesheet">
+<style>
+  /* Mẫu chứng nhận A4 ngang. Các trường {{...}} để luồng C07 tự điền (Apps Script / Canva Bulk Create).
+     In ra PDF: Chrome --print-to-pdf (đã đặt @page A4 landscape, không lề). */
+  @page { size: A4 landscape; margin: 0; }
+  :root { --ruby: #F80F40; --magenta: #C82362; --plum: #903989; --indigo: #3D5CC4; --cyan: #06C8FD;
+    --ink: #14132E; --muted: #5B5A7A; --line: #E4E3F0; --grad: linear-gradient(100deg, #F80F40 0%, #C82362 25%, #903989 50%, #3D5CC4 75%, #06C8FD 100%); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 297mm; height: 210mm; }
+  body { font-family: "Be Vietnam Pro", sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { position: relative; width: 297mm; height: 210mm; overflow: hidden; background: #fff; }
+  /* khung gradient của logo CLB */
+  .frame { position: absolute; inset: 7mm; border-radius: 4mm; padding: 1.6mm; background: var(--grad); }
+  .card { position: relative; width: 100%; height: 100%; border-radius: 3mm; background: #fff; overflow: hidden; }
+  .waves { position: absolute; pointer-events: none; }
+  .waves.tr { right: -16mm; top: -20mm; width: 140mm; opacity: .55; }
+  .waves.bl { left: -20mm; bottom: -26mm; width: 130mm; transform: rotate(180deg); opacity: .45; }
+  .head { position: absolute; left: 18mm; top: 15mm; display: flex; align-items: center; gap: 4mm; }
+  .head img { width: 15mm; }
+  .head b { display: block; font-size: 4.6mm; font-weight: 800; letter-spacing: .02em; }
+  .head span { font-size: 3.2mm; color: var(--muted); letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+  .body { position: absolute; left: 18mm; right: 18mm; top: 44mm; }
+  .kicker { font-size: 4mm; font-weight: 700; letter-spacing: .32em; text-transform: uppercase;
+    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; display: inline-block; }
+  h1 { font-size: 15mm; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; margin-top: 3mm; }
+  .to { margin-top: 9mm; font-size: 4.2mm; color: var(--muted); }
+  .name { font-family: "Be Vietnam Pro", sans-serif; font-weight: 700; font-size: 15mm; letter-spacing: -0.02em; line-height: 1.15; margin-top: 1mm; color: #2A1F6B; }
+  .rule { width: 150mm; height: .5mm; background: var(--grad); margin: 2mm 0 6mm; border-radius: 1mm; }
+  .what { font-size: 4.4mm; line-height: 1.55; max-width: 175mm; }
+  .what strong { font-weight: 700; }
+  .result { margin-top: 5mm; display: flex; gap: 4mm; align-items: center; }
+  .pill { font-size: 3.6mm; font-weight: 700; padding: 1.8mm 4mm; border-radius: 99px; border: .35mm solid var(--line); }
+  .pill.grade { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .foot { position: absolute; left: 18mm; right: 18mm; bottom: 15mm; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10mm; align-items: end; }
+  .sign { font-size: 3.4mm; color: var(--muted); }
+  .sign i { display: block; height: 14mm; border-bottom: .35mm solid var(--ink); margin-bottom: 2mm; }
+  .sign b { display: block; color: var(--ink); font-size: 3.8mm; font-weight: 700; }
+  .meta { justify-self: end; display: flex; gap: 4mm; align-items: end; text-align: right; font-size: 3.2mm; color: var(--muted); line-height: 1.6; }
+  .qr { width: 24mm; height: 24mm; border: .35mm dashed #B8B7CC; border-radius: 2mm; display: grid; place-items: center; text-align: center; font-size: 2.6mm; color: var(--muted); padding: 2mm; }
+  .meta b { color: var(--ink); font-weight: 700; white-space: nowrap; }
+  .seal { position: absolute; right: 30mm; top: 84mm; width: 46mm; height: 46mm; z-index: 2; }
+  .seal .ring { position: absolute; inset: 0; border-radius: 50%; background: var(--grad); }
+  .seal .in { position: absolute; inset: 2.2mm; border-radius: 50%; background: #fff; display: grid; place-items: center; text-align: center; }
+  .seal .in b { display: block; font-size: 4.2mm; font-weight: 800; letter-spacing: .06em; }
+  .seal .in span { display: block; font-size: 2.8mm; color: var(--muted); letter-spacing: .14em; text-transform: uppercase; margin-top: 1mm; }
+  .seal img { position: absolute; width: 26mm; right: -9mm; bottom: -10mm; rotate: 8deg; filter: drop-shadow(0 1mm 1.5mm rgba(20,19,46,.25)); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="frame"><div class="card">
+    <svg class="waves tr" viewBox="0 0 600 260" fill="none" aria-hidden="true">
+      <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#903989"/><stop offset=".5" stop-color="#3D5CC4"/><stop offset="1" stop-color="#06C8FD"/></linearGradient></defs>
+      <g stroke="url(#g1)" stroke-width="1.1" opacity=".55">
+        <path d="M0 40 C 150 140, 300 -20, 600 80"/><path d="M0 52 C 150 150, 300 -6, 600 92"/><path d="M0 64 C 150 160, 300 8, 600 104"/>
+        <path d="M0 76 C 150 170, 300 22, 600 116"/><path d="M0 88 C 150 180, 300 36, 600 128"/><path d="M0 100 C 150 190, 300 50, 600 140"/>
+        <path d="M0 112 C 150 200, 300 64, 600 152"/><path d="M0 124 C 150 210, 300 78, 600 164"/><path d="M0 136 C 150 220, 300 92, 600 176"/>
+      </g>
+    </svg>
+    <svg class="waves bl" viewBox="0 0 600 260" fill="none" aria-hidden="true">
+      <defs><linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#06C8FD"/><stop offset=".5" stop-color="#C82362"/><stop offset="1" stop-color="#F80F40"/></linearGradient></defs>
+      <g stroke="url(#g2)" stroke-width="1.1" opacity=".5">
+        <path d="M0 40 C 150 140, 300 -20, 600 80"/><path d="M0 52 C 150 150, 300 -6, 600 92"/><path d="M0 64 C 150 160, 300 8, 600 104"/>
+        <path d="M0 76 C 150 170, 300 22, 600 116"/><path d="M0 88 C 150 180, 300 36, 600 128"/><path d="M0 100 C 150 190, 300 50, 600 140"/>
+        <path d="M0 112 C 150 200, 300 64, 600 152"/>
+      </g>
+    </svg>
+
+    <div class="head"><img src="../../06_TaiNguyenChung/ThuongHieu/Logo/edtech-mark.png" alt="Logo EdTech"><div><b>CLB EdTech Bách Khoa</b><span>HUST EdTech · Transforming the way we learn</span></div></div>
+
+    <div class="seal" aria-hidden="true"><div class="ring"></div><div class="in"><div><b>{{XEP_LOAI}}</b><span>Thử thách cuối khoá</span></div></div><img src="../../06_TaiNguyenChung/ThuongHieu/LinhVat/Sticker/frog-cheer.png" alt=""></div>
+
+    <div class="body">
+      <span class="kicker">Chứng nhận hoàn thành</span>
+      <h1>Khoá học Thiết kế với Canva</h1>
+      <p class="to">Chứng nhận này được trao cho</p>
+      <p class="name">{{HO_TEN}}</p>
+      <div class="rule"></div>
+      <p class="what">đã hoàn thành <strong>4 module, 10 bài học</strong> về slide, poster, bài đăng và infographic, và vượt qua <strong>thử thách cuối khoá</strong> với một infographic được chấm theo bảng tiêu chí của CLB.</p>
+      <div class="result"><span class="pill">Điểm thử thách: <b>{{DIEM}}</b>/100</span><span class="pill grade">{{XEP_LOAI}}</span></div>
+    </div>
+
+    <div class="foot">
+      <div class="sign"><i></i><b>{{NGUOI_KY_1}}</b>Trưởng nhóm dự án</div>
+      <div class="sign"><i></i><b>{{NGUOI_KY_2}}</b>Cố vấn chuyên môn</div>
+      <div class="meta"><div>Ngày cấp: <b>{{NGAY_CAP}}</b><br>Mã chứng nhận: <b>{{MA_CN}}</b><br>Tra cứu tại trang khoá học</div><div class="qr">Mã QR<br>tra cứu<br>(tự sinh)</div></div>
+    </div>
+  </div></div>
+</div>
+<script>
+  // Xem thử với dữ liệu mẫu: certificate.html#demo
+  if (location.hash === "#demo") {
+    const demo = { HO_TEN: "Nguyễn Minh Anh", DIEM: "88", XEP_LOAI: "Xuất sắc", NGAY_CAP: "15/02/2027", MA_CN: "EDT-CANVA-27-0001",
+      NGUOI_KY_1: "Họ tên Trưởng nhóm", NGUOI_KY_2: "Họ tên Cố vấn" };
+    document.body.innerHTML = document.body.innerHTML.replace(/\{\{(\w+)\}\}/g, (m, k) => demo[k] ?? m);
+  }
+</script>
+</body>
+</html>

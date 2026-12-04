@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Đăng ký học · Khoá học Canva · CLB EdTech Bách Khoa</title>
+<link rel="icon" href="../../06_TaiNguyenChung/ThuongHieu/Logo/edtech-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../08_UXUI/DesignSystem/edtech-tokens.css">
+<script>
+  // Địa chỉ Moodle của bản demo (Moodle trên WampServer, qua Tailscale). Đổi ở đây khi chuyển máy chủ.
+  window.MOODLE_URL = "https://desktop-9kv485n.tail02f60b.ts.net/";
+  (function () {
+    var t = null;
+    try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("edtech-theme"); } catch (e) {}
+    if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); font-size: 16px; line-height: 1.6; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 6px; }
+  h1, h2 { font-family: var(--font-display); margin: 0; letter-spacing: -0.03em; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .demo { background: var(--surface-2); border-bottom: 1px solid var(--border); font-size: 14px; color: var(--text-muted); padding: 10px 0; text-align: center; }
+  .demo b { color: var(--text); }
+  .top { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 800 19px var(--font-display); letter-spacing: -0.02em; }
+  .logo img { width: 30px; }
+  .back { font-size: 15px; color: var(--text-muted); text-decoration: none; }
+  .back:hover { color: var(--text); }
+  .grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; padding: 32px 0 96px; align-items: start; }
+  .eyebrow { font: var(--fw-label) var(--text-label)/1.4 var(--font-sans); color: var(--brand-text); display: inline-block; }
+  h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.02; font-weight: 800; margin: 6px 0 12px; }
+  .lede { margin: 0 0 28px; color: var(--text-muted); font-size: 17px; max-width: 48ch; }
+  form { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 28px; display: grid; gap: 20px; }
+  .field label, fieldset legend { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+  .field small { display: block; font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+  .field input[type=text], .field input[type=email] { width: 100%; height: 50px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); padding: 0 14px; font-size: 16px; transition: border-color .16s, box-shadow .16s; }
+  .field input::placeholder { color: var(--text-muted); opacity: .8; }
+  .field input:focus { outline: none; border-color: var(--focus-ring); box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus-ring) 22%, transparent); }
+  .field.err input { border-color: var(--danger); }
+  .msg { display: none; font-size: 13px; color: var(--danger); margin-top: 6px; font-weight: 600; }
+  .field.err .msg { display: block; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 99px; border: 1px solid var(--border-strong); background: var(--surface); cursor: pointer; font-size: 15px; font-weight: 500; margin: 0; transition: background-color .16s, border-color .16s; }
+  .chips input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .chips label:has(input:checked) { background: var(--brand-soft); border-color: var(--brand-text); color: var(--brand-text); font-weight: 600; }
+  .chips label:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--text-muted); }
+  .consent input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--teal-800); flex: none; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 24px; border-radius: 12px; font-weight: 700; font-size: 16px; border: 1px solid var(--primary-edge); background: var(--primary); color: var(--on-primary); box-shadow: 0 3px 0 var(--primary-edge); cursor: pointer; text-decoration: none; transition: background-color .16s, transform .16s; }
+  .btn:hover { background: var(--primary-hover); }
+  .btn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--primary-edge); }
+  .btn svg { width: 18px; height: 18px; }
+  .side { position: relative; padding: 28px; border-radius: 18px; background: var(--brand-soft); }
+  .side h2 { font-size: 26px; font-weight: 800; }
+  .side ol { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 14px; counter-reset: s; }
+  .side li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; gap: 14px; }
+  .side li::before { content: counter(s); width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font: 800 18px var(--font-display); background: var(--surface); color: var(--brand-text); }
+  .side li b { display: block; }
+  .side li span { font-size: 14px; color: var(--text-muted); }
+  .side img { width: 150px; margin: 18px 0 -10px auto; rotate: 6deg; }
+  .done { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 32px; text-align: left; }
+  .done.show { display: block; animation: pop .5s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes pop { from { opacity: 0; scale: .96; } to { opacity: 1; scale: 1; } }
+  .done img { width: 150px; margin-bottom: 8px; }
+  .done h2 { font-size: 34px; font-weight: 800; }
+  .done p { color: var(--text-muted); }
+  .done .note { font-size: 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); margin: 18px 0 22px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; gap: 28px; } .side img { display: none; } }
+  @media (max-width: 560px) { .wrap { padding: 0 16px; } form, .side, .done { padding: 20px; } .btn { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .done.show { animation: none; } }
+</style>
+</head>
+<body>
+<div class="demo"><b>Bản demo.</b> Thông tin bạn nhập không được gửi hay lưu ở đâu cả.</div>
+<div class="wrap top">
+  <a class="logo" href="index.html"><img src="../../06_TaiNguyenChung/ThuongHieu/Logo/edtech-mark.png" alt="">EdTech</a>
+  <a class="back" href="index.html">← Về trang giới thiệu</a>
+</div>
+
+<main class="wrap grid">
+  <div>
+    <span class="eyebrow">miễn phí, chỉ mất một phút</span>
+    <h1>Đăng ký học Canva cùng EdTech</h1>
+    <p class="lede">Điền tên và email để nhận tài khoản vào lớp học. Bài đầu tiên là bài tự kiểm tra khoảng 12 phút để biết bạn nên bắt đầu từ đâu.</p>
+
+    <form id="form" novalidate>
+      <div class="field" id="f-name">
+        <label for="name">Họ và tên</label>
+        <input type="text" id="name" name="name" autocomplete="name" placeholder="Nguyễn Minh Anh" required>
+        <small>Dùng để in lên chứng nhận nếu bạn hoàn thành khoá.</small>
+        <span class="msg" role="alert">Bạn điền họ tên giúp mình nhé.</span>
+      </div>
+      <div class="field" id="f-email">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder="ban@email.com" required>
+        <small>Tài khoản vào lớp và kết quả thử thách sẽ gửi về email này.</small>
+        <span class="msg" role="alert">Email chưa đúng định dạng, ví dụ: ban@email.com</span>
+      </div>
+      <fieldset>
+        <legend>Bạn đang là</legend>
+        <div class="chips">
+          <label><input type="radio" name="role" value="sv" checked>Sinh viên</label>
+          <label><input type="radio" name="role" value="thpt">Học sinh THPT</label>
+          <label><input type="radio" name="role" value="khac">Khác</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Bạn hay cần làm gì nhất? <span style="font-weight:400;color:var(--text-muted)">(chọn bao nhiêu cũng được)</span></legend>
+        <div class="chips">
+          <label><input type="checkbox" name="need" value="slide">Slide thuyết trình</label>
+          <label><input type="checkbox" name="need" value="poster">Poster, ấn phẩm CLB</label>
+          <label><input type="checkbox" name="need" value="post">Bài đăng mạng xã hội</label>
+          <label><input type="checkbox" name="need" value="cv">CV</label>
+          <label><input type="checkbox" name="need" value="info">Infographic, báo cáo</label>
+        </div>
+      </fieldset>
+      <label class="consent"><input type="checkbox" id="consent">Mình đồng ý nhận email về khoá học từ CLB EdTech Bách Khoa. Có thể huỷ bất cứ lúc nào.</label>
+      <button class="btn" type="submit">Đăng ký học miễn phí <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </form>
+
+    <div class="done" id="done" role="status" aria-live="polite" tabindex="-1">
+      <img src="../../06_TaiNguyenChung/ThuongHieu/LinhVat/Sticker/frog-cheer.png" alt="">
+      <h2 id="doneTitle">Đăng ký xong rồi!</h2>
+      <p>Bước tiếp theo: vào lớp học trên Moodle và làm bài tự kiểm tra đầu vào.</p>
+      <div class="note">Đây là bản demo nên chưa có tài khoản thật được tạo. Khi khoá mở, tài khoản vào lớp sẽ được gửi về email bạn vừa nhập.</div>
+      <a class="btn" id="goMoodle" href="#">Vào lớp học <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+
+  <aside class="side">
+    <h2>Sau khi đăng ký</h2>
+    <ol>
+      <li><div><b>Nhận email có tài khoản</b><span>Đăng nhập lớp học trên Moodle bằng email của bạn.</span></div></li>
+      <li><div><b>Làm bài tự kiểm tra (12 phút)</b><span>Đạt từ 70 điểm thì bỏ qua Module 0.</span></div></li>
+      <li><div><b>Học theo nhịp của bạn</b><span>10 bài, mỗi bài 10–14 phút, có file mẫu để làm theo.</span></div></li>
+      <li><div><b>Làm thử thách cuối khoá</b><span>Một infographic của riêng bạn, nhận chứng nhận của CLB.</span></div></li>
+    </ol>
+    <img src="../../06_TaiNguyenChung/ThuongHieu/LinhVat/Sticker/frog-letter.png" alt="">
+  </aside>
+</main>
+
+<script>
+(() => {
+  const form = document.getElementById("form"), done = document.getElementById("done");
+  const name = document.getElementById("name"), email = document.getElementById("email");
+  document.getElementById("goMoodle").href = window.MOODLE_URL;
+  const ok = (el, wrap, test) => { const good = test(el.value.trim()); document.getElementById(wrap).classList.toggle("err", !good); return good; };
+  const checkName = () => ok(name, "f-name", v => v.length >= 2);
+  const checkEmail = () => ok(email, "f-email", v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v));
+  name.addEventListener("blur", () => name.value && checkName());
+  email.addEventListener("blur", () => email.value && checkEmail());
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const a = checkName(), b = checkEmail();
+    if (!a) return name.focus();
+    if (!b) return email.focus();
+    // Bản demo: không gửi dữ liệu đi đâu. Khi có máy chủ thật, gửi tới API tạo tài khoản Moodle tại đây.
+    const first = name.value.trim().split(/\s+/).pop();
+    document.getElementById("doneTitle").textContent = "Xong rồi, " + first + "!";
+    form.style.display = "none";
+    done.classList.add("show");
+    done.focus();
+  });
+})();
+</script>
+</body>
+</html>
