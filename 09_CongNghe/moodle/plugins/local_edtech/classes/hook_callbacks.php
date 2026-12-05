@@ -75,11 +75,24 @@ class hook_callbacks {
         if (during_initial_install() || (defined('CLI_SCRIPT') && CLI_SCRIPT) || !empty($GLOBALS['CFG']->upgraderunning)) {
             return;
         }
+        // Chỉ tự đăng nhập ở lần mở trang thật. Các yêu cầu nền không có phiên (AJAX, dịch vụ web) mà chạy ở đây sẽ
+        // dùng hết mã giữ đăng nhập mà không tạo được phiên, lần sau người học lại phải đăng nhập.
+        if ((defined('NO_MOODLE_COOKIES') && NO_MOODLE_COOKIES) || (defined('AJAX_SCRIPT') && AJAX_SCRIPT)
+                || (defined('WS_SERVER') && WS_SERVER) || ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+            return;
+        }
         if (empty($_COOKIE[\local_edtech\local\authflow::COOKIE]) || strpos((string) $SCRIPT, '/login/logout.php') !== false) {
             return;
         }
         try {
             \local_edtech\local\authflow::autologin();
+            // Mở trang chủ mà vừa được tự đăng nhập lại: học viên vào thẳng khoá (trang chủ Moodle sẽ đưa tới Bảng điều khiển).
+            if (isloggedin() && !isguestuser() && in_array((string) $SCRIPT, ['/index.php', '/'], true)
+                    && \local_edtech\local\util::is_student((int) $GLOBALS['USER']->id)) {
+                $course = new \moodle_url('/course/view.php', ['id' => \local_edtech\local\util::courseid()]);
+                header('Location: ' . $course->out(false), true, 303);
+                exit;
+            }
         } catch (\Throwable $e) {
             debugging('local_edtech autologin: ' . $e->getMessage(), DEBUG_DEVELOPER);
         }

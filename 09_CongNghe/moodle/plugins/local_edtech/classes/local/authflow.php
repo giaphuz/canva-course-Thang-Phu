@@ -165,6 +165,9 @@ class authflow {
 
     // ---------------------------------------------------------------- Giữ tôi đăng nhập
 
+    /** Đang tự đăng nhập lại bằng cookie (để sự kiện đăng nhập không tạo thêm mã thứ hai). */
+    public static bool $autologging = false;
+
     /** Tạo cookie giữ đăng nhập cho người vừa đăng nhập. */
     public static function remember(int $userid): void {
         global $DB;
@@ -205,13 +208,20 @@ class authflow {
             self::forget(0);
             return;
         }
-        $DB->delete_records('local_edtech_remember', ['id' => $rec->id]);
         $user = get_complete_user_data('id', $userid);
         if (!$user || $user->deleted || $user->suspended || !$user->confirmed || $user->auth === 'nologin') {
+            $DB->delete_records('local_edtech_remember', ['id' => $rec->id]);
             self::forget(0);
             return;
         }
-        complete_user_login($user);
+        self::$autologging = true;
+        try {
+            complete_user_login($user);
+        } finally {
+            self::$autologging = false;
+        }
+        // Đăng nhập xong mới đổi mã: lỗi giữa chừng không làm mất mã cũ.
+        $DB->delete_records('local_edtech_remember', ['id' => $rec->id]);
         self::remember($userid);
     }
 

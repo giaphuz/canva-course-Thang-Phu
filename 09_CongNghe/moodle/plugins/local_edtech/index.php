@@ -11,7 +11,7 @@
  *
  * Đây cũng là "trang đăng nhập thay thế" của Moodle ($CFG->alternateloginurl): khi cần đăng nhập, Moodle chuyển về đây;
  * đăng nhập sai thì Moodle gửi kèm ?errorcode=... để trang báo lỗi.
- * Người đã đăng nhập vào trang này được đưa thẳng vào khoá (trừ khi mở ?view=1 từ menu "Giới thiệu khoá").
+ * Người đã đăng nhập vào trang này được đưa thẳng vào khoá (trừ khi mở ?view=1).
  *
  * @package    local_edtech
  * @copyright  2026 CLB EdTech Bách Khoa

@@ -217,8 +217,7 @@ if (!in_array('email', $auths)) {
 set_config('customusermenuitems', "Trang cá nhân & thành tích|/local/edtech/profile.php\n"
     . "profile,moodle|/user/profile.php\ngrades,grades|/grade/report/mygrades.php\ncalendar,core_calendar|/calendar/view.php?view=month\n"
     . "privatefiles,moodle|/user/files.php");
-set_config('custommenuitems', "Khoá học Canva|/course/view.php?id=" . COURSEID . "\nBảng xếp hạng|/local/edtech/leaderboard.php\n"
-    . "Giới thiệu khoá|/local/edtech/index.php?view=1");
+set_config('custommenuitems', "Tổng quan khoá học|/local/edtech/tongquan.php");
 
 // Trường hồ sơ "Bạn đăng ký với vai trò" hiện ở form đăng ký (không bắt buộc với tài khoản cũ để không bị kẹt).
 $catid = $DB->get_field('user_info_category', 'id', ['name' => 'Thông tin đăng ký']);
@@ -265,7 +264,7 @@ set_config('enablefooterbutton', 'enablefooterbuttonnone', 'theme_boost_union');
 set_config('footnote', '<footer class="edtech-footer">'
     . '<div><img src="/local/edtech/pix/logo-full.png" alt="CLB EdTech Bách Khoa"><p>Khoá học Canva miễn phí của CLB EdTech Bách Khoa: '
     . 'học thiết kế bằng cách làm ra sản phẩm của chính bạn.</p></div>'
-    . '<div><h4>Khoá học</h4><ul><li><a href="/course/view.php?id=' . COURSEID . '">Vào học</a></li><li><a href="/local/edtech/index.php?view=1">Giới thiệu khoá</a></li>'
+    . '<div><h4>Khoá học</h4><ul><li><a href="/course/view.php?id=' . COURSEID . '">Vào học</a></li><li><a href="/local/edtech/tongquan.php">Tổng quan khoá học</a></li>'
     . '<li><a href="/local/edtech/leaderboard.php">Bảng xếp hạng</a></li><li><a href="/local/edtech/profile.php">Trang cá nhân</a></li></ul></div>'
     . '<div><h4>Hỗ trợ</h4><ul><li>Hỏi bài: Diễn đàn Hỏi đáp trong khoá</li><li>Góp ý, báo lỗi: nút <b>Góp ý</b> góc dưới phải</li>'
     . '<li>Email: <span class="edtech-demo">ĐIỀN EMAIL KHOÁ</span></li><li>Fanpage CLB: <span class="edtech-demo">ĐIỀN LINK</span></li></ul></div>'
