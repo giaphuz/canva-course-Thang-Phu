@@ -124,7 +124,7 @@ class assistant {
         if ($isnew) {
             $lines[] = ['pose' => 'wave', 'pointer' => true,
                 'text' => "Chào <b>{$name}</b>! Mình là <b>Ếch Tếch</b>, bạn đồng hành của khoá Canva. "
-                    . 'Bắt đầu từ <b>Mở đầu khoá học</b> ở mục lục bên trái nhé.'];
+                    . 'Bấm <b>Bắt đầu học</b> để vào phần <b>Mở đầu khoá học</b> nhé.'];
         } else if ($next) {
             $lines[] = ['pose' => 'book', 'pointer' => false,
                 'text' => "Chào mừng trở lại, <b>{$name}</b>! Bài tiếp theo: <b>" . format_string($next->name) . '</b>.'];

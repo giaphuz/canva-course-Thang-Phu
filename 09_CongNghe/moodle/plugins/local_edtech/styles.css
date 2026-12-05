@@ -770,11 +770,9 @@ html[data-edtech-hero] #region-main .course-content-footer {
         width: 100%;
     }
 
+    /* Điện thoại: không có mục lục bên trái để chỉ, nhãn lại đè lên ếch; nút "Mục lục khoá" đã nhấp nháy. */
     .edtech-hero.is-pointing::after {
-        content: "Mục lục ở nút ☰ bên dưới";
-        left: 50%;
-        transform: translateX(-50%);
-        animation: none;
+        display: none;
     }
 }
 
@@ -2966,78 +2964,252 @@ html[data-bs-theme="dark"] .edt-req__excel { border-color: var(--edt-line); }
    Gọn gàng (12/2026): bớt chữ, nền đỡ đơn điệu, thanh Trước / Tiếp theo
    ===================================================================== */
 
-/* Nền trang: hai vệt màu rất nhạt (xanh Canva góc trên trái, tím góc dưới phải) + lưới chấm mờ.
-   Đứng yên khi cuộn; nội dung chính nằm trên thẻ trắng để chữ vẫn dễ đọc. */
+/* ---------- "Bàn làm việc Canva" ----------
+   Một ý tưởng duy nhất cho toàn site (sổ tay UX/UI §6c): nền là mặt bàn làm việc màu xanh Canva rất nhạt
+   có lưới ô 24px mờ như canvas; nội dung đặt trên các "trang" trắng viền mảnh như trang thiết kế trong Canva.
+   Không dùng vệt màu mờ hay lưới chấm (dấu hiệu "giao diện AI"). */
+:root {
+    --edt-desk: #e8f2f4;
+    --edt-desk-grid: rgba(0, 113, 120, .075);
+    --edt-board-line: #d3e3e7;
+    --edt-board-shadow: 0 1px 2px rgba(15, 23, 32, .05), 0 14px 32px -20px rgba(15, 23, 32, .22);
+    --edt-brand-line: linear-gradient(90deg, #00c4cc, #2b7ff0 55%, #5a32fa);
+}
+html[data-bs-theme="dark"] {
+    --edt-desk: #100f3e;
+    --edt-desk-grid: rgba(255, 255, 255, .04);
+    --edt-board-line: #2e2d66;
+    --edt-board-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+}
+
 html body {
-    background-color: #f6f8fb;
+    background-color: var(--edt-desk);
     background-image:
-        radial-gradient(1100px 520px at -8% -12%, rgba(0, 196, 204, .11), transparent 62%),
-        radial-gradient(900px 560px at 108% 112%, rgba(90, 50, 250, .08), transparent 60%),
-        radial-gradient(rgba(16, 15, 62, .055) 1px, transparent 1.2px);
-    background-size: auto, auto, 22px 22px;
+        linear-gradient(var(--edt-desk-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--edt-desk-grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: -1px -1px;
     background-attachment: fixed;
 }
+html[data-bs-theme="dark"] body {
+    background-color: var(--edt-desk) !important;
+}
+html body #page,
+html body #page-wrapper,
 html body #topofscroll,
 html body .main-inner,
 html body #region-main,
 html body .drawer-right {
-    background-color: transparent;
-}
-html body .navbar.fixed-top {
-    background-color: rgba(255, 255, 255, .82) !important;
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-}
-html body .drawer-left {
-    background-color: rgba(255, 255, 255, .72);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    background-color: transparent !important;
 }
 
-/* Trang hoạt động và trang một phần: nội dung chính trên thẻ trắng bo tròn. */
-body.path-mod #region-main,
-body[id^="page-course-view-section-"] #region-main {
-    padding: 24px 28px;
-    border: 1px solid var(--edt-line);
-    border-radius: 20px;
+/* Thanh trên cùng: trắng, viền mảnh, một vạch màu thương hiệu EdTech ở mép trên. */
+html body .navbar.fixed-top {
+    background-color: var(--edt-card) !important;
+    border-bottom: 1px solid var(--edt-board-line) !important;
+    box-shadow: none;
+}
+html body .navbar.fixed-top::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--edt-brand-line);
+    pointer-events: none;
+}
+
+/* Mục lục bên trái = bảng công cụ của Canva: trắng, viền phải mảnh. */
+html body .drawer-left {
+    background-color: var(--edt-card) !important;
+    border-right: 1px solid var(--edt-board-line);
+}
+
+/* Khối ở cột phải và bảng điều khiển: thẻ trắng viền mảnh. */
+html body .drawer-right .block,
+html body #page-my-index #region-main .block,
+html body .block-region .block.card {
+    border: 1px solid var(--edt-board-line) !important;
+    border-radius: 14px;
     background-color: var(--edt-card);
-    box-shadow: 0 1px 2px rgba(16, 15, 62, .04), 0 8px 24px -12px rgba(16, 15, 62, .10);
+    box-shadow: var(--edt-board-shadow);
+}
+/* Khối EdTech (cột phải của khoá) đã gồm nhiều thẻ con: bỏ khung ngoài để không thành thẻ trong thẻ. */
+html body .block_edtech.block,
+html body .drawer-right .block_edtech.block {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+html body .block_edtech > .card-body {
+    padding: 0 !important;
+}
+html body .block_edtech .card-text {
+    margin-top: 0 !important;
+}
+html body .block .card-title,
+html body .block h5.card-title {
+    font-weight: 800;
+    font-size: 1rem;
+}
+
+/* "Trang" trắng cho nội dung chính: trang hoạt động, trang một phần, trang chủ, hồ sơ, điểm, thành viên…
+   Không áp cho trang khoá (đã có thẻ từng phần / ếch Tếch), bảng điều khiển (đã là các khối) và trang riêng của khoá. */
+body:is(.path-mod, .pagelayout-frontpage, .pagelayout-standard, .pagelayout-report, .pagelayout-admin,
+        .pagelayout-incourse):not([id^="page-local-edtech-"]) #region-main,
+body[id^="page-course-view-section-"] #region-main {
+    padding: 28px 32px;
+    border: 1px solid var(--edt-board-line);
+    border-radius: 12px;
+    background-color: var(--edt-card) !important;
+    box-shadow: var(--edt-board-shadow);
 }
 @media (max-width: 575.98px) {
-    /* Điện thoại: bỏ thẻ ngoài cùng để nội dung không bị lồng nhiều lớp, hẹp chữ. */
-    body.path-mod #region-main,
+    /* Điện thoại: bỏ "trang" ngoài cùng để nội dung không lồng nhiều lớp. */
+    body:is(.path-mod, .pagelayout-frontpage, .pagelayout-standard, .pagelayout-report, .pagelayout-admin,
+            .pagelayout-incourse):not([id^="page-local-edtech-"]) #region-main,
     body[id^="page-course-view-section-"] #region-main {
         padding: 0;
         border: 0;
-        background-color: transparent;
+        background-color: transparent !important;
         box-shadow: none;
     }
 }
 
-/* Chế độ tối: cùng ý tưởng trên nền xanh đêm. */
-html[data-bs-theme="dark"] body {
-    background-color: #100f3e !important;
-    background-image:
-        radial-gradient(1100px 520px at -8% -12%, rgba(0, 196, 204, .12), transparent 62%),
-        radial-gradient(900px 560px at 108% 112%, rgba(90, 50, 250, .20), transparent 60%),
-        radial-gradient(rgba(255, 255, 255, .045) 1px, transparent 1.2px);
+/* Tiêu đề trang và thanh tab phụ nằm trên mặt bàn như nhãn "Trang 1" của Canva. */
+html body .page-header-headings h1,
+html body #page-header h1 {
+    font-weight: 900;
+    letter-spacing: -.02em;
 }
-html[data-bs-theme="dark"] body #page,
-html[data-bs-theme="dark"] body #page-wrapper {
+html body .secondary-navigation .nav-link.active,
+html body .secondary-navigation .moremenu .nav-link.active {
+    border: 1px solid var(--edt-board-line);
+    border-radius: 10px;
+    background-color: var(--edt-card);
+    box-shadow: 0 1px 0 var(--edt-board-line);
+}
+
+html body .secondarynav-tabbar {
     background-color: transparent !important;
 }
-html[data-bs-theme="dark"] body .navbar.fixed-top {
-    background-color: rgba(16, 15, 62, .82) !important;
+
+/* Trang chủ: danh sách khoá thành lưới thẻ (ảnh trên, tên, mô tả 3 dòng); ẩn danh sách giáo viên dài. */
+#page-site-index #region-main h2 {
+    margin: 4px 0 18px;
+    font-size: 1.35rem;
+    font-weight: 900;
 }
+#page-site-index .courses.frontpage-course-list-all,
+#page-site-index .courses.frontpage-course-list-enrolled,
+#page-site-index #frontpage-course-list .courses {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+#page-site-index .coursebox {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden;
+    border: 1px solid var(--edt-board-line) !important;
+    border-radius: 12px;
+    background: var(--edt-card);
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+#page-site-index .coursebox:hover,
+#page-site-index .coursebox:focus-within {
+    border-color: var(--edt-teal) !important;
+    box-shadow: 0 10px 24px -14px rgba(0, 113, 120, .45);
+    transform: translateY(-2px);
+}
+/* Xếp lại: ảnh → tên khoá → mô tả. */
+#page-site-index .coursebox .content,
+#page-site-index .coursebox .content > .d-flex,
+#page-site-index .coursebox .content .flex-grow-1 {
+    display: contents !important; /* .d-flex của Bootstrap có !important */
+}
+#page-site-index .coursebox .courseimage { order: 1; }
+#page-site-index .coursebox .info { order: 2; }
+#page-site-index .coursebox .summary { order: 3; }
+#page-site-index .coursebox .courseimage {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--edt-teal-50);
+}
+#page-site-index .coursebox .courseimage img {
+    display: block;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    max-height: none !important;
+    margin: 0;
+    object-fit: cover;
+}
+/* Khoá chưa có ảnh: khung xanh nhạt lưới ô + ếch Tếch cầm kính lúp. */
+#page-site-index .coursebox:not(:has(.courseimage))::before {
+    content: "";
+    order: 0;
+    display: block;
+    aspect-ratio: 16 / 9;
+    background:
+        url("/local/edtech/pix/frog/magnifier.webp") center / auto 72% no-repeat,
+        linear-gradient(var(--edt-desk-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(90deg, var(--edt-desk-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+        var(--edt-teal-50);
+}
+#page-site-index .coursebox .info {
+    padding: 14px 16px 0;
+}
+#page-site-index .coursebox .coursename {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 800;
+    line-height: 1.3;
+}
+#page-site-index .coursebox .coursename a {
+    color: var(--edt-ink) !important;
+    text-decoration: none !important;
+}
+#page-site-index .coursebox .coursename a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+#page-site-index .coursebox .summary {
+    margin: 0;
+    padding: 6px 16px 16px;
+    color: var(--edt-muted);
+    font-size: .88rem;
+    line-height: 1.5;
+}
+#page-site-index .coursebox .summary .no-overflow {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+#page-site-index .coursebox .summary p {
+    display: inline;
+    margin: 0;
+}
+#page-site-index .coursebox .teachers,
+#page-site-index .coursebox .moreinfo,
+#page-site-index .coursebox .enrolmenticons {
+    display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    #page-site-index .coursebox { transition: none; }
+    #page-site-index .coursebox:hover { transform: none; }
+}
+
+/* Trang hoạt động / trang một phần (cũ, giữ để không đổi ở chế độ tối). */
 html[data-bs-theme="dark"] body .drawer-left {
-    background-color: rgba(16, 15, 62, .78) !important;
-}
-html[data-bs-theme="dark"] body .drawer-right {
-    background-color: transparent !important;
-}
-html[data-bs-theme="dark"] body.path-mod #region-main,
-html[data-bs-theme="dark"] body[id^="page-course-view-section-"] #region-main {
-    box-shadow: none;
+    background-color: #14134a !important;
 }
 
 /* Ô tiến độ dưới nút "Bắt đầu học": một hàng chip nhỏ thay cho 4 ô to. */
@@ -3160,4 +3332,16 @@ html[data-bs-theme="dark"] .stickyfooter:has(.course-linear-navigation) {
 }
 .edtech-board .edtech-empty .edtech-btn {
     width: 100%;
+}
+
+/* Chế độ tối: thẻ hoạt động và dải điều kiện mở bài cùng tông xanh đêm (không xám Bootstrap). */
+html[data-bs-theme="dark"] .activity-item,
+html[data-bs-theme="dark"] .activity-item.activityinline {
+    background-color: #24235c !important;
+    border-color: var(--edt-board-line) !important;
+}
+html[data-bs-theme="dark"] .activity-item .availabilityinfo,
+html[data-bs-theme="dark"] .activity-item .activity-altcontent + .availabilityinfo,
+html[data-bs-theme="dark"] .section-item .availabilityinfo {
+    background-color: rgba(255, 255, 255, .05) !important;
 }

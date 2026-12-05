@@ -585,3 +585,13 @@ Toàn bộ nằm trong `06_TaiNguyenChung/`. Đọc `06_TaiNguyenChung/README.md
 - ⚠️ Hạn chế: Dribbble và Behance chỉ đọc được tiêu đề và danh sách, không xem được hình ảnh chi tiết. FreeFrontend chỉ đọc được khoảng 60% trang chính. Refero chỉ xem trang chủ (nội dung chi tiết cần đăng nhập).
 - ✅ Bổ sung 2026-12-04 (lượt 2): đo màu canva.com bằng script; chụp và xem ảnh 1440px của Lightspark, Gumloop, lucianLabs, Cofounder, Godly (canva.com/education bị Cloudflare chặn khi chụp headless).
 - 🔁 Cần cập nhật định kỳ: giá các gói và xu hướng Site of the Day thay đổi liên tục.
+
+## 6f. Áp concept "Bàn làm việc Canva" vào Moodle (2026-12-06)
+
+- Nền toàn site là **mặt bàn** `#E8F2F4` (xanh Canva rất nhạt) + lưới ô 24px `rgba(0,113,120,.075)`. Bản tối: `#100F3E` + lưới trắng 4%.
+- Nội dung chính đặt trên **"trang" trắng** viền 1px `#D3E3E7`, bo 12px, bóng rất nhẹ (trang hoạt động, trang một phần, trang chủ, báo cáo, quản trị).
+  Không áp cho trang khoá (đã có thẻ từng phần / ếch Tếch), bảng điều khiển (đã là khối) và các trang riêng `local/edtech`.
+- Thanh trên trắng + **vạch gradient EdTech 3px** ở mép trên (gradient chỉ dùng cho viền, đúng quy tắc §6).
+- Bỏ nền "vệt màu + lưới chấm" của bản trước: đó là dấu hiệu AI ở §6c.
+- Trang chủ Moodle: danh sách khoá thành lưới thẻ (ảnh 16:9, tên, mô tả 3 dòng); ẩn danh sách giáo viên dài; khoá chưa có ảnh dùng ếch cầm kính lúp trên nền lưới.
+- Bẫy Moodle: `.d-flex` của Bootstrap có `!important`; CSS theme sau khi xoá cache phục vụ bản cũ vài giây (tải lại lần 2 mới thấy).
