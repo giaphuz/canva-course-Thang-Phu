@@ -386,19 +386,7 @@ html[data-edtech-hero] .page-context-header {
     color: #fff;
     isolation: isolate;
 }
-.edt-banner::after {
-    /* Khung chọn của Canva: góc trang trí mảnh, gợi "đang thiết kế". */
-    content: "";
-    position: absolute;
-    top: 22px;
-    right: 22px;
-    width: 120px;
-    height: 120px;
-    border: 1.5px dashed rgba(255, 255, 255, .28);
-    border-radius: 18px;
-    transform: rotate(8deg);
-    z-index: -1;
-}
+
 .edt-banner__body {
     padding: clamp(22px, 4cqi, 36px);
 }
@@ -709,7 +697,6 @@ html[data-edtech-hero] .page-context-header {
 }
 .edt-part.is-current {
     border-color: var(--edt-teal);
-    box-shadow: 0 0 0 4px rgba(0, 196, 204, .14);
 }
 .edt-part__head {
     display: flex;
@@ -952,9 +939,6 @@ a.edt-row__link:hover {
     }
     .edt-banner__body {
         padding-top: 8px;
-    }
-    .edt-banner::after {
-        display: none;
     }
     .edt-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3331,8 +3315,7 @@ html body .edtech-card.edtech-streak {
 /* "Trang" trắng cho nội dung chính (trang bài, trang phần, trang chủ, báo cáo, quản trị).
    Không áp cho trang khoá (đã có giao diện riêng), bảng điều khiển (đã là khối) và trang riêng local/edtech. */
 body:is(.path-mod, .pagelayout-frontpage, .pagelayout-standard, .pagelayout-report, .pagelayout-admin,
-        .pagelayout-incourse):not([id^="page-local-edtech-"]) #region-main,
-body[id^="page-course-view-section-"] #region-main {
+        .pagelayout-incourse):not([id^="page-local-edtech-"]):not([id^="page-course-view-section-"]) #region-main {
     padding: 28px 32px;
     border: 2px solid var(--edt-line);
     border-radius: 20px;
@@ -3340,8 +3323,7 @@ body[id^="page-course-view-section-"] #region-main {
 }
 @media (max-width: 575.98px) {
     body:is(.path-mod, .pagelayout-frontpage, .pagelayout-standard, .pagelayout-report, .pagelayout-admin,
-            .pagelayout-incourse):not([id^="page-local-edtech-"]) #region-main,
-    body[id^="page-course-view-section-"] #region-main {
+            .pagelayout-incourse):not([id^="page-local-edtech-"]) #region-main {
         padding: 0;
         border: 0;
         background-color: transparent !important;
@@ -3571,4 +3553,83 @@ html[data-bs-theme="dark"] .stickyfooter:has(.course-linear-navigation) {
 }
 .edtech-board .edtech-empty .edtech-btn {
     width: 100%;
+}
+
+/* ---------- Sửa lỗi + làm thoáng (v3.1) ---------- */
+
+/* Trang khoá: nội dung Moodle bị ẩn nên mục lục tự tô phần cuối cùng ("Tài nguyên…"). Bỏ tô ở trang này. */
+html[data-edtech-hero] body .courseindex .pageitem,
+html[data-edtech-hero] body .courseindex .courseindex-section-title.pageitem,
+html[data-edtech-hero] body .courseindex .courseindex-item.pageitem {
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+html[data-edtech-hero] body .courseindex .pageitem a,
+html[data-edtech-hero] body .courseindex .pageitem .courseindex-link {
+    color: var(--edt-ink) !important;
+}
+
+/* Banner: tên khoá ngắn + dòng phụ. */
+.edt-banner__title {
+    margin-bottom: 4px;
+    font-size: clamp(1.7rem, 4cqi, 2.4rem);
+}
+.edt-banner__sub {
+    max-width: 440px;
+    margin: 0 0 22px;
+    color: rgba(255, 255, 255, .82);
+    font-size: 1rem;
+    line-height: 1.45;
+}
+.edt-roadmap {
+    margin-top: 28px;
+}
+.edt-row__link {
+    padding: 10px 10px;
+}
+.edt-rows {
+    display: grid;
+    gap: 2px;
+}
+
+/* Chân trang chỉ nằm trong cột giữa (màn rộng không lấn xuống dưới mục lục). */
+.limitedwidth #page.drawers > #footnote {
+    max-width: 830px;
+    margin-right: auto;
+    margin-left: auto;
+}
+/* Trong khoá học: chân trang gọn một dòng bản quyền (đỡ lặp chữ ở mọi bài). */
+body:is(.path-course, .path-mod) .edtech-footer > div {
+    display: none;
+}
+body:is(.path-course, .path-mod) .edtech-footer {
+    display: block;
+    padding-top: 8px;
+}
+body:is(.path-course, .path-mod) .edtech-footer__copy {
+    margin: 0;
+    border-top: 0;
+    text-align: center;
+}
+
+/* Nút Trước / Tiếp theo: một dòng, đệm đều, mũi tên sát chữ. */
+.stickyfooter .course-linear-navigation .course-linear-navigation-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px !important;
+    width: auto;
+    min-height: 44px;
+    padding: 0 20px !important;
+    white-space: nowrap;
+}
+
+/* Cột phải: bớt chữ phụ. */
+.edtech-streak .edtech-streak__today:empty {
+    display: none;
+}
+
+/* Trang khoá phía học viên: tiến độ đã có trong banner, ẩn khối "Tiến độ hoàn thành" (giáo viên vẫn thấy). */
+html[data-edtech-hero] .block_completion_progress,
+html[data-edtech-student] .block_completion_progress {
+    display: none !important;
 }

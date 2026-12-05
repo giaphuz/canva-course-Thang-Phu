@@ -166,8 +166,14 @@ class hook_callbacks {
         if (self::skip()) {
             return;
         }
+        global $PAGE, $USER;
         if (self::is_hero_page()) {
             $hook->add_attribute('data-edtech-hero', '1');
+        }
+        // Học viên trong khoá chính: để CSS ẩn những khối chỉ dành cho giáo viên (vd. "Tiến độ hoàn thành").
+        if (isloggedin() && !isguestuser() && !empty($PAGE->course->id) && (int) $PAGE->course->id === util::courseid()
+                && util::is_student((int) $USER->id)) {
+            $hook->add_attribute('data-edtech-student', '1');
         }
         $prefs = self::prefs();
         if (!empty($prefs['reducemotion'])) {

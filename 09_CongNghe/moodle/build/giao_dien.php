@@ -1,6 +1,6 @@
 <?php
 // Cài đặt giao diện trang khoá Canva (đợt "gọn gàng", 12/2026):
-//   - Ẩn khối Level Up XP ("Cấp độ thiết kế") trên trang khoá: cột phải đã có chuỗi ngày, sao, huy hiệu, bảng xếp hạng,
+//   - Ẩn khối Level Up XP ("Cấp độ thiết kế") trên trang khoá và trang từng phần: cột phải đã có chuỗi ngày, sao, huy hiệu, bảng xếp hạng,
 //     thêm khối XP là hai hệ điểm song song, học viên rối. Plugin vẫn cài, XP vẫn tính ngầm, bật lại được.
 //
 //   C:\wamp64\bin\php\php8.3.28\php.exe 09_CongNghe/moodle/build/giao_dien.php          (ẩn)
@@ -15,10 +15,11 @@ $courseid = 5;
 $show = in_array('--hien', $argv ?? [], true);
 $course = get_course($courseid);
 $context = context_course::instance($courseid);
-$pagetype = 'course-view-' . $course->format;
+$pagetypes = ['course-view-' . $course->format, 'course-view-section-' . $course->format];
 
 $blocks = $DB->get_records('block_instances', ['blockname' => 'xp', 'parentcontextid' => $context->id]);
 foreach ($blocks as $b) {
+  foreach ($pagetypes as $pagetype) {
     $pos = $DB->get_record('block_positions', ['blockinstanceid' => $b->id, 'contextid' => $context->id,
         'pagetype' => $pagetype, 'subpage' => '']);
     if ($pos) {
@@ -29,6 +30,7 @@ foreach ($blocks as $b) {
             'region' => $b->defaultregion, 'weight' => $b->defaultweight]);
     }
     mtrace(($show ? 'Hiện' : 'Ẩn') . " khối XP #{$b->id} trên {$pagetype}.");
+  }
 }
 if (!$blocks) {
     mtrace('Khoá không có khối XP.');

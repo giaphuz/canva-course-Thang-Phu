@@ -101,11 +101,13 @@ Liên kết chỉ dùng được trong <strong>10 phút</strong>. Nếu bạn kh
         'togglemessagemenu' => 'Mở/đóng ngăn tin nhắn',
     ],
     'availability_completion' => [
-        'requires_complete' => 'Hoạt động <strong>{$a}</strong> đã hoàn thành',
+        'requires_complete' => '<strong>{$a}</strong>',
         'requires_not_complete_pass' => 'Hoạt động <strong>{$a}</strong> chưa hoàn thành nhưng đã đạt',
         'requires_not_complete_fail' => 'Hoạt động <strong>{$a}</strong> chưa hoàn thành và chưa đạt',
-        'requires_previous_complete' => '<strong>Hoạt động ngay trước</strong> đã hoàn thành',
+        'requires_previous_complete' => '<strong>hoạt động ngay trước</strong>',
     ],
+    // Câu điều kiện mở bài ngắn lại: "Mở khi xong: ① Chào bạn!…" thay cho "Không hiện hữu trừ khi: Hoạt động … đã hoàn thành".
+    'availability' => ['list_root_and' => 'Mở khi xong:', 'list_root_or' => 'Mở khi xong một trong:'],
     'availability_date' => [
         'full_from_date' => 'Từ ngày <strong>{$a}</strong>',
         'short_from' => 'Mở từ <strong>{$a}</strong>',

@@ -87,14 +87,12 @@ class sectionnav {
         $html = '<div class="course-linear-navigation-footer-content d-flex w-100 align-items-center px-2 px-sm-0 edtech-secnav">';
         if ($prev) {
             $html .= '<a href="' . s($url($prev)) . '" class="course-linear-navigation-link text-decoration-none d-inline-flex align-items-center gap-1" title="' . s($name($prev)) . '">'
-                . '<span aria-hidden="true">←</span><span class="edtech-secnav__label">Trước<span class="edtech-secnav__name">'
-                . s($name($prev)) . '</span></span></a>';
+                . '<span aria-hidden="true">←</span><span>Trước</span></a>';
         }
         $html .= '<div class="d-flex align-items-center gap-4 ms-auto" data-for="course-linear-navigation-footer">';
         if ($next) {
             $html .= '<a href="' . s($url($next)) . '" class="course-linear-navigation-link text-decoration-none d-inline-flex align-items-center gap-1 ms-auto" title="' . s($name($next)) . '">'
-                . '<span class="edtech-secnav__label">Tiếp theo<span class="edtech-secnav__name">' . s($name($next)) . '</span></span>'
-                . '<span aria-hidden="true">→</span></a>';
+                . '<span>Tiếp theo</span><span aria-hidden="true">→</span></a>';
         } else {
             $html .= '<a href="' . s((new \moodle_url('/course/view.php', ['id' => $course->id]))->out(false)) . '" class="course-linear-navigation-link text-decoration-none d-inline-flex align-items-center gap-1 ms-auto">'
                 . s(get_string('backtocourse')) . '</a>';

@@ -5,6 +5,7 @@
 }}
 <div class="edtech-hub" data-region="edtech-hub">
     {{#isstudent}}
+    {{#due}}
     <section class="edtech-card edtech-review" data-region="edtech-review" data-initial="{{initialjson}}" aria-labelledby="edtech-review-title">
         <header class="edtech-card__head">
             <h3 id="edtech-review-title">Ôn tập nhanh</h3>
@@ -14,6 +15,7 @@
             <p class="edtech-muted">Đang tải câu hỏi…</p>
         </div>
     </section>
+    {{/due}}
 
     <section class="edtech-card edtech-streak" aria-labelledby="edtech-streak-title">
         <h3 id="edtech-streak-title" class="visually-hidden">Chuỗi ngày học</h3>
@@ -42,7 +44,7 @@
         <button type="button" class="edtech-btn edtech-btn--soft edtech-btn--block" data-action="edtech-buyfreeze" title="Thẻ bảo vệ tự dùng khi bạn lỡ một ngày"{{^canbuy}} aria-disabled="true"{{/canbuy}}>
             Đổi thẻ bảo vệ · {{summary.freezeprice}} ⭐
         </button>
-        <p class="edtech-note" data-region="edtech-freeze-note">{{#freezefull}}Đang giữ tối đa {{summary.maxfreezes}} thẻ.{{/freezefull}}{{^freezefull}}{{#needsfreeze}}Còn thiếu {{needsfreeze}} sao.{{/needsfreeze}}{{/freezefull}}</p>
+        <p class="edtech-note visually-hidden" data-region="edtech-freeze-note">{{#freezefull}}Đang giữ tối đa {{summary.maxfreezes}} thẻ.{{/freezefull}}{{^freezefull}}{{#needsfreeze}}Còn thiếu {{needsfreeze}} sao.{{/needsfreeze}}{{/freezefull}}</p>
     </section>
 
     <section class="edtech-card edtech-badgebox" aria-labelledby="edtech-badges-title">
@@ -55,8 +57,7 @@
             {{#badges}}<li><a href="{{url}}" title="{{name}}"><img src="{{image}}" alt="{{name}}" width="44" height="44" loading="lazy"></a></li>{{/badges}}
         </ul>
         {{/hasbadges}}
-        {{^hasbadges}}<p class="edtech-muted">Xong bài: sao bạc. Xong module: huy hiệu vàng.</p>{{/hasbadges}}
-        <a class="edtech-link" href="{{profileurl}}">Trang thành tích của bạn →</a>
+        <a class="edtech-link" href="{{profileurl}}">Xem thành tích →</a>
     </section>
     {{/isstudent}}
 
@@ -68,7 +69,7 @@
         {{#nopath}}
         <div class="edtech-empty">
             <img src="{{frog}}" alt="" width="64" height="64">
-            <p>Chọn lộ trình để vào bảng xếp hạng.</p>
+            <p>Chọn lộ trình để vào bảng.</p>
             {{#pathchoiceurl}}<a class="edtech-btn edtech-btn--soft" href="{{pathchoiceurl}}">Chọn lộ trình</a>{{/pathchoiceurl}}
         </div>
         {{/nopath}}

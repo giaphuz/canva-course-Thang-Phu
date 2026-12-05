@@ -10,13 +10,12 @@
 
     <div class="edt-banner">
         <div class="edt-banner__body">
-            <p class="edt-banner__eyebrow">Khoá học · CLB EdTech Bách Khoa</p>
-            <h2 class="edt-banner__title">{{coursename}}</h2>
-            <ul class="edt-banner__facts">{{#facts}}<li>{{text}}</li>{{/facts}}</ul>
+            <h2 class="edt-banner__title">{{coursetitle}}</h2>
+            {{#coursesub}}<p class="edt-banner__sub">{{coursesub}}</p>{{/coursesub}}
 
             <div class="edt-banner__progress" aria-label="Tiến độ {{percent}}%">
                 <span class="edt-bar edt-bar--light"><span style="width: {{percent}}%"></span></span>
-                <span class="edt-banner__pct"><b>{{percent}}%</b> · {{done}}/{{total}} hoạt động</span>
+                <span class="edt-banner__pct"><b>{{percent}}%</b> hoàn thành</span>
             </div>
 
             {{#hasnext}}
@@ -41,17 +40,10 @@
         </div>
     </div>
 
-    <ul class="edt-stats" aria-label="Thành tích của bạn">
-        <li class="edt-stat edt-stat--teal"><span class="edt-stat__icon" aria-hidden="true">📘</span><span><b>{{done}}</b><small>đã xong</small></span></li>
-        <li class="edt-stat edt-stat--flame"><span class="edt-stat__icon" aria-hidden="true">🔥</span><span><b data-region="edtech-streak">{{summary.streak}}</b><small>ngày liên tiếp</small></span></li>
-        <li class="edt-stat edt-stat--gold"><span class="edt-stat__icon" aria-hidden="true">⭐</span><span><b data-region="edtech-stars">{{summary.stars}}</b><small>sao</small></span></li>
-        <li class="edt-stat edt-stat--violet"><span class="edt-stat__icon" aria-hidden="true">🧠</span><span><b>{{due}}</b><small>câu cần ôn</small></span></li>
-    </ul>
 
     <div class="edt-roadmap">
         <div class="edt-roadmap__head">
             <h3>Lộ trình khoá học</h3>
-            <button type="button" class="edt-linkbtn" data-action="edtech-open-index">Mở mục lục</button>
         </div>
 
         {{#map}}
@@ -70,18 +62,15 @@
             </summary>
 
             <div class="edt-part__body">
-                {{#locked}}<p class="edt-part__hint">Mở khi bạn học xong phần trước. Xem trước các bài bên dưới.</p>{{/locked}}
+                {{#locked}}<p class="edt-part__hint">Mở khi bạn học xong phần trước.</p>{{/locked}}
                 {{#groups}}
                 {{#hastitle}}<p class="edt-lesson">{{title}}</p>{{/hastitle}}
                 <ol class="edt-rows">
                     {{#items}}
                     <li class="edt-row edt-row--{{kind}}{{#complete}} is-done{{/complete}}{{#current}} is-current{{/current}}{{#locked}} is-locked{{/locked}}">
                         {{#url}}<a class="edt-row__link" href="{{url}}">{{/url}}{{^url}}<span class="edt-row__link">{{/url}}
-                            <span class="edt-row__icon" aria-hidden="true"><img src="{{icon}}" alt="" width="20" height="20"></span>
-                            <span class="edt-row__text">
-                                <b>{{name}}</b>
-                                <small><i class="edt-dot" aria-hidden="true"></i>{{label}}</small>
-                            </span>
+                            <span class="edt-row__icon" title="{{label}}"><img src="{{icon}}" alt="{{label}}" width="20" height="20"></span>
+                            <span class="edt-row__text"><b>{{name}}</b></span>
                             <span class="edt-row__state">
                                 {{#complete}}<span class="edt-pill edt-pill--green">Đã xong</span>{{/complete}}
                                 {{^complete}}{{#current}}<span class="edt-pill edt-pill--teal">Học tiếp</span>{{/current}}{{#locked}}<span class="edt-row__lock" aria-label="Chưa mở">🔒</span>{{/locked}}{{/complete}}
@@ -91,11 +80,8 @@
                     {{/items}}
                 </ol>
                 {{/groups}}
-                <a class="edt-part__open" href="{{url}}">Mở trang của phần này →</a>
             </div>
         </details>
         {{/map}}
-
-        <button type="button" class="edt-linkbtn edt-roadmap__all" data-action="edtech-showall" aria-expanded="false">Xem toàn bộ nội dung khoá ở trang này</button>
     </div>
 </section>

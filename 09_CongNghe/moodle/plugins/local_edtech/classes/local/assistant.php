@@ -133,41 +133,39 @@ class assistant {
         $lines = [];
         if ($isnew) {
             $lines[] = ['pose' => 'wave', 'pointer' => true,
-                'text' => "Chào <b>{$name}</b>! Mình là <b>Ếch Tếch</b>, bạn đồng hành của khoá Canva. "
-                    . 'Bấm <b>Bắt đầu học</b> để vào phần <b>Mở đầu khoá học</b> nhé.'];
+                'text' => "Chào <b>{$name}</b>! Mình là <b>Ếch Tếch</b>. Bấm <b>Bắt đầu học</b> nhé!"];
         } else if ($next) {
             $lines[] = ['pose' => 'book', 'pointer' => false,
-                'text' => "Chào mừng trở lại, <b>{$name}</b>! Bài tiếp theo: <b>" . format_string($next->name) . '</b>.'];
+                'text' => "Chào <b>{$name}</b>! Học tiếp bài đang dở nhé."];
         } else {
             $lines[] = ['pose' => 'cheer', 'pointer' => false,
-                'text' => "Bạn đã học hết phần đang mở rồi, <b>{$name}</b>! Module 1 sẽ mở sớm. Trong lúc chờ, ghé <b>Phòng tranh</b> khoe sản phẩm nhé."];
+                'text' => "Xong hết phần đang mở rồi, <b>{$name}</b>! Ghé <b>Phòng tranh</b> khoe sản phẩm nhé."];
         }
         if ($rank > 0 && $rank <= 3 && $summary['streak'] > 0) {
             $lines[] = ['pose' => 'cheer', 'pointer' => false,
-                'text' => "Chúc mừng! Bạn đang đứng <b>hạng {$rank}</b> bảng " . util::path_label($st->path) . '. Giữ chuỗi để không bị vượt nhé!'];
+                'text' => "Bạn đang <b>hạng {$rank}</b>. Giữ chuỗi nhé!"];
         }
         if ($due > 0) {
             $lines[] = ['pose' => 'magnifier', 'pointer' => false,
-                'text' => "Có <b>{$due} câu</b> đến lúc ôn lại. Làm ở ô <b>Ôn tập nhanh</b> bên phải, chỉ mất một phút."];
+                'text' => "Có <b>{$due} câu</b> cần ôn ở cột phải."];
         }
         if (!$isnew && !$st->path) {
             $lines[] = ['pose' => 'megaphone', 'pointer' => false,
-                'text' => 'Bạn chưa chọn lộ trình. Vào <b>Mở đầu khoá học › Chọn lộ trình</b> để có mục tiêu mỗi ngày và vào bảng xếp hạng.'];
+                'text' => 'Chọn <b>lộ trình</b> để có mục tiêu mỗi ngày nhé.'];
         }
         if (!$isnew && $summary['needseconds'] > 0) {
             if ($summary['earnedtoday']) {
                 $lines[] = ['pose' => 'cheer', 'pointer' => false,
-                    'text' => "Hôm nay đã giữ chuỗi 🔥 <b>{$summary['streak']} ngày</b>. Học thêm là cộng điểm cho ngày mai đấy!"];
+                    'text' => "Đã giữ chuỗi 🔥 <b>{$summary['streak']} ngày</b>!"];
             } else {
                 $left = max(1, $summary['needminutes'] - $summary['todayminutes']);
                 $lines[] = ['pose' => 'book', 'pointer' => false,
-                    'text' => "Hôm nay bạn học <b>{$summary['todayminutes']}/{$summary['needminutes']} phút</b>. "
-                        . "Thêm <b>{$left} phút</b> nữa để giữ chuỗi 🔥."];
+                    'text' => "Thêm <b>{$left} phút</b> nữa để giữ chuỗi 🔥."];
             }
         }
         if ($next && $next->modname === 'quiz') {
             $lines[] = ['pose' => 'letter', 'pointer' => false,
-                'text' => 'Bài kiểm tra nhanh đang chờ: <b>' . format_string($next->name) . '</b>. Đúng ngay lần đầu được cộng sao ⭐.'];
+                'text' => 'Đúng ngay lần đầu được cộng sao ⭐.'];
         }
 
         $modules = count(array_filter($map, fn($m) => strpos($m['kicker'], 'Module') === 0));
@@ -178,7 +176,9 @@ class assistant {
             }
         }
         return [
-            'coursename' => format_string($course->fullname, true, ['context' => \context_course::instance($course->id)]),
+            'coursename' => $fullname = format_string($course->fullname, true, ['context' => \context_course::instance($course->id)]),
+            'coursetitle' => trim(explode(':', $fullname, 2)[0]),
+            'coursesub' => strpos($fullname, ':') !== false ? trim(explode(':', $fullname, 2)[1]) : '',
             'facts' => array_values(array_filter([
                 ['text' => 'Miễn phí'],
                 $modules ? ['text' => $modules . ' module'] : null,
