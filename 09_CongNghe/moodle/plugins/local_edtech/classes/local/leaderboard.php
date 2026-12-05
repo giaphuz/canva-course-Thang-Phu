@@ -87,7 +87,7 @@ class leaderboard {
                 'freezesused' => (int) $row->freezesused,
                 'isme' => $isme,
                 'top3' => $row->rank <= 3,
-                'medal' => ['1' => '🥇', '2' => '🥈', '3' => '🥉'][(string) $row->rank] ?? '',
+                'medal' => $row->rank <= 3,
             ];
             if ($row->rank <= $limit) {
                 $out[] = $item;

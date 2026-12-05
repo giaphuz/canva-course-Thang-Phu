@@ -439,8 +439,8 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
         if (chip) { chip.textContent = p.due + ' câu đến hạn'; }
         if (!p.hascard) {
             body.innerHTML = p.total
-                ? '<div class="edtech-empty is-done"><span aria-hidden="true">🎉</span><p>Hết câu cần ôn rồi! ' + esc(p.nextdue || '') + '</p></div>'
-                : '<div class="edtech-empty"><span aria-hidden="true">🧠</span><p>Câu hỏi từ <b>bài kiểm tra nhanh</b> sẽ về đây để bạn ôn.</p></div>';
+                ? '<div class="edtech-empty is-done"><i class="edt-i3d edt-i3d--dau-tick edt-i3d--lg" aria-hidden="true"></i><p>Hết câu cần ôn rồi! ' + esc(p.nextdue || '') + '</p></div>'
+                : '<div class="edtech-empty"><i class="edt-i3d edt-i3d--bong-den edt-i3d--lg" aria-hidden="true"></i><p>Câu hỏi từ <b>bài kiểm tra nhanh</b> sẽ về đây để bạn ôn.</p></div>';
             return;
         }
         var c = p.card;

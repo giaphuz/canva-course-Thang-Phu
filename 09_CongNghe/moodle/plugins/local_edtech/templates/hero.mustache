@@ -49,7 +49,7 @@
         {{#map}}
         <details class="edt-part{{#locked}} is-locked{{/locked}}{{#complete}} is-done{{/complete}}{{#current}} is-current{{/current}}"{{#expanded}} open{{/expanded}}>
             <summary class="edt-part__head">
-                <span class="edt-part__badge" aria-hidden="true">{{#locked}}🔒{{/locked}}{{^locked}}{{#complete}}✓{{/complete}}{{^complete}}{{badge}}{{/complete}}{{/locked}}</span>
+                <span class="edt-part__badge" aria-hidden="true">{{#locked}}<i class="edt-i3d edt-i3d--khoa" aria-hidden="true"></i>{{/locked}}{{^locked}}{{#complete}}✓{{/complete}}{{^complete}}{{badge}}{{/complete}}{{/locked}}</span>
                 <span class="edt-part__name">
                     <small>{{kicker}}</small>
                     <b>{{title}}</b>
@@ -73,7 +73,7 @@
                             <span class="edt-row__text"><b>{{name}}</b></span>
                             <span class="edt-row__state">
                                 {{#complete}}<span class="edt-pill edt-pill--green">Đã xong</span>{{/complete}}
-                                {{^complete}}{{#current}}<span class="edt-pill edt-pill--teal">Học tiếp</span>{{/current}}{{#locked}}<span class="edt-row__lock" aria-label="Chưa mở">🔒</span>{{/locked}}{{/complete}}
+                                {{^complete}}{{#current}}<span class="edt-pill edt-pill--teal">Học tiếp</span>{{/current}}{{#locked}}<span class="edt-row__lock" aria-label="Chưa mở"><i class="edt-i3d edt-i3d--khoa" aria-hidden="true"></i></span>{{/locked}}{{/complete}}
                             </span>
                         {{#url}}</a>{{/url}}{{^url}}</span>{{/url}}
                     </li>

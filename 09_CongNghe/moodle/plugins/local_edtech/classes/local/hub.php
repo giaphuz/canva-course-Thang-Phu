@@ -45,7 +45,7 @@ class hub {
             foreach (array_slice($issued, 0, 8) as $b) {
                 $badges[] = [
                     'name' => format_string($b->name),
-                    'image' => \moodle_url::make_pluginfile_url($context->id, 'badges', 'badgeimage', $b->id, '/', 'f2', false)->out(false),
+                    'image' => \moodle_url::make_pluginfile_url($context->id, 'badges', 'badgeimage', $b->id, '/', 'f2', false)->out(false) . '?v=2',
                     'url' => (new \moodle_url('/badges/badge.php', ['hash' => $b->uniquehash]))->out(false),
                 ];
             }

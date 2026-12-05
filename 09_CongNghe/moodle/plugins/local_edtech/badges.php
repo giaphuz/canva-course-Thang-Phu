@@ -63,7 +63,7 @@ foreach ($DB->get_records_select('badge', 'courseid = ? AND status IN (1, 3)', [
     $groups[$key]['items'][] = [
         'name' => $short,
         'how' => $how,
-        'image' => moodle_url::make_pluginfile_url($context->id, 'badges', 'badgeimage', $b->id, '/', 'f1', false)->out(false),
+        'image' => moodle_url::make_pluginfile_url($context->id, 'badges', 'badgeimage', $b->id, '/', 'f1', false)->out(false) . '?v=2',
         'earned' => (bool) $got,
         'date' => $got ? userdate($got->dateissued, get_string('strftimedatefullshort', 'langconfig')) : '',
         'url' => $got ? (new moodle_url('/badges/badge.php', ['hash' => $got->uniquehash]))->out(false) : '',

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>EdTech badge v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=block" rel="stylesheet">
+<style>
+  /* Huy hiệu v2 (12/2026), 512x512 nền trong suốt, phong cách thành tích Duolingo: khối 3D có cạnh dưới đậm,
+     ruy băng tên ở dưới, biểu tượng 3D (3dicons, CC0) hoặc ếch Tếch ở giữa.
+     Hash JSON: {"kind":"silver|gold|done|best","label":"BÀI 1.2","icon":"loa"|"frog":"frog-book.png"} */
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 512px; height: 512px; background: transparent; overflow: hidden; font-family: "Nunito", sans-serif; }
+  .wrap { position: relative; width: 512px; height: 512px; }
+  svg.shape { position: absolute; inset: 0; width: 512px; height: 512px; overflow: visible; }
+  .emblem { position: absolute; left: 50%; top: 236px; translate: -50% -50%; filter: drop-shadow(0 10px 10px rgba(16, 15, 62, .28)); }
+  .emblem.icon { width: 210px; height: 210px; object-fit: contain; }
+  .emblem.frog { width: 236px; height: 236px; object-fit: contain; top: 226px; filter: drop-shadow(0 8px 8px rgba(80, 50, 0, .3)); }
+  .label { position: absolute; left: 50%; top: 394px; translate: -50% 0; min-width: 270px; padding: 0 34px; height: 66px;
+    display: grid; place-items: center; white-space: nowrap; font-weight: 900; font-size: 34px; letter-spacing: .04em; }
+  .label::before, .label::after { content: ""; position: absolute; top: 14px; width: 44px; height: 58px; z-index: -1; }
+  .label::before { left: -30px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 28% 50%); }
+  .label::after { right: -30px; clip-path: polygon(0 0, 100% 0, 72% 50%, 100% 100%, 0 100%); }
+  .label span { position: relative; }
+  /* Màu ruy băng theo loại */
+  .silver .label { background: linear-gradient(#2fd6dd, #00b3ba); color: #06222a; border-radius: 12px; box-shadow: 0 6px 0 #008a90; }
+  .silver .label::before, .silver .label::after { background: #00848a; }
+  .gold .label { background: linear-gradient(#7c5cff, #5a32fa); color: #fff; border-radius: 12px; box-shadow: 0 6px 0 #3f1fd0; }
+  .gold .label::before, .gold .label::after { background: #3a1cc0; }
+  .done .label { background: linear-gradient(#ffd84d, #ffc800); color: #4a3200; border-radius: 12px; box-shadow: 0 6px 0 #d9a400; }
+  .done .label::before, .done .label::after { background: #c99600; }
+  .best .label { background: linear-gradient(#ff3d63, #d50d38); color: #fff; border-radius: 12px; box-shadow: 0 6px 0 #9e0a2a; }
+  .best .label::before, .best .label::after { background: #8c0825; }
+  .spark { position: absolute; width: 34px; height: 34px; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: .95; }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+<script>
+  const P = JSON.parse(decodeURIComponent(location.hash.slice(1) || "{}"));
+  const ICON = "../../06_TaiNguyenChung/Icon3D/";
+  const FROG = "../../06_TaiNguyenChung/ThuongHieu/LinhVat/Sticker/";
+  const hex = (r, cx, cy) => { // lục giác bo góc, đỉnh nhọn ở trên
+    const pts = [...Array(6)].map((_, i) => { const a = Math.PI / 180 * (60 * i - 90); return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+    const k = 0.16; let d = "";
+    pts.forEach((p, i) => { const prev = pts[(i + 5) % 6], next = pts[(i + 1) % 6];
+      const a = [p[0] + (prev[0] - p[0]) * k, p[1] + (prev[1] - p[1]) * k], b = [p[0] + (next[0] - p[0]) * k, p[1] + (next[1] - p[1]) * k];
+      d += (i ? "L" : "M") + a.join(",") + "Q" + p.join(",") + " " + b.join(","); });
+    return d + "Z";
+  };
+  const burst = (n, r1, r2, cx, cy) => { let d = ""; for (let i = 0; i < n * 2; i++) { const r = i % 2 ? r2 : r1, a = Math.PI * i / n - Math.PI / 2;
+    d += (i ? "L" : "M") + (cx + r * Math.cos(a)).toFixed(1) + "," + (cy + r * Math.sin(a)).toFixed(1); } return d + "Z"; };
+
+  let svg = "", emblem = "";
+  const w = document.getElementById("wrap");
+  w.className = "wrap " + (P.kind || "silver");
+  if (P.kind === "gold") {
+    svg = `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE98A"/><stop offset=".55" stop-color="#FFC800"/><stop offset="1" stop-color="#F0A800"/></linearGradient>
+      <radialGradient id="gi" cx=".4" cy=".32" r=".75"><stop offset="0" stop-color="#FFF7D6"/><stop offset=".6" stop-color="#FFE27A"/><stop offset="1" stop-color="#FFCF33"/></radialGradient></defs>
+      <path d="M188 330 L150 470 L196 446 L222 492 L250 360Z" fill="#00B3BA"/><path d="M324 330 L362 470 L316 446 L290 492 L262 360Z" fill="#5A32FA"/>
+      <circle cx="256" cy="250" r="196" fill="#C98A00"/>
+      <circle cx="256" cy="236" r="196" fill="url(#g)"/>
+      <circle cx="256" cy="236" r="160" fill="url(#gi)" stroke="#FFF3B8" stroke-width="10"/>
+      <circle cx="256" cy="236" r="178" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/>`;
+    emblem = `<img class="emblem frog" src="${FROG}${P.frog}" alt="">`;
+  } else if (P.kind === "done") {
+    svg = `<defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00C4CC"/><stop offset=".55" stop-color="#2B7FF0"/><stop offset="1" stop-color="#5A32FA"/></linearGradient>
+      <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE98A"/><stop offset="1" stop-color="#F0A800"/></linearGradient></defs>
+      <circle cx="256" cy="250" r="200" fill="#B98300"/>
+      <circle cx="256" cy="236" r="200" fill="url(#rim)"/>
+      <circle cx="256" cy="236" r="172" fill="url(#t)"/>
+      <circle cx="256" cy="236" r="150" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3"/>`;
+    emblem = `<img class="emblem icon" src="${ICON}${P.icon}.png" alt="">
+      <i class="spark" style="left:118px;top:118px"></i><i class="spark" style="left:356px;top:150px;width:24px;height:24px"></i><i class="spark" style="left:372px;top:300px;width:20px;height:20px"></i>`;
+  } else if (P.kind === "best") {
+    svg = `<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE98A"/><stop offset="1" stop-color="#F0A800"/></linearGradient>
+      <radialGradient id="r" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FF6B86"/><stop offset="1" stop-color="#B80A30"/></radialGradient></defs>
+      <path d="${burst(14, 212, 176, 256, 250)}" fill="#B98300"/>
+      <path d="${burst(14, 212, 176, 256, 236)}" fill="url(#b)"/>
+      <circle cx="256" cy="236" r="150" fill="url(#r)" stroke="#FFF3B8" stroke-width="10"/>`;
+    emblem = `<img class="emblem icon" src="${ICON}${P.icon}.png" alt="" style="width:200px;height:200px">
+      <i class="spark" style="left:150px;top:140px;width:26px;height:26px"></i><i class="spark" style="left:338px;top:166px;width:20px;height:20px"></i>`;
+  } else {
+    svg = `<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7FAFC"/><stop offset=".5" stop-color="#D3DCE5"/><stop offset="1" stop-color="#AEBBC8"/></linearGradient>
+      <radialGradient id="si" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E3F7F8"/></radialGradient></defs>
+      <path d="${hex(208, 256, 252)}" fill="#8796A6"/>
+      <path d="${hex(208, 256, 236)}" fill="url(#s)"/>
+      <path d="${hex(170, 256, 236)}" fill="url(#si)" stroke="#FFFFFF" stroke-width="8"/>
+      <defs><linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9C6D2"/></linearGradient></defs><path d="${burst(5, 38, 16, 256, 62)}" fill="url(#st)" stroke="#7F8C99" stroke-width="5" stroke-linejoin="round"/>`;
+    emblem = `<img class="emblem icon" src="${ICON}${P.icon}.png" alt="">`;
+  }
+  w.innerHTML = `<svg class="shape" viewBox="0 0 512 512">${svg}</svg>${emblem}<div class="label"><span>${P.label || ""}</span></div>`;
+  window.__ready = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.complete ? 1 : new Promise(r => i.onload = i.onerror = r))]).then(() => true);
+</script>
+</body>
+</html>

@@ -300,7 +300,7 @@ function local_edtech_overview_badges(): array {
         }
         $id = $DB->get_field_sql('SELECT MIN(id) FROM {badge} WHERE courseid = ? AND ' . $DB->sql_like('name', '?'),
             [$courseid, $like]);
-        return $id ? moodle_url::make_pluginfile_url($ctx->id, 'badges', 'badgeimage', $id, '/', 'f1', false)->out(false) : '';
+        return $id ? moodle_url::make_pluginfile_url($ctx->id, 'badges', 'badgeimage', $id, '/', 'f1', false)->out(false) . '?v=2' : '';
     };
     return [
         ['img' => $img('Sao bạc%'), 'name' => 'Sao bạc', 'desc' => 'khi xong một bài học'],
