@@ -4237,3 +4237,206 @@ a.edt-badge__link:hover {
         height: 68px !important;
     }
 }
+
+/* ---------- Mục lục: bài chưa học nhạt đi một chút (85%) ---------- */
+html body .courseindex .courseindex-item:has(.completion_incomplete),
+html body .courseindex .courseindex-item:has(.completion_fail),
+html body .courseindex .courseindex-item.dimmed {
+    opacity: .85;
+}
+html body .courseindex .courseindex-item.pageitem {
+    opacity: 1;
+}
+
+/* ---------- Thông báo (alert) kiểu thẻ: bo tròn, viền 2px, có biểu tượng ---------- */
+html body #region-main .alert {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 18px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+html body #region-main .alert::before {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-size: .85rem;
+    font-weight: 900;
+}
+html body #region-main .alert-info {
+    border-color: rgba(0, 196, 204, .35);
+    background: rgba(0, 196, 204, .08);
+    color: var(--edt-ink);
+}
+html body #region-main .alert-info::before { content: "i"; background: var(--edt-teal); color: var(--edt-on-teal); }
+html body #region-main .alert-success {
+    border-color: rgba(88, 204, 2, .35);
+    background: rgba(88, 204, 2, .08);
+    color: var(--edt-ink);
+}
+html body #region-main .alert-success::before { content: "✓"; background: #58cc02; color: #fff; }
+html body #region-main .alert-warning {
+    border-color: rgba(255, 150, 0, .4);
+    background: rgba(255, 150, 0, .08);
+    color: var(--edt-ink);
+}
+html body #region-main .alert-warning::before { content: "!"; background: #ff9600; color: #fff; }
+html body #region-main .alert-danger,
+html body #region-main .alert-error {
+    border-color: rgba(255, 75, 75, .35);
+    background: rgba(255, 75, 75, .07);
+    color: var(--edt-ink);
+}
+html body #region-main .alert-danger::before,
+html body #region-main .alert-error::before { content: "×"; background: #ff4b4b; color: #fff; }
+html body #region-main .alert .btn-close,
+html body #region-main .alert .close {
+    position: static;
+    margin-left: auto;
+    padding: 4px;
+    opacity: .5;
+}
+
+/* ---------- Hộp "Điều kiện hoàn thành" ---------- */
+html body .activity-information {
+    padding: 14px 18px;
+    border: 2px solid var(--edt-line);
+    border-radius: 14px;
+    background: var(--edt-page);
+}
+html body .activity-header .activity-description {
+    margin-bottom: 0;
+}
+
+/* ---------- Lựa chọn (mod_choice): mỗi phương án là một thẻ bấm được ---------- */
+.path-mod-choice ul.choices {
+    display: grid;
+    gap: 10px;
+    margin: 8px 0 18px;
+}
+.path-mod-choice ul.choices li.option {
+    position: relative;
+    margin: 0 !important;
+}
+.path-mod-choice ul.choices li.option input[type="radio"],
+.path-mod-choice ul.choices li.option input[type="checkbox"] {
+    position: absolute;
+    top: 50%;
+    left: 18px;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 !important;
+    accent-color: var(--edt-teal-600);
+}
+.path-mod-choice ul.choices li.option label {
+    display: block;
+    margin: 0;
+    padding: 14px 18px 14px 50px;
+    border: 2px solid var(--edt-line);
+    border-bottom-width: 4px;
+    border-radius: 14px;
+    background: var(--edt-card);
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+}
+.path-mod-choice ul.choices li.option label:hover {
+    border-color: var(--edt-line-strong);
+    background: var(--edt-page);
+}
+.path-mod-choice ul.choices li.option:has(input:checked) label {
+    border-color: var(--edt-teal);
+    background: rgba(0, 196, 204, .1);
+    color: var(--edt-teal-800);
+}
+.path-mod-choice ul.choices li.clearfloat {
+    display: none;
+}
+.path-mod-choice .choices + .clearfloat + input + input + input + div,
+.path-mod-choice form .btn-primary {
+    margin-top: 4px;
+}
+
+/* ---------- Câu hỏi trắc nghiệm (quiz): khung câu, phương án dạng thẻ ---------- */
+html body .que .info {
+    border: 2px solid var(--edt-line);
+    border-radius: 14px;
+    background: var(--edt-card);
+}
+html body .que .info .qno {
+    color: var(--edt-teal-800);
+    font-weight: 900;
+}
+html body .que .formulation {
+    padding: 18px 20px;
+    border: 2px solid var(--edt-line);
+    border-radius: 16px;
+    background: var(--edt-card);
+    color: var(--edt-ink);
+}
+html body .que .qtext {
+    margin-bottom: 14px;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+html body .que .answer > div,
+html body .que .answer .r0,
+html body .que .answer .r1 {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding: 10px 14px;
+    border: 2px solid var(--edt-line);
+    border-bottom-width: 4px;
+    border-radius: 12px;
+    background: var(--edt-card);
+    transition: border-color .15s ease, background .15s ease;
+}
+html body .que .answer > div:hover {
+    border-color: var(--edt-line-strong);
+}
+html body .que .answer > div:has(input:checked) {
+    border-color: var(--edt-teal);
+    background: rgba(0, 196, 204, .1);
+}
+html body .que .answer > div.correct {
+    border-color: #58cc02;
+    background: rgba(88, 204, 2, .1);
+}
+html body .que .answer > div.incorrect {
+    border-color: #ff4b4b;
+    background: rgba(255, 75, 75, .08);
+}
+html body .que .answer input {
+    accent-color: var(--edt-teal-600);
+}
+html body .que .outcome,
+html body .que .comment {
+    border: 2px solid rgba(255, 200, 0, .45);
+    border-radius: 14px;
+    background: rgba(255, 200, 0, .1);
+    color: var(--edt-ink);
+}
+html body .que.correct .outcome { border-color: rgba(88, 204, 2, .4); background: rgba(88, 204, 2, .08); }
+html body .que.incorrect .outcome { border-color: rgba(255, 75, 75, .35); background: rgba(255, 75, 75, .06); }
+
+/* ---------- Phiếu khảo sát (mod_feedback): mỗi câu là một thẻ ---------- */
+.path-mod-feedback .feedback_itemlist .feedback-item-label,
+.path-mod-feedback #region-main .fitem {
+    margin-bottom: 12px;
+}
+.path-mod-feedback #region-main form .fitem:not(.femptylabel):not([id$="buttonar"]) {
+    padding: 14px 18px;
+    border: 2px solid var(--edt-line);
+    border-radius: 14px;
+    background: var(--edt-card);
+}

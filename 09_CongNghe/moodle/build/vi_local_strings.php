@@ -135,6 +135,8 @@ Liên kết chỉ dùng được trong <strong>10 phút</strong>. Nếu bạn kh
     'competency' => ['userplans' => 'Kế hoạch học tập'],
     'gradereport_overview' => ['gradesoverview' => 'Tổng quan điểm'],
     'report_usersessions' => ['navigationlink' => 'Phiên đăng nhập'],
+    // Bản gốc gõ sai "công đó"; viết lại ngắn, dễ hiểu.
+    'choice' => ['publishinfonever' => 'Chỉ bạn và người dạy thấy lựa chọn của bạn.'],
     'customcert' => [
         'mycertificates' => 'Chứng nhận của tôi',
         'emailstudentcertificatelinktext' => 'Xem chứng nhận',
