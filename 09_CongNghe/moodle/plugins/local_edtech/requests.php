@@ -21,6 +21,8 @@ use local_edtech\local\requests;
 require_once(__DIR__ . '/../../config.php');
 
 require_login(null, false);
+// Khai báo ngữ cảnh trước khi định dạng tên khoá (format_string cần ngữ cảnh trang).
+$PAGE->set_context(context_system::instance());
 
 $courses = requests::approver_courses();
 if (!$courses) {
@@ -118,8 +120,8 @@ if ($action === 'upload') {
         redirect($baseurl, 'File quá lớn (tối đa 5 MB).', null, \core\output\notification::NOTIFY_ERROR);
     }
     $ext = strtolower(pathinfo((string) $file['name'], PATHINFO_EXTENSION));
-    if (!in_array($ext, ['xlsx', 'xls', 'csv', 'ods'], true)) {
-        redirect($baseurl, 'Chỉ nhận file Excel (.xlsx) hoặc .csv.', null, \core\output\notification::NOTIFY_ERROR);
+    if (!in_array($ext, ['xlsx', 'csv', 'ods'], true)) {
+        redirect($baseurl, 'Chỉ nhận file Excel (.xlsx), .csv hoặc .ods. Tệp .xls (Excel cũ): mở bằng Excel rồi Lưu thành .xlsx.', null, \core\output\notification::NOTIFY_ERROR);
     }
     $tmp = make_request_directory() . '/upload.' . $ext;
     move_uploaded_file($file['tmp_name'], $tmp);
@@ -288,7 +290,7 @@ echo '<div class="edt-req__excel">'
     . html_writer::link($exporturl, '⬇ Tải Excel (' . count($rows) . ' đơn)', ['class' => 'edtech-btn edtech-btn--ghost'])
     . '<form method="post" enctype="multipart/form-data" action="' . $baseurl->out(false) . '" class="edt-req__upload">'
     . '<input type="hidden" name="sesskey" value="' . sesskey() . '"><input type="hidden" name="action" value="upload">'
-    . '<input type="file" name="decisions" accept=".xlsx,.xls,.csv,.ods" required class="form-control">'
+    . '<input type="file" name="decisions" accept=".xlsx,.csv,.ods" required class="form-control">'
     . '<button class="edtech-btn edtech-btn--primary" type="submit">⬆ Tải lên và xem trước</button></form></div>';
 
 if (!$rows) {
