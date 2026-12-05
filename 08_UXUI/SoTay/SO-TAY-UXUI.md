@@ -595,3 +595,43 @@ Toàn bộ nằm trong `06_TaiNguyenChung/`. Đọc `06_TaiNguyenChung/README.md
 - Bỏ nền "vệt màu + lưới chấm" của bản trước: đó là dấu hiệu AI ở §6c.
 - Trang chủ Moodle: danh sách khoá thành lưới thẻ (ảnh 16:9, tên, mô tả 3 dòng); ẩn danh sách giáo viên dài; khoá chưa có ảnh dùng ếch cầm kính lúp trên nền lưới.
 - Bẫy Moodle: `.d-flex` của Bootstrap có `!important`; CSS theme sau khi xoá cache phục vụ bản cũ vài giây (tải lại lần 2 mới thấy).
+
+## 6g. Mẫu Gendemy (gendemyedu.com) — số đo thật, 2026-12-06
+
+Người dùng chọn Gendemy làm mẫu: một **nền tảng chứa khoá học**, không phải trang một khoá. Đo bằng JS trên trang đã đăng nhập (/courses, /course/<id>, /course/<id>/learn, /performance).
+
+- **Khung:** thanh biểu tượng 80px nền trắng · cột danh mục 256px nền `#F9FAFB` viền phải 1px `#E5E7EB` (ô tìm 37px bo 8px; mục 40px bo 12px, chữ 13px/500 `#4B5563`, mục chọn nền xám nhạt) · nội dung nền `#F9FAFB` 50%, đệm 32px.
+- **Màu:** chữ/nút chính navy `#18186B`; nhấn xanh `#3E7EFF`; xanh ngọc `#61D2E5` cho thanh tiến độ; nhãn chủ đề nền `#DCE8FF` chữ navy bo 6px 12px/700. Nền gần trắng, **màu đến từ banner/ảnh bìa/linh vật**, không từ hoa văn nền.
+- **Thẻ:** trắng, viền 1px `#F3F4F6`, bo 12px (thẻ khoá) – 16px (khối thông tin) – 24px (banner), bóng `0 1px 2px rgba(0,0,0,.05)`; banner có bóng `0 10px 15px rgba(0,0,0,.1)`.
+- **Chữ:** Poppins (họ dùng FzPoppins). H1 trang khoá 30px/900; tiêu đề mục 16–18px/700–900 navy; tên thẻ khoá 15px/700 cắt 2 dòng; chip 12px/700.
+- **Nút:** chính navy, chữ trắng 12px/700, bo 8px, cao 34px; chip lọc bo tròn viền xám.
+- **Danh mục khoá (/courses):** banner bo 24px (ảnh minh hoạ + linh vật, ô tìm khoá trong banner) → hàng chip "Chủ đề" → "Đang học" (thẻ có ảnh bìa + thanh Tiến độ %) → "Khoá học của tôi" + lọc/sắp xếp → "Khám phá khoá học cộng đồng".
+- **Chi tiết khoá:** breadcrumb → H1 → mô tả → nhãn chủ đề → giảng viên (ảnh tròn) → nút "Vào khoá học" → ảnh bìa bo 16px → thẻ Học phí/đánh giá → thẻ lưới 2×2 (Học viên, Số học phần, Thời gian dự kiến, Trạng thái; icon trong vòng tròn nhạt) → "Nội dung khoá học": mỗi phần là thẻ bo 16px, dải đầu phần + số mục, mỗi mục có ảnh nhỏ, tên đậm, chấm màu + loại (Video/SCORM/Thẻ ghi nhớ/Bộ câu hỏi), thời lượng bên phải.
+- **Trang học (/learn):** ẩn khung chung; cột trái 320px trắng: logo + nút đóng, thẻ mô tả ngắn, danh sách mục (cao 73px, icon 32px bo 8px nền nhạt theo loại, tên 13–14px/700, dòng phụ "Đang mở · Không giới hạn", viền dưới 1px), **đầu phần nền navy chữ trắng viền dưới 2px `#3E7EFF`, dính trên khi cuộn**, mục đang học nền `rgba(62,126,255,.05)`; đáy cột: "Tiến độ hoàn thành 2%" + thanh. Trên cùng: tên khoá + **tab nhóm Nội dung · Đánh giá · Kết quả** (nền xám bo 8px, tab chọn trắng) + **thanh tiến độ 4px `#61D2E5`** dưới thanh trên.
+- **Kết quả:** vòng % + "Đã học 1/41 mục", lưới huy hiệu 4 cột (chưa đạt: xám + ổ khoá + "CHƯA ĐẠT"), "Kết quả chi tiết" từng mục với thanh %.
+- **Hiệu suất (/performance):** thẻ "Chuỗi học tập" nền cam nhạt, 7 ngọn lửa, gợi ý cách giữ chuỗi; lịch 2 tháng dạng ô; mục tiêu hôm nay; danh hiệu + XP; lịch sử XP.
+
+**Cách áp cho khoá Canva:** học bố cục và nhịp, giữ màu EdTech (navy của Gendemy → mực tối/tím EdTech; xanh `#3E7EFF` → teal Canva), giữ Nunito và ếch Tếch. Không chép logo, linh vật, ảnh của Gendemy.
+
+## 6h. Giao diện v3 của khoá trên Moodle (2026-12-06): Gendemy + Duolingo + EdTech
+
+**Chính kiến đã chốt:**
+- **Bố cục lấy từ Gendemy:** nền phẳng gần trắng `#F5F7F9`, thẻ trắng; trang khoá học kiểu "chi tiết khoá + lộ trình"; trang học có mục lục bài bên trái và vạch tiến độ trên cùng.
+- **Tính cách lấy từ Duolingo:** nút 3D (cạnh dưới 4px), viền 2px `#E5E5E5`, bo 16px, nhãn tròn chữ hoa, thanh tiến độ 12px có vệt sáng, ô số liệu có icon trong ô màu.
+- **Màu EdTech, không màu của ai khác:**
+  - Teal Canva là màu chính, tím là màu phụ.
+  - Banner dùng gradient đậm `#00646B → #2459D6 → #4022BB` nên chữ trắng đạt AA.
+  - Xanh lá Duolingo chỉ dùng cho nghĩa "đã xong".
+- **Bỏ hẳn:**
+  - Hoa văn nền (lưới ô, vệt màu): màu phải đến từ banner, ảnh bìa và ếch.
+  - Ếch to chiếm giữa trang: ếch lui vào banner, kèm bong bóng thoại 1–2 câu.
+  - "Bản đồ" ô module: thay bằng lộ trình có tên từng hoạt động.
+- **Lộ trình:**
+  - Mỗi phần là một thẻ `<details>` (bàn phím mở/gập được). Phần đang học mở sẵn và có viền teal.
+  - Mỗi hoạt động gồm: icon trong ô màu theo loại, chấm màu và nhãn loại (Video, Bài đọc, Kiểm tra nhanh, Nộp sản phẩm, Phiếu kỹ năng, Tương tác, Trò chơi, Chứng nhận…), trạng thái (Đã xong / Học tiếp / 🔒).
+  - Tiền tố "Bài 0.1 · " được bỏ khi đã nằm trong bài. Tên phần "Module 0 · Nền tảng…" tách thành nhãn nhỏ "MODULE 0" và tên lớn.
+- **Code:**
+  - `assistant::hero()`: thêm `map[].groups/items/kicker/title/badge`.
+  - `templates/hero.mustache`: viết lại.
+  - `styles.css`: mục "Trang khoá học phía học viên (v3)" và "Giao diện v3".
+  - `hook_callbacks`: thêm thanh `.edt-topprogress` (dùng `core_completion\progress`).

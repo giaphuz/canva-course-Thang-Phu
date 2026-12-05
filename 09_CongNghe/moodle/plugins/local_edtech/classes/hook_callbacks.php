@@ -312,6 +312,13 @@ class hook_callbacks {
             if ($loggedin && $maincourse && \local_edtech\local\sectionnav::applies($PAGE)) {
                 $html .= \local_edtech\local\sectionnav::html($PAGE, $hook->renderer);
             }
+            // Thanh tiến độ khoá mảnh dưới thanh trên cùng khi học viên đang ở trong bài hoặc một phần.
+            if ($student && !self::is_hero_page()
+                    && ($PAGE->cm || strpos((string) $PAGE->pagetype, 'course-view-section-') === 0)) {
+                $pct = (int) round((float) \core_completion\progress::get_course_progress_percentage($PAGE->course, (int) $USER->id));
+                $html .= '<div class="edt-topprogress" role="progressbar" aria-label="Tiến độ khoá học" aria-valuemin="0"'
+                    . ' aria-valuemax="100" aria-valuenow="' . $pct . '"><span style="width: ' . $pct . '%"></span></div>';
+            }
             $html .= $renderer->render_from_template('local_edtech/chrome', [
                 'loggedin' => $loggedin,
                 'islogin' => $islogin,
