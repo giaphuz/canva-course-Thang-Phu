@@ -34,6 +34,10 @@ if ($hassiteconfig) {
         'Gmail cá nhân gửi được khoảng 500 thư mỗi ngày, tính cả thư xác nhận Gmail và thư duyệt đơn. Đủ số này thì ngừng nhắc '
         . '(ưu tiên người có chuỗi dài) để các thư khác vẫn gửi được. 0 là không giới hạn.', 300, PARAM_INT));
 
+    $settings->add(new admin_setting_configtext('local_edtech/srsdemousers', 'Ôn tập: tài khoản xem thử',
+        'Mã người dùng (id), cách nhau dấu phẩy. Các tài khoản này luôn có ít nhất 3 câu ôn tập đến hạn để xem và thử ô '
+        . '"Ôn tập nhanh". Để trống khi khoá chạy thật.', '', PARAM_SEQUENCE));
+
     $settings->add(new admin_setting_heading('local_edtech/h2', 'Lộ trình (phút học mục tiêu mỗi ngày)',
         'Học đủ 50% số phút này trong ngày thì giữ được chuỗi. Lộ trình không giới hạn: chỉ cần vào học.'));
     $settings->add(new admin_setting_configtext('local_edtech/target1m', 'Lộ trình 1 tháng', '', 25, PARAM_INT));

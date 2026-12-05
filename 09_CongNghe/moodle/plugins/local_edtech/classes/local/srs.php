@@ -54,9 +54,55 @@ class srs {
         }
     }
 
+    /** Số thẻ luôn đến hạn ở chế độ xem thử. */
+    const DEMODUE = 3;
+
+    /**
+     * Chế độ xem thử (cài đặt local_edtech/srsdemousers: danh sách id người dùng, cách nhau dấu phẩy):
+     * luôn giữ ít nhất 3 thẻ đến hạn để xem và thử tính năng ôn tập. Thiếu thẻ thì tạo từ câu hỏi
+     * trắc nghiệm / đúng-sai trong các bài kiểm tra nhanh của khoá; thẻ đã có thì kéo hạn về "bây giờ".
+     */
+    public static function ensure_demo(int $userid): void {
+        global $DB;
+        $ids = array_filter(array_map('intval', explode(',', (string) get_config('local_edtech', 'srsdemousers'))));
+        if (!$ids || !in_array($userid, $ids, true)) {
+            return;
+        }
+        $now = time();
+        $due = $DB->count_records_select('local_edtech_srs', 'userid = ? AND due <= ?', [$userid, $now]);
+        if ($due >= self::DEMODUE) {
+            return;
+        }
+        $need = self::DEMODUE - $due;
+        // Thẻ có sẵn chưa đến hạn: kéo hạn về bây giờ.
+        foreach ($DB->get_records_select('local_edtech_srs', 'userid = ? AND due > ?', [$userid, $now], 'due ASC', 'id', 0, $need) as $c) {
+            $DB->set_field('local_edtech_srs', 'due', $now, ['id' => $c->id]);
+            $need--;
+        }
+        if ($need <= 0) {
+            return;
+        }
+        // Chưa đủ: tạo thẻ mới từ câu hỏi của khoá (chỉ loại ôn được: trắc nghiệm, đúng-sai).
+        $sql = "SELECT DISTINCT qv.questionid
+                  FROM {quiz} qz
+                  JOIN {quiz_slots} s ON s.quizid = qz.id
+                  JOIN {question_references} qr ON qr.itemid = s.id AND qr.component = 'mod_quiz' AND qr.questionarea = 'slot'
+                  JOIN {question_versions} qv ON qv.questionbankentryid = qr.questionbankentryid
+                  JOIN {question} q ON q.id = qv.questionid
+                 WHERE qz.course = ? AND q.qtype IN ('multichoice', 'truefalse')
+                   AND NOT EXISTS (SELECT 1 FROM {local_edtech_srs} c WHERE c.userid = ? AND c.questionid = qv.questionid)";
+        $qids = array_keys($DB->get_records_sql($sql, [util::courseid(), $userid]));
+        shuffle($qids);
+        foreach (array_slice($qids, 0, $need) as $qid) {
+            self::add_card($userid, (int) $qid, true);
+            $DB->set_field('local_edtech_srs', 'due', $now, ['userid' => $userid, 'questionid' => $qid]);
+        }
+    }
+
     /** Số thẻ đến hạn. */
     public static function due_count(int $userid): int {
         global $DB;
+        self::ensure_demo($userid);
         return $DB->count_records_select('local_edtech_srs', 'userid = ? AND due <= ?', [$userid, time()]);
     }
 
@@ -79,6 +125,7 @@ class srs {
      */
     public static function next_card(int $userid): ?array {
         global $DB;
+        self::ensure_demo($userid);
         $cards = $DB->get_records_select('local_edtech_srs', 'userid = ? AND due <= ?', [$userid, time()], 'due ASC', '*', 0, 5);
         foreach ($cards as $card) {
             $data = self::export($card);
