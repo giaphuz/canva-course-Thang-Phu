@@ -635,3 +635,19 @@ Người dùng chọn Gendemy làm mẫu: một **nền tảng chứa khoá họ
   - `templates/hero.mustache`: viết lại.
   - `styles.css`: mục "Trang khoá học phía học viên (v3)" và "Giao diện v3".
   - `hook_callbacks`: thêm thanh `.edt-topprogress` (dùng `core_completion\progress`).
+
+## 6i. Danh mục hình ảnh, icon cần làm (2026-12-06)
+
+Danh mục đầy đủ (khoảng 140 đầu mục, chia P1 / P2 / P3) ở [`DANH-MUC-HINH-ANH-ICON.md`](DANH-MUC-HINH-ANH-ICON.md).
+
+Điểm chốt:
+- Bỏ emoji làm icon giao diện.
+- Icon 3D cho phần thưởng lấy từ 3dicons (CC0).
+- Icon nét dùng một bộ duy nhất là Phosphor (MIT).
+- Ếch Tếch là minh hoạ chính. Storyset chỉ dùng phụ, phải có credit và không đưa vào file học viên tải về.
+- Hiệu ứng theo tên Animista, luôn tắt khi bật giảm chuyển động.
+
+Cập nhật khi xem lại 06/12/2026:
+- **3dicons:** hiện có hơn 1.500 bản render và có Editor đổi màu / góc nhìn.
+- **Storyset:** điều khoản cấm cho bên thứ ba dùng lại nội dung.
+- **Iconbuddy:** có bản Pro trọn đời, nhưng không cần dùng.
