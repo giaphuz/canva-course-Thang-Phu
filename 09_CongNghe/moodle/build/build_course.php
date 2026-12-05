@@ -536,7 +536,7 @@ if (!$game) {
     $factory = new \core_h5p\factory();
     $mi = newmod((object) [
         'modulename' => 'h5pactivity', 'course' => COURSEID, 'section' => 1, 'visible' => 1,
-        'name' => '🎮 Trò chơi ôn tập Module 0: Chọn nhanh, đúng ngay', 'intro' => $C['game_intro'], 'introformat' => FORMAT_HTML,
+        'name' => 'Trò chơi ôn tập Module 0: Chọn nhanh, đúng ngay', 'intro' => $C['game_intro'], 'introformat' => FORMAT_HTML,
         'packagefile' => draft_from_file($file, 'tro-choi-on-tap-module-0.h5p'), 'grade' => 100, 'enabletracking' => 1,
         'grademethod' => 1, 'reviewmode' => 1,
         'displayoptions' => \core_h5p\helper::get_display_options($factory->get_core(), \core_h5p\helper::decode_display_options($factory->get_core())),
@@ -554,7 +554,7 @@ $cert = cm_by_idnumber('edtech_cert_m0');
 if (!$cert) {
     $mi = newmod((object) [
         'modulename' => 'customcert', 'course' => COURSEID, 'section' => 1, 'visible' => 1,
-        'name' => '🏅 Chứng nhận hoàn thành Module 0 (bản demo)', 'intro' => $C['cert_intro'], 'introformat' => FORMAT_HTML,
+        'name' => 'Chứng nhận hoàn thành Module 0 (bản demo)', 'intro' => $C['cert_intro'], 'introformat' => FORMAT_HTML,
         'requiredtime' => 0, 'emailstudents' => 1, 'emailteachers' => 0, 'emailothers' => '', 'verifyany' => 1,
         'deliveryoption' => 'I', 'language' => '', 'protection_print' => 0, 'protection_modify' => 0, 'protection_copy' => 0,
         'completion' => COMPLETION_TRACKING_AUTOMATIC, 'completionview' => 1, 'cmidnumber' => 'edtech_cert_m0',
