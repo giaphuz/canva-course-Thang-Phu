@@ -48,7 +48,14 @@ $t = [
         'sortbytitle' => 'Xếp theo tên khoá',
         'sortbylastaccessed' => 'Xếp theo lần vào gần nhất',
         'lastaccessed' => 'Lần vào gần nhất',
+        'completepercent' => 'Đã học {$a}%',
     ],
+    'block_recentlyaccesseditems' => [
+        'pluginname' => 'Mới mở gần đây',
+        'moreitems' => 'Xem thêm',
+        'noitems' => 'Chưa mở hoạt động nào',
+    ],
+    'calendar' => ['fullcalendar' => 'Xem cả lịch'],
     'block_timeline' => [
         'nocoursesinprogress' => 'Chưa có khoá đang học',
         'next7days' => '7 ngày tới',
@@ -60,6 +67,8 @@ $t = [
         'sortbydates' => 'Xếp theo ngày',
         'sortbycourses' => 'Xếp theo khoá',
         'searchevents' => 'Tìm theo loại hoạt động hoặc tên',
+        'noevents' => 'Không có việc nào cần làm',
+        'moreactivities' => 'Xem thêm hoạt động',
     ],
     // Thư xác nhận khi đổi địa chỉ email (gói tiếng Việt gốc chưa dịch).
     'auth' => [

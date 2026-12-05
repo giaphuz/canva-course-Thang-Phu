@@ -2961,3 +2961,203 @@ html[data-bs-theme="dark"] .edt-req__excel { border-color: var(--edt-line); }
     .edtech-coursesearch__m { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--edt-line); background: var(--edt-paper); }
     .edtech-coursesearch__m svg { width: 18px; height: 18px; }
 }
+
+/* =====================================================================
+   Gọn gàng (12/2026): bớt chữ, nền đỡ đơn điệu, thanh Trước / Tiếp theo
+   ===================================================================== */
+
+/* Nền trang: hai vệt màu rất nhạt (xanh Canva góc trên trái, tím góc dưới phải) + lưới chấm mờ.
+   Đứng yên khi cuộn; nội dung chính nằm trên thẻ trắng để chữ vẫn dễ đọc. */
+html body {
+    background-color: #f6f8fb;
+    background-image:
+        radial-gradient(1100px 520px at -8% -12%, rgba(0, 196, 204, .11), transparent 62%),
+        radial-gradient(900px 560px at 108% 112%, rgba(90, 50, 250, .08), transparent 60%),
+        radial-gradient(rgba(16, 15, 62, .055) 1px, transparent 1.2px);
+    background-size: auto, auto, 22px 22px;
+    background-attachment: fixed;
+}
+html body #topofscroll,
+html body .main-inner,
+html body #region-main,
+html body .drawer-right {
+    background-color: transparent;
+}
+html body .navbar.fixed-top {
+    background-color: rgba(255, 255, 255, .82) !important;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+html body .drawer-left {
+    background-color: rgba(255, 255, 255, .72);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+/* Trang hoạt động và trang một phần: nội dung chính trên thẻ trắng bo tròn. */
+body.path-mod #region-main,
+body[id^="page-course-view-section-"] #region-main {
+    padding: 24px 28px;
+    border: 1px solid var(--edt-line);
+    border-radius: 20px;
+    background-color: var(--edt-card);
+    box-shadow: 0 1px 2px rgba(16, 15, 62, .04), 0 8px 24px -12px rgba(16, 15, 62, .10);
+}
+@media (max-width: 575.98px) {
+    /* Điện thoại: bỏ thẻ ngoài cùng để nội dung không bị lồng nhiều lớp, hẹp chữ. */
+    body.path-mod #region-main,
+    body[id^="page-course-view-section-"] #region-main {
+        padding: 0;
+        border: 0;
+        background-color: transparent;
+        box-shadow: none;
+    }
+}
+
+/* Chế độ tối: cùng ý tưởng trên nền xanh đêm. */
+html[data-bs-theme="dark"] body {
+    background-color: #100f3e !important;
+    background-image:
+        radial-gradient(1100px 520px at -8% -12%, rgba(0, 196, 204, .12), transparent 62%),
+        radial-gradient(900px 560px at 108% 112%, rgba(90, 50, 250, .20), transparent 60%),
+        radial-gradient(rgba(255, 255, 255, .045) 1px, transparent 1.2px);
+}
+html[data-bs-theme="dark"] body #page,
+html[data-bs-theme="dark"] body #page-wrapper {
+    background-color: transparent !important;
+}
+html[data-bs-theme="dark"] body .navbar.fixed-top {
+    background-color: rgba(16, 15, 62, .82) !important;
+}
+html[data-bs-theme="dark"] body .drawer-left {
+    background-color: rgba(16, 15, 62, .78) !important;
+}
+html[data-bs-theme="dark"] body .drawer-right {
+    background-color: transparent !important;
+}
+html[data-bs-theme="dark"] body.path-mod #region-main,
+html[data-bs-theme="dark"] body[id^="page-course-view-section-"] #region-main {
+    box-shadow: none;
+}
+
+/* Ô tiến độ dưới nút "Bắt đầu học": một hàng chip nhỏ thay cho 4 ô to. */
+.edtech-hero .edtech-hero__stats,
+.edtech-hero__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0 0;
+}
+.edtech-hero__stats li {
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--edt-card);
+    font-size: .88rem;
+    white-space: nowrap;
+}
+.edtech-hero__stats b {
+    font-size: .95rem;
+}
+.edtech-hero__stats .edtech-ring {
+    width: 18px;
+    height: 18px;
+    -webkit-mask: radial-gradient(circle, transparent 5px, #000 5.5px);
+    mask: radial-gradient(circle, transparent 5px, #000 5.5px);
+}
+
+/* Module chưa mở: bỏ sọc chéo, chỉ làm nhạt. */
+.edtech-map__item.is-locked .edtech-map__link {
+    background: var(--edt-paper);
+    border-style: dashed;
+    opacity: .78;
+}
+.edtech-map__item.is-locked .edtech-map__link:hover {
+    opacity: 1;
+}
+
+/* Chân trang: ẩn dòng email / fanpage khi chưa điền thông tin thật. */
+.edtech-footer li:has(> .edtech-demo) {
+    display: none;
+}
+
+/* Thanh Trước / Tiếp theo ở cạnh dưới (Moodle + trang một phần): hai nút rõ ràng. */
+.stickyfooter:has(.course-linear-navigation) {
+    background-color: rgba(255, 255, 255, .9) !important;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+html[data-bs-theme="dark"] .stickyfooter:has(.course-linear-navigation) {
+    background-color: rgba(16, 15, 62, .9) !important;
+    border-color: var(--edt-line) !important;
+}
+.course-linear-navigation-footer-content {
+    gap: 12px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+.course-linear-navigation-link {
+    min-height: 42px;
+    max-width: min(46vw, 360px);
+    padding: 6px 16px;
+    border: 2px solid var(--edt-line);
+    border-bottom-width: 4px;
+    border-radius: 14px;
+    background: var(--edt-card);
+    color: var(--edt-ink) !important;
+    font-weight: 800;
+    line-height: 1.15;
+    transition: transform .08s ease, border-color .15s ease;
+}
+.course-linear-navigation-link:hover {
+    border-color: var(--edt-line-strong);
+}
+.course-linear-navigation-link:active {
+    transform: translateY(2px);
+    border-bottom-width: 2px;
+}
+[data-for="course-linear-navigation-footer"] .course-linear-navigation-link {
+    border-color: var(--edt-teal-600);
+    background: var(--edt-teal);
+    color: var(--edt-on-teal) !important;
+}
+[data-for="course-linear-navigation-footer"] .course-linear-navigation-link:hover {
+    background: var(--edt-green-hover);
+    border-color: var(--edt-teal-600);
+}
+.course-linear-navigation-link .icon {
+    color: inherit !important;
+}
+.edtech-secnav__label {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.edtech-secnav__name {
+    overflow: hidden;
+    font-size: .74rem;
+    font-weight: 600;
+    opacity: .8;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+@media (max-width: 575.98px) {
+    .edtech-secnav__name {
+        display: none;
+    }
+}
+
+/* Bảng xếp hạng khi chưa chọn lộ trình: nút xuống hàng riêng, không bóp chữ trong cột hẹp. */
+.edtech-board .edtech-empty {
+    flex-wrap: wrap;
+}
+.edtech-board .edtech-empty img {
+    width: 48px;
+    height: 48px;
+}
+.edtech-board .edtech-empty p {
+    flex: 1 1 120px;
+}
+.edtech-board .edtech-empty .edtech-btn {
+    width: 100%;
+}

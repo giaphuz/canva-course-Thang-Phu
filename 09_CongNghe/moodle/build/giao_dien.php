@@ -1,0 +1,35 @@
+<?php
+// Cài đặt giao diện trang khoá Canva (đợt "gọn gàng", 12/2026):
+//   - Ẩn khối Level Up XP ("Cấp độ thiết kế") trên trang khoá: cột phải đã có chuỗi ngày, sao, huy hiệu, bảng xếp hạng,
+//     thêm khối XP là hai hệ điểm song song, học viên rối. Plugin vẫn cài, XP vẫn tính ngầm, bật lại được.
+//
+//   C:\wamp64\bin\php\php8.3.28\php.exe 09_CongNghe/moodle/build/giao_dien.php          (ẩn)
+//   C:\wamp64\bin\php\php8.3.28\php.exe 09_CongNghe/moodle/build/giao_dien.php --hien   (hiện lại)
+//
+// Cách làm giống bấm "Ẩn khối" trong chế độ chỉnh sửa (bảng block_positions của Moodle).
+
+define('CLI_SCRIPT', true);
+require((getenv('MOODLE_DIR') ?: 'C:/wamp64/www/moodle') . '/config.php');
+
+$courseid = 5;
+$show = in_array('--hien', $argv ?? [], true);
+$course = get_course($courseid);
+$context = context_course::instance($courseid);
+$pagetype = 'course-view-' . $course->format;
+
+$blocks = $DB->get_records('block_instances', ['blockname' => 'xp', 'parentcontextid' => $context->id]);
+foreach ($blocks as $b) {
+    $pos = $DB->get_record('block_positions', ['blockinstanceid' => $b->id, 'contextid' => $context->id,
+        'pagetype' => $pagetype, 'subpage' => '']);
+    if ($pos) {
+        $DB->set_field('block_positions', 'visible', $show ? 1 : 0, ['id' => $pos->id]);
+    } else {
+        $DB->insert_record('block_positions', ['blockinstanceid' => $b->id, 'contextid' => $context->id,
+            'pagetype' => $pagetype, 'subpage' => '', 'visible' => $show ? 1 : 0,
+            'region' => $b->defaultregion, 'weight' => $b->defaultweight]);
+    }
+    mtrace(($show ? 'Hiện' : 'Ẩn') . " khối XP #{$b->id} trên {$pagetype}.");
+}
+if (!$blocks) {
+    mtrace('Khoá không có khối XP.');
+}

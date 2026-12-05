@@ -32,20 +32,20 @@
     </div>
 
     <ul class="edtech-hero__stats" aria-label="Tiến độ của bạn">
-        <li><span class="edtech-ring" style="--p: {{percent}}"><b>{{percent}}%</b></span><span>Tiến độ<br><small>{{done}}/{{total}} hoạt động</small></span></li>
-        <li><span class="edtech-stat__icon" aria-hidden="true">🔥</span><span><b data-region="edtech-streak">{{summary.streak}}</b> ngày<br><small>chuỗi học</small></span></li>
-        <li><span class="edtech-stat__icon" aria-hidden="true">⭐</span><span><b data-region="edtech-stars">{{summary.stars}}</b> sao<br><small>đổi thẻ bảo vệ</small></span></li>
-        <li><span class="edtech-stat__icon" aria-hidden="true">🧠</span><span><b>{{due}}</b> câu<br><small>cần ôn hôm nay</small></span></li>
+        <li title="{{done}}/{{total}} hoạt động"><span class="edtech-ring" style="--p: {{percent}}" aria-hidden="true"></span><span><b>{{percent}}%</b> hoàn thành</span></li>
+        <li title="Chuỗi ngày học"><span aria-hidden="true">🔥</span><span><b data-region="edtech-streak">{{summary.streak}}</b> ngày</span></li>
+        <li title="Sao dùng để đổi thẻ bảo vệ chuỗi"><span aria-hidden="true">⭐</span><span><b data-region="edtech-stars">{{summary.stars}}</b> sao</span></li>
+        {{#due}}<li><span aria-hidden="true">🧠</span><span><b>{{due}}</b> câu cần ôn</span></li>{{/due}}
     </ul>
 
     <ol class="edtech-map" aria-label="Các phần của khoá">
         {{#map}}
-        <li class="edtech-map__item{{#locked}} is-locked{{/locked}}{{#complete}} is-done{{/complete}}{{#current}} is-current{{/current}}" style="--i: {{index}}">
+        <li class="edtech-map__item{{#locked}} is-locked{{/locked}}{{#complete}} is-done{{/complete}}{{#current}} is-current{{/current}}" style="--i: {{index}}"{{#locked}} title="Mở khi xong phần trước. Bấm để xem trước các bài."{{/locked}}>
             <a href="{{url}}" class="edtech-map__link">
                 <span class="edtech-map__badge" aria-hidden="true">{{#locked}}🔒{{/locked}}{{^locked}}{{#complete}}✓{{/complete}}{{/locked}}</span>
                 <span class="edtech-map__body">
                     <span class="edtech-map__name">{{name}}</span>
-                    <span class="edtech-map__meta">{{#locked}}Sắp mở · xem trước các đầu mục{{/locked}}{{^locked}}{{done}}/{{total}} hoạt động{{/locked}}</span>
+                    <span class="edtech-map__meta">{{#locked}}Chưa mở{{/locked}}{{^locked}}{{done}}/{{total}} hoạt động{{/locked}}</span>
                     {{^locked}}<span class="edtech-bar"><span style="width: {{percent}}%"></span></span>{{/locked}}
                 </span>
             </a>

@@ -309,6 +309,9 @@ class hook_callbacks {
                 $course = get_course($courseid);
                 $html .= $renderer->render_from_template('local_edtech/hero', assistant::hero($course, $USER));
             }
+            if ($loggedin && $maincourse && \local_edtech\local\sectionnav::applies($PAGE)) {
+                $html .= \local_edtech\local\sectionnav::html($PAGE, $hook->renderer);
+            }
             $html .= $renderer->render_from_template('local_edtech/chrome', [
                 'loggedin' => $loggedin,
                 'islogin' => $islogin,
