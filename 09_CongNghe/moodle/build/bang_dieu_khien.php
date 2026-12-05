@@ -43,6 +43,10 @@ $teacher = $DB->get_field('role', 'id', ['shortname' => 'editingteacher'], MUST_
 $courseids = array_unique(array_merge([(int) $main->id], array_map('intval', $DB->get_fieldset_select('local_edtech_coursecfg', 'courseid', '1 = 1'))));
 $plugin = enrol_get_plugin('manual');
 foreach (get_admins() as $admin) {
+    // Bỏ tài khoản kiểm thử (kt_*): admin được ghi danh sẽ hiện là "Giáo viên" ở trang tìm khoá và danh sách khoá.
+    if (strpos($admin->username, 'kt_') === 0) {
+        continue;
+    }
     foreach ($courseids as $cid) {
         if (!$DB->record_exists('course', ['id' => $cid])) {
             continue;

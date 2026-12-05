@@ -2944,3 +2944,20 @@ html[data-bs-theme="dark"] .edt-req__excel { border-color: var(--edt-line); }
     border-radius: 10px; background: var(--edt-teal-50); color: var(--edt-teal-800); font-size: 16px; }
 #page-my-index .block_course_list .footer { margin-top: 12px; }
 #page-my-index .block_course_list .footer a { font-weight: 800; color: var(--edt-teal-800); }
+
+/* Ô tìm khoá cạnh logo (gửi tới /course/search.php của Moodle) */
+.edtech-coursesearch { position: relative; display: flex; align-items: center; margin: 0 8px 0 4px; flex: 0 1 260px; min-width: 0; }
+.edtech-coursesearch[hidden] { display: none; }
+.edtech-coursesearch > svg { position: absolute; left: 12px; width: 18px; height: 18px; pointer-events: none; }
+.edtech-coursesearch svg { fill: none; stroke: var(--edt-muted); stroke-width: 2.4; stroke-linecap: round; }
+.edtech-coursesearch input { width: 100%; height: 40px; padding: 0 12px 0 38px; border: 2px solid var(--edt-line); border-radius: 12px;
+    background: var(--edt-paper); color: var(--edt-ink); font: 600 .9rem var(--edt-font); transition: border-color .15s, background .15s; }
+.edtech-coursesearch input::placeholder { color: var(--edt-muted); }
+.edtech-coursesearch input:focus { outline: none; border-color: var(--edt-teal); background: var(--edt-card); box-shadow: 0 0 0 3px rgba(0, 196, 204, .18); }
+.edtech-coursesearch__m { display: none; }
+@media (max-width: 991.98px) {
+    .edtech-coursesearch { flex: none; margin: 0 4px; }
+    .edtech-coursesearch > svg, .edtech-coursesearch input, .edtech-coursesearch label { display: none; }
+    .edtech-coursesearch__m { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--edt-line); background: var(--edt-paper); }
+    .edtech-coursesearch__m svg { width: 18px; height: 18px; }
+}
