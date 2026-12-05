@@ -31,6 +31,7 @@ $string['privacy:metadata:local_edtech_day'] = 'Số giây học mỗi ngày đ�
 $string['privacy:metadata:local_edtech_srs'] = 'Lịch ôn tập của từng câu hỏi.';
 $string['privacy:metadata:local_edtech_stars'] = 'Sổ cộng/trừ sao.';
 $string['privacy:metadata:local_edtech_feedback'] = 'Thư góp ý người dùng gửi.';
+$string['privacy:metadata:local_edtech_request'] = 'Đơn xin vào khoá: khoá, nguồn biết khoá, ghi chú, trạng thái duyệt.';
 $string['privacy:metadata:userid'] = 'Mã người dùng';
 $string['task_settle'] = 'Chốt chuỗi ngày học (dùng thẻ bảo vệ hoặc về 0)';
 $string['task_reminders'] = 'Ếch Tếch nhắc học buổi tối';

@@ -1,0 +1,74 @@
+{{!
+    @template local_edtech/overview_courses
+
+    Mục "Các khoá của CLB" trên trang Tổng quan khoá học: trạng thái của người xem với từng khoá và form gửi đơn.
+
+    Example context (json):
+    {"courses": [{"id": 5, "name": "Canva Thực Chiến", "summary": "", "image": "", "initial": "C", "isdemo": false, "ismain": true,
+      "chipclass": "open", "chiptext": "Đang nhận đơn", "meta": "", "enrolled": false, "courseurl": "#", "haspending": false,
+      "sentdate": "", "requestid": 0, "rejected": false, "reason": "", "canform": true, "formlabel": "Gửi đơn vào khoá",
+      "note": "", "sources": [], "closednote": "", "focus": false}],
+     "sesskey": "x", "actionurl": "#", "approver": false, "pending": 0, "requestsurl": "#", "sent": false}
+}}
+  <section class="ovb ov-courses" id="cac-khoa">
+    <div class="wrap">
+      <div class="head">
+        <div><span class="eyebrow">các khoá của CLB EdTech Bách Khoa</span><h2>Chọn khoá, <span class="mark">gửi đơn</span>, chờ duyệt là vào học.</h2></div>
+        <p>Mỗi khoá nhận học viên theo đợt và có số chỗ riêng. Ghi ai giới thiệu bạn (ví dụ "học sinh cô Lan") để đơn được duyệt nhanh hơn.</p>
+      </div>
+      {{#approver}}
+      <div class="ovc-admin"><span>Bạn là người duyệt đơn{{#pending}}: đang có <b>{{pending}}</b> đơn chờ{{/pending}}.</span>
+        <a class="edtech-btn edtech-btn--ghost" href="{{requestsurl}}">Mở trang Đơn vào khoá</a></div>
+      {{/approver}}
+
+      <div class="ovc-grid">
+        {{#courses}}
+        <article class="ovc-card{{#ismain}} ovc-card--main{{/ismain}}{{#focus}} is-focus{{/focus}}" id="khoa-{{id}}">
+          <div class="ovc-img">
+            {{#image}}<img src="{{image}}" alt="" loading="lazy">{{/image}}
+            {{^image}}<span class="ovc-ph" aria-hidden="true">{{initial}}</span>{{/image}}
+            {{#isdemo}}<span class="ovc-demo">Khoá thử</span>{{/isdemo}}
+          </div>
+          <div class="ovc-body">
+            <span class="ovc-chip ovc-chip--{{chipclass}}">{{chiptext}}</span>
+            <h3>{{name}}</h3>
+            {{#summary}}<p class="ovc-sum">{{summary}}</p>{{/summary}}
+            {{#meta}}<p class="ovc-meta">{{meta}}</p>{{/meta}}
+            {{#haspending}}<p class="ovc-meta">Đã gửi đơn ngày {{sentdate}}.</p>{{/haspending}}
+            {{#rejected}}{{#reason}}<p class="ovc-reason">Lời nhắn: {{reason}}</p>{{/reason}}{{/rejected}}
+
+            <div class="ovc-actions">
+              {{#enrolled}}<a class="edtech-btn edtech-btn--primary" href="{{courseurl}}">Vào học</a>{{/enrolled}}
+              {{#canform}}
+              <details class="ovc-form"{{#focus}} open{{/focus}}>
+                <summary class="edtech-btn {{#haspending}}edtech-btn--ghost{{/haspending}}{{^haspending}}edtech-btn--primary{{/haspending}}">{{formlabel}}</summary>
+                <form method="post" action="{{actionurl}}">
+                  <input type="hidden" name="sesskey" value="{{sesskey}}">
+                  <input type="hidden" name="courseid" value="{{id}}">
+                  <label><span>Bạn biết khoá qua đâu? <small>(không bắt buộc)</small></span>
+                    <select name="source" class="form-select">
+                      <option value="">Chọn một mục</option>
+                      {{#sources}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/sources}}
+                    </select></label>
+                  <label><span>Ghi chú cho người duyệt <small>(không bắt buộc)</small></span>
+                    <input type="text" name="note" class="form-control" maxlength="200" value="{{note}}" placeholder="Ví dụ: học sinh cô Lan, lớp 11A2"></label>
+                  <button class="edtech-btn edtech-btn--primary" type="submit">{{#haspending}}Lưu ghi chú{{/haspending}}{{^haspending}}Gửi đơn{{/haspending}}</button>
+                </form>
+              </details>
+              {{/canform}}
+              {{#haspending}}
+              <form method="post" action="{{actionurl}}" class="ovc-cancel" onsubmit="return confirm('Huỷ đơn vào khoá này?')">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="action" value="cancel">
+                <input type="hidden" name="requestid" value="{{requestid}}">
+                <button type="submit" class="ovc-link">Huỷ đơn</button>
+              </form>
+              {{/haspending}}
+              {{#closednote}}<span class="ovc-closed">{{closednote}}</span>{{/closednote}}
+            </div>
+          </div>
+        </article>
+        {{/courses}}
+      </div>
+    </div>
+  </section>

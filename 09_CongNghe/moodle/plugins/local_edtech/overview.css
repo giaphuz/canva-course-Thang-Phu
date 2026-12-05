@@ -133,3 +133,95 @@ html[data-bs-theme="dark"] .edt-ov .g-demo { color: #ffb54d; }
 
 /* Trang rộng hơn khung đọc mặc định (830px) của Moodle để phần so sánh poster và các lưới đủ chỗ. */
 body.edtech-overview-page #page.drawers #topofscroll.main-inner { max-width: 1240px; }
+
+/* ---------- Các khoá của CLB ---------- */
+.edt-ov .ov-courses { padding-top: 24px; }
+.edt-ov .ovc-flash, .edt-ov .ovc-admin { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    margin: -16px 0 24px; padding: 14px 18px; border-radius: 14px; font-size: 15px; }
+.edt-ov .ovc-flash { background: var(--brand-soft); border: 2px solid color-mix(in srgb, var(--primary) 45%, transparent); display: block; }
+.edt-ov .ovc-admin { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border: 2px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+.edt-ov .ovc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; align-items: start; }
+.edt-ov .ovc-card { display: grid; grid-template-rows: auto 1fr; border-radius: 18px; overflow: hidden; background: var(--surface);
+    border: 2px solid var(--border); box-shadow: 0 4px 0 var(--border); scroll-margin-top: 90px; }
+.edt-ov .ovc-card--main { border-color: color-mix(in srgb, var(--primary) 60%, var(--border)); box-shadow: 0 4px 0 var(--primary-edge); }
+.edt-ov .ovc-card.is-focus { outline: 3px solid var(--accent); outline-offset: 3px; }
+.edt-ov .ovc-img { position: relative; aspect-ratio: 16 / 8; background: var(--gradient-brand); overflow: hidden; }
+.edt-ov .ovc-img img { width: 100%; height: 100%; object-fit: cover; }
+.edt-ov .ovc-ph { position: absolute; inset: 0; display: grid; place-items: center; font: 900 64px/1 var(--font-sans); color: rgba(255,255,255,.85);
+    background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px);
+    background-size: 22px 22px; }
+.edt-ov .ovc-demo { position: absolute; top: 10px; left: 10px; font: 800 12px/1 var(--font-sans); letter-spacing: .05em; text-transform: uppercase;
+    padding: 6px 10px; border-radius: 999px; background: var(--golden-500); color: #3c2a00; box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+.edt-ov .ovc-body { display: grid; gap: 8px; align-content: start; padding: 18px; }
+.edt-ov .ovc-body h3 { font-size: 19px; font-weight: 900; line-height: 1.25; letter-spacing: -0.01em; margin: 0; }
+.edt-ov .ovc-sum { font-size: 14px; color: var(--text-muted); margin: 0; }
+.edt-ov .ovc-meta { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 0; }
+.edt-ov .ovc-reason { font-size: 14px; margin: 0; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--danger) 10%, transparent); }
+.edt-ov .ovc-chip { justify-self: start; font: 800 12px/1 var(--font-sans); letter-spacing: .04em; text-transform: uppercase; padding: 6px 10px;
+    border-radius: 999px; background: var(--surface-2); color: var(--text-muted); }
+.edt-ov .ovc-chip--ok { background: var(--brand-soft); color: var(--brand-text); }
+.edt-ov .ovc-chip--open { background: var(--primary); color: var(--on-primary); }
+.edt-ov .ovc-chip--pending { background: color-mix(in srgb, var(--golden-500) 26%, transparent); color: var(--golden-text); }
+html[data-bs-theme="dark"] .edt-ov .ovc-chip--pending { color: var(--golden-500); }
+.edt-ov .ovc-chip--wait { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-text); }
+.edt-ov .ovc-chip--no { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+.edt-ov .ovc-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
+.edt-ov .ovc-actions .edtech-btn { min-height: 44px; }
+.edt-ov .ovc-form { width: 100%; }
+.edt-ov .ovc-form > summary { list-style: none; cursor: pointer; display: inline-flex; }
+.edt-ov .ovc-form > summary::-webkit-details-marker { display: none; }
+.edt-ov .ovc-form[open] > summary { display: none; }
+.edt-ov .ovc-form form { display: grid; gap: 12px; padding: 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); }
+.edt-ov .ovc-form label { display: grid; gap: 4px; margin: 0; font-size: 14px; font-weight: 700; }
+.edt-ov .ovc-form small { font-weight: 600; color: var(--text-muted); }
+.edt-ov .ovc-form .edtech-btn { justify-self: start; }
+.edt-ov .ovc-cancel { margin: 0; }
+.edt-ov .ovc-link { border: 0; background: none; padding: 4px 2px; font: 700 14px var(--font-sans); color: var(--danger); text-decoration: underline; cursor: pointer; }
+.edt-ov .ovc-closed { font-size: 14px; font-weight: 700; color: var(--text-muted); }
+
+/* ---------- Khung "đơn của bạn" ở đầu trang (người chưa vào khoá) ---------- */
+.edt-ov .ov-status { padding: 8px 0 24px; }
+.edt-ov .ovs-card { position: relative; display: grid; grid-template-columns: 150px 1fr; gap: 28px; align-items: center; padding: 28px 32px;
+    border-radius: 24px; background: var(--surface); border: 2px solid color-mix(in srgb, var(--golden-500) 70%, var(--border));
+    box-shadow: 0 6px 0 color-mix(in srgb, var(--golden-500) 55%, var(--border)); }
+.edt-ov .ov-status--waitlist .ovs-card { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.edt-ov .ov-status--rejected .ovs-card { border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); box-shadow: 0 6px 0 color-mix(in srgb, var(--danger) 30%, var(--border)); }
+.edt-ov .ov-status--none .ovs-card { border-color: color-mix(in srgb, var(--primary) 55%, var(--border)); box-shadow: 0 6px 0 var(--primary-edge); }
+.edt-ov .ovs-frog { width: 150px; height: auto; rotate: -4deg; }
+.edt-ov .ovs-main { display: grid; gap: 12px; min-width: 0; }
+.edt-ov .ovs-new { justify-self: start; font: 800 12px/1 var(--font-sans); letter-spacing: .05em; text-transform: uppercase; padding: 7px 12px;
+    border-radius: 999px; background: var(--primary); color: var(--on-primary); }
+.edt-ov .ovs-main h2 { font-size: clamp(26px, 3vw, 38px); font-weight: 900; line-height: 1.12; letter-spacing: -0.02em; margin: 0; }
+.edt-ov .ovs-text { font-size: 17px; color: var(--text-muted); margin: 0; max-width: 62ch; }
+.edt-ov .ovs-text b { color: var(--text); }
+.edt-ov .ovs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.edt-ov .ovs-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 14px; border-radius: 12px; background: var(--surface-2); }
+.edt-ov .ovs-list small { color: var(--text-muted); font-size: 13px; }
+.edt-ov .ovs-list em { flex-basis: 100%; font-style: normal; font-size: 14px; color: var(--text-muted); }
+.edt-ov .ovs-chip { font: 800 11px/1 var(--font-sans); letter-spacing: .05em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; }
+.edt-ov .ovs-chip--pending { background: color-mix(in srgb, var(--golden-500) 30%, transparent); color: var(--golden-text); }
+html[data-bs-theme="dark"] .edt-ov .ovs-chip--pending { color: var(--golden-500); }
+.edt-ov .ovs-chip--wait { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-text); }
+.edt-ov .ovs-chip--no { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+
+/* 4 bước: xong = xanh, đang ở = viền vàng nhấp nháy nhẹ */
+.edt-ov .ovs-steps { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; counter-reset: s; }
+.edt-ov .ovs-steps li { counter-increment: s; position: relative; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px;
+    font-size: 14px; font-weight: 700; color: var(--text-muted); background: var(--surface-2); border: 2px solid transparent; }
+.edt-ov .ovs-steps li::before { content: counter(s); flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+    font: 900 12px/1 var(--font-sans); background: var(--border); color: var(--text); }
+.edt-ov .ovs-steps[data-step="2"] li:nth-child(-n+1), .edt-ov .ovs-steps[data-step="3"] li:nth-child(-n+2) { color: var(--brand-text); background: var(--brand-soft); }
+.edt-ov .ovs-steps[data-step="2"] li:nth-child(-n+1)::before, .edt-ov .ovs-steps[data-step="3"] li:nth-child(-n+2)::before { content: "✓"; background: var(--primary); color: var(--on-primary); }
+.edt-ov .ovs-steps[data-step="2"] li:nth-child(2), .edt-ov .ovs-steps[data-step="3"] li:nth-child(3) { color: var(--text); background: var(--surface);
+    border-color: var(--golden-500); animation: ovs-pulse 2.4s ease-in-out infinite; }
+@keyframes ovs-pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--golden-500) 22%, transparent); } }
+.edt-ov .ovs-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.edt-ov .ovs-actions .edtech-btn { min-height: 48px; }
+
+@media (max-width: 760px) {
+    .edt-ov .ovs-card { grid-template-columns: 1fr; padding: 22px 18px; gap: 12px; }
+    .edt-ov .ovs-frog { width: 96px; position: absolute; right: 8px; top: -18px; }
+    .edt-ov .ovs-main h2 { padding-right: 88px; }
+    .edt-ov .ovs-steps { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .edt-ov .ovs-steps li { animation: none !important; } }

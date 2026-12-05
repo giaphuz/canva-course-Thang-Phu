@@ -29,7 +29,11 @@ $errorcode = optional_param('errorcode', 0, PARAM_INT);
 $loggedin = isloggedin() && !isguestuser();
 
 if ($loggedin && !$view) {
-    redirect(new moodle_url('/course/view.php', ['id' => util::courseid()]));
+    // Đã vào khoá (hoặc dạy / quản trị): vào học. Chưa được duyệt: Tổng quan khoá học, nơi hiện đơn đang chờ.
+    if (is_siteadmin() || util::is_student((int) $USER->id) || \local_edtech\local\requests::approver_courses()) {
+        redirect(new moodle_url('/course/view.php', ['id' => util::courseid()]));
+    }
+    redirect(new moodle_url('/local/edtech/tongquan.php'));
 }
 
 $PAGE->set_url(new moodle_url('/local/edtech/index.php'));
@@ -65,6 +69,9 @@ $data = [
     'oldname' => s($old['name'] ?? ''),
     'oldemail' => s($old['email'] ?? ''),
     'roleteacher' => ($old['role'] ?? '') === 'teacher',
+    'oldnote' => s($old['note'] ?? ''),
+    'sources' => array_map(fn($k, $v) => ['value' => $k, 'label' => $v, 'selected' => ($old['source'] ?? '') === $k],
+        array_keys(\local_edtech\local\requests::SOURCES), \local_edtech\local\requests::SOURCES),
     'idps' => $idps,
     'hasidps' => !empty($idps),
     'frog' => util::frog_url('wave'),

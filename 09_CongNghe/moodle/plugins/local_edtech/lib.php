@@ -41,6 +41,13 @@ function local_edtech_myprofile_navigation(\core_user\output\myprofile\tree $tre
  * @param context_course $context
  */
 function local_edtech_extend_navigation_course($navigation, $course, $context) {
+    global $DB;
+    // Đơn vào khoá: admin và giáo viên của khoá (khoá có nhận đơn).
+    if ($DB->record_exists('local_edtech_coursecfg', ['courseid' => $course->id])
+            && \local_edtech\local\requests::can_approve((int) $course->id)) {
+        $navigation->add('Đơn vào khoá', new moodle_url('/local/edtech/requests.php', ['courseid' => $course->id]),
+            navigation_node::TYPE_CUSTOM, null, 'edtechrequests', new pix_icon('i/enrolusers', ''));
+    }
     if ((int) $course->id !== \local_edtech\local\util::courseid()) {
         return;
     }

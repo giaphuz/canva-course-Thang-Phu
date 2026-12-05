@@ -9,6 +9,7 @@
 namespace local_edtech;
 
 use local_edtech\local\assistant;
+use local_edtech\local\requests;
 use local_edtech\local\state;
 use local_edtech\local\util;
 
@@ -81,17 +82,25 @@ class hook_callbacks {
                 || (defined('WS_SERVER') && WS_SERVER) || ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
             return;
         }
-        if (empty($_COOKIE[\local_edtech\local\authflow::COOKIE]) || strpos((string) $SCRIPT, '/login/logout.php') !== false) {
-            return;
-        }
         try {
-            \local_edtech\local\authflow::autologin();
-            // Mở trang chủ mà vừa được tự đăng nhập lại: học viên vào thẳng khoá (trang chủ Moodle sẽ đưa tới Bảng điều khiển).
-            if (isloggedin() && !isguestuser() && in_array((string) $SCRIPT, ['/index.php', '/'], true)
-                    && \local_edtech\local\util::is_student((int) $GLOBALS['USER']->id)) {
-                $course = new \moodle_url('/course/view.php', ['id' => \local_edtech\local\util::courseid()]);
-                header('Location: ' . $course->out(false), true, 303);
-                exit;
+            if (!empty($_COOKIE[\local_edtech\local\authflow::COOKIE]) && strpos((string) $SCRIPT, '/login/logout.php') === false) {
+                \local_edtech\local\authflow::autologin();
+            }
+            // Mở trang chủ khi đã đăng nhập (Moodle sẽ đưa tới Bảng điều khiển trước khi các hook khác kịp chạy):
+            // học viên vào thẳng khoá, người chưa vào khoá nào (đang chờ duyệt) tới Tổng quan khoá học.
+            if (isloggedin() && !isguestuser() && !is_siteadmin() && in_array((string) $SCRIPT, ['/index.php', '/'], true)
+                    && !isset($_GET['redirect'])) {
+                $userid = (int) $GLOBALS['USER']->id;
+                $to = null;
+                if (util::is_student($userid)) {
+                    $to = new \moodle_url('/course/view.php', ['id' => util::courseid()]);
+                } else if (!enrol_get_all_users_courses($userid, true, 'id') && !requests::approver_courses($userid)) {
+                    $to = new \moodle_url('/local/edtech/tongquan.php');
+                }
+                if ($to) {
+                    header('Location: ' . $to->out(false), true, 303);
+                    exit;
+                }
             }
         } catch (\Throwable $e) {
             debugging('local_edtech autologin: ' . $e->getMessage(), DEBUG_DEVELOPER);
@@ -133,6 +142,22 @@ class hook_callbacks {
         }
         if ((!$st || empty($st->role)) && $USER->auth === 'oauth2' && !enrol_get_all_users_courses($USER->id, false, 'id')) {
             redirect(new \moodle_url('/local/edtech/onboarding.php'));
+        }
+        // Khoá nhận đơn mà người này chưa được duyệt: về mục "Các khoá của CLB" để gửi / xem đơn
+        // (không để lọt vào trang ghi danh gốc của Moodle).
+        if (strpos($pagetype, 'course-view') === 0 || $pagetype === 'enrol-index') {
+            $cid = (int) ($PAGE->course->id ?? 0);
+            if ($cid && $cid !== SITEID && $DB->record_exists('local_edtech_coursecfg', ['courseid' => $cid])) {
+                $ctx = \context_course::instance($cid);
+                if (!is_enrolled($ctx, $USER, '', true) && !requests::can_approve($cid)
+                        && !has_capability('moodle/course:view', $ctx)) {
+                    redirect(new \moodle_url('/local/edtech/tongquan.php', ['course' => $cid], 'cac-khoa'));
+                }
+            }
+        }
+        // Trang chủ với người chưa vào khoá nào (đang chờ duyệt): về Tổng quan khoá học.
+        if ($pagetype === 'site-index' && !util::is_student((int) $USER->id) && !requests::approver_courses()) {
+            redirect(new \moodle_url('/local/edtech/tongquan.php'));
         }
     }
 

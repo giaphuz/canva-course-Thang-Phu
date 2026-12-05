@@ -25,7 +25,7 @@ if ($hassiteconfig) {
         'Khoá dùng cho ếch Tếch, chuỗi ngày học, ghi danh tự động khi đăng ký.', 5, PARAM_INT));
 
     $settings->add(new admin_setting_configcheckbox('local_edtech/selfsignup', 'Cho phép tự đăng ký',
-        'Khung Đăng ký 4 ô trên trang giới thiệu (học viên vào học ngay, giáo viên chờ duyệt). Tắt để tạm đóng đăng ký.', 1));
+        'Khung Đăng ký 4 ô trên trang giới thiệu (học viên gửi đơn vào khoá, giáo viên chờ duyệt). Tắt để tạm đóng đăng ký.', 1));
     $settings->add(new admin_setting_configtext('local_edtech/deletedelaydays', 'Chờ bao nhiêu ngày rồi tự xoá tài khoản',
         'Học viên bấm "Xoá tài khoản của tôi" thì sau số ngày này yêu cầu được tự duyệt và dữ liệu bị xoá. '
         . 'Trong thời gian chờ, học viên huỷ được; admin vẫn duyệt hoặc từ chối sớm ở Quyền riêng tư › Yêu cầu dữ liệu.', 3, PARAM_INT));
@@ -47,6 +47,8 @@ if ($hassiteconfig) {
         'Phần quà DEMO: ban tổ chức sẽ liên hệ qua email này để gửi quà.'));
     $ADMIN->add('local_edtech_cat', $settings);
 
+    $ADMIN->add('local_edtech_cat', new admin_externalpage('local_edtech_requests', 'Đơn vào khoá',
+        new moodle_url('/local/edtech/requests.php'), 'local/edtech:manage'));
     $ADMIN->add('local_edtech_cat', new admin_externalpage('local_edtech_teachers', 'Duyệt giáo viên',
         new moodle_url('/local/edtech/teachers.php'), 'local/edtech:manage'));
     $ADMIN->add('local_edtech_cat', new admin_externalpage('local_edtech_feedbacks', 'Hộp thư góp ý',

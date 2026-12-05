@@ -17,6 +17,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use local_edtech\local\requests;
 use local_edtech\local\util;
 
 require_once(__DIR__ . '/../../config.php');
@@ -102,9 +103,15 @@ $courseurl = (new moodle_url('/course/view.php', ['id' => util::courseid()]))->o
 $main = str_replace(['src="../pix/', 'src="chung-nhan.png"'], ['src="pix/', 'src="landing/chung-nhan.png"'], $main);
 // Tên lớp "block" trùng với khối của Moodle.
 $main = preg_replace('~<section class="block~', '<section class="ovb', $main);
-// Bỏ nút đăng ký ở đầu trang: thay bằng Vào học + xem hướng dẫn.
+// Mục "Các khoá của CLB": trạng thái của người xem với từng khoá + gửi đơn.
+$catalog = local_edtech_overview_catalog();
+$mainstate = requests::user_state((int) $USER->id, util::courseid())['state'];
+
+// Nút đầu trang: đã vào khoá thì Vào học, chưa thì tới mục gửi đơn.
 $ctas = '<div class="ctas">'
-    . '<a class="edtech-btn edtech-btn--primary" href="' . s($courseurl) . '">Vào học</a>'
+    . ($mainstate === 'enrolled'
+        ? '<a class="edtech-btn edtech-btn--primary" href="' . s($courseurl) . '">Vào học</a>'
+        : '<a class="edtech-btn edtech-btn--primary" href="#cac-khoa">' . ($mainstate === 'none' ? 'Gửi đơn vào khoá' : 'Xem đơn của bạn') . '</a>')
     . '<a class="edtech-btn edtech-btn--ghost" href="#huong-dan">Cách dùng khoá học</a></div>';
 $main = preg_replace('~<div class="ctas">.*?</div>~s', $ctas, $main, 1);
 // Bỏ khối kêu gọi đăng ký cuối trang.
@@ -125,9 +132,158 @@ $main = $faqpos !== false ? substr($main, 0, $faqpos) . $guide . substr($main, $
 
 // Mục lục nhỏ ngay dưới phần đầu trang.
 $toc = '<nav class="ov-toc" aria-label="Trong trang này"><div class="wrap">'
-    . '<a href="#hoc-gi">Học gì</a><a href="#lo-trinh">Lộ trình</a><a href="#cach-hoc">Cách học</a>'
+    . '<a href="#cac-khoa">Các khoá</a><a href="#hoc-gi">Học gì</a><a href="#lo-trinh">Lộ trình</a><a href="#cach-hoc">Cách học</a>'
     . '<a href="#huong-dan">Cách dùng khoá</a><a href="#cau-hoi">Câu hỏi</a></div></nav>';
-$main = preg_replace('~(<section class="hero"[^>]*>.*?</section>)~s', '$1' . $toc, $main, 1);
+// Người chưa vào khoá nào: khung "đơn của bạn" đứng đầu trang, trước phần giới thiệu.
+$main = local_edtech_overview_status() . $main;
+
+/**
+ * Khung trạng thái đơn ở đầu trang (rỗng nếu người xem đã vào khoá hoặc là người duyệt).
+ *
+ * @return string
+ */
+function local_edtech_overview_status(): string {
+    global $OUTPUT, $USER;
+    if (is_siteadmin() || requests::approver_courses()) {
+        return '';
+    }
+    $byState = ['pending' => [], 'waitlist' => [], 'rejected' => []];
+    $enrolled = false;
+    foreach (requests::catalog() as $row) {
+        $c = $row['course'];
+        $st = requests::user_state((int) $USER->id, (int) $c->id);
+        if ($st['state'] === 'enrolled') {
+            $enrolled = true;
+        } else if (isset($byState[$st['state']])) {
+            $byState[$st['state']][] = ['name' => format_string($c->fullname), 'date' => userdate((int) $st['request']->timecreated, '%d/%m/%Y'),
+                'reason' => $st['state'] === 'rejected' ? (string) $st['request']->reason : ''];
+        }
+    }
+    if ($enrolled && !$byState['pending'] && !$byState['waitlist']) {
+        return '';
+    }
+    $chips = ['pending' => ['pending', 'Chờ duyệt'], 'waitlist' => ['wait', 'Danh sách chờ'], 'rejected' => ['no', 'Chưa được duyệt']];
+    $items = [];
+    foreach ($byState as $state => $list) {
+        foreach ($list as $it) {
+            $items[] = $it + ['chip' => $chips[$state][1], 'chipclass' => $chips[$state][0]];
+        }
+    }
+    $mail = s($USER->email);
+    if ($byState['pending']) {
+        $data = ['kind' => 'pending', 'step' => 3, 'title' => 'Đơn của bạn đang chờ giáo viên duyệt',
+            'text' => 'Bạn chưa vào học được ngay: giáo viên hoặc ban quản trị của khoá sẽ xem đơn rồi duyệt. '
+                . 'Khi được duyệt, bạn nhận thông báo ở chuông 🔔 trên web và email gửi về <b>' . $mail . '</b>, rồi vào học luôn.',
+            'frog' => util::frog_url('letter'), 'primarylabel' => 'Xem hoặc sửa đơn', 'primaryurl' => '#cac-khoa'];
+    } else if ($byState['waitlist']) {
+        $data = ['kind' => 'waitlist', 'step' => 3, 'title' => 'Khoá đã đủ chỗ, bạn đang ở danh sách chờ',
+            'text' => 'Khi khoá có thêm chỗ, giáo viên sẽ duyệt tiếp danh sách chờ theo thứ tự gửi đơn. '
+                . 'Bạn sẽ nhận thông báo và email về <b>' . $mail . '</b>.',
+            'frog' => util::frog_url('book'), 'primarylabel' => 'Xem đơn của bạn', 'primaryurl' => '#cac-khoa'];
+    } else if ($byState['rejected']) {
+        $data = ['kind' => 'rejected', 'step' => 2, 'title' => 'Đơn của bạn chưa được duyệt lần này',
+            'text' => 'Bạn có thể gửi lại đơn (ghi rõ ai giới thiệu bạn) hoặc chọn khoá khác đang nhận đơn.',
+            'frog' => util::frog_url('back'), 'primarylabel' => 'Gửi lại đơn', 'primaryurl' => '#cac-khoa'];
+    } else {
+        $data = ['kind' => 'none', 'step' => 2, 'title' => 'Bạn chưa gửi đơn vào khoá nào',
+            'text' => 'Chọn khoá ở mục <b>Các khoá của CLB</b> rồi bấm <b>Gửi đơn vào khoá</b>. Giáo viên duyệt xong là bạn vào học.',
+            'frog' => util::frog_url('wave'), 'primarylabel' => 'Chọn khoá và gửi đơn', 'primaryurl' => '#cac-khoa'];
+    }
+    $data['items'] = $items;
+    $data['hasitems'] = (bool) $items;
+    $data['justsent'] = optional_param('sent', 0, PARAM_BOOL);
+    return $OUTPUT->render_from_template('local_edtech/overview_status', $data);
+}
+
+// Mục lục rồi đến "Các khoá của CLB", ngay dưới phần đầu trang. (Dùng hàm thay chuỗi để ký tự $ trong nội dung không bị hiểu nhầm.)
+$main = preg_replace_callback('~(<section class="hero"[^>]*>.*?</section>)~s', fn($m) => $m[1] . $toc . $catalog, $main, 1);
+
+/**
+ * HTML mục "Các khoá của CLB".
+ *
+ * @return string
+ */
+function local_edtech_overview_catalog(): string {
+    global $OUTPUT, $USER, $CFG;
+    $items = [];
+    $now = time();
+    $fmt = fn($t) => userdate($t, '%d/%m/%Y');
+    foreach (requests::catalog() as $row) {
+        $c = $row['course'];
+        $cfg = $row['cfg'];
+        $cid = (int) $c->id;
+        $st = requests::user_state((int) $USER->id, $cid);
+        $req = $st['request'];
+        $window = requests::window($cfg);
+        $n = requests::count_students($cid);
+        $full = $cfg->maxstudents && $n >= $cfg->maxstudents;
+        $windowtext = [
+            'open' => $cfg->timeclose ? 'Nhận đơn đến ' . $fmt($cfg->timeclose) : 'Đang nhận đơn',
+            'notyet' => 'Mở nhận đơn từ ' . $fmt($cfg->timeopen),
+            'ended' => 'Đã hết hạn nhận đơn',
+            'off' => 'Tạm đóng nhận đơn',
+        ][$window];
+        $seat = $cfg->maxstudents ? ($full ? 'Đã đủ ' . $cfg->maxstudents . ' chỗ' : 'Còn ' . ($cfg->maxstudents - $n) . ' / ' . $cfg->maxstudents . ' chỗ') : '';
+        $image = '';
+        try {
+            $image = (string) \core_course\external\course_summary_exporter::get_course_image(get_course($cid));
+        } catch (\Throwable $e) {
+            $image = '';
+        }
+        $summary = trim(html_to_text(format_text($c->summary, $c->summaryformat, ['context' => context_course::instance($cid)]), 0, false));
+        $chip = [
+            'enrolled' => ['ok', 'Đang học'],
+            'pending' => ['pending', 'Đang chờ duyệt'],
+            'waitlist' => ['wait', 'Danh sách chờ'],
+            'rejected' => ['no', 'Chưa được duyệt'],
+            'none' => $window === 'open' ? ['open', $full ? 'Hết chỗ · nhận danh sách chờ' : 'Đang nhận đơn'] : ['off', $windowtext],
+        ][$st['state']];
+        $canform = in_array($st['state'], ['pending', 'waitlist'], true)
+            || (in_array($st['state'], ['none', 'rejected'], true) && $window === 'open');
+        $items[] = [
+            'id' => $cid,
+            'focus' => $cid === optional_param('course', 0, PARAM_INT),
+            'name' => format_string($c->fullname),
+            'summary' => \core_text::strlen($summary) > 170 ? \core_text::substr($summary, 0, 167) . '…' : $summary,
+            'image' => $image,
+            'initial' => \core_text::strtoupper(\core_text::substr(format_string($c->fullname), 0, 1)),
+            'isdemo' => !empty($cfg->isdemo),
+            'ismain' => $cid === util::courseid(),
+            'chipclass' => $chip[0],
+            'chiptext' => $chip[1],
+            'meta' => implode(' · ', array_filter([in_array($st['state'], ['pending', 'waitlist', 'rejected'], true) ? $windowtext : '', $seat])),
+            'enrolled' => $st['state'] === 'enrolled',
+            'courseurl' => (new moodle_url('/course/view.php', ['id' => $cid]))->out(false),
+            'haspending' => in_array($st['state'], ['pending', 'waitlist'], true),
+            'sentdate' => $req ? $fmt((int) $req->timecreated) : '',
+            'requestid' => $req ? (int) $req->id : 0,
+            'rejected' => $st['state'] === 'rejected',
+            'reason' => $req && $st['state'] === 'rejected' ? (string) $req->reason : '',
+            'canform' => $canform,
+            'formlabel' => in_array($st['state'], ['pending', 'waitlist'], true) ? 'Sửa ghi chú'
+                : ($st['state'] === 'rejected' ? 'Gửi lại đơn' : ($full ? 'Vào danh sách chờ' : 'Gửi đơn vào khoá')),
+            'note' => $req && in_array($st['state'], ['pending', 'waitlist'], true) ? (string) $req->note : '',
+            'sources' => array_map(fn($k, $v) => ['value' => $k, 'label' => $v,
+                'selected' => $req && in_array($st['state'], ['pending', 'waitlist'], true) && $req->source === $k],
+                array_keys(requests::SOURCES), requests::SOURCES),
+            'closednote' => !$canform && $st['state'] === 'rejected' ? $windowtext : '',
+        ];
+    }
+    if (!$items) {
+        return '';
+    }
+    $approve = requests::approver_courses();
+    $pending = $approve ? requests::count_pending(array_keys($approve)) : 0;
+    return $OUTPUT->render_from_template('local_edtech/overview_courses', [
+        'courses' => $items,
+        'sesskey' => sesskey(),
+        'actionurl' => (new moodle_url('/local/edtech/request.php'))->out(false),
+        'approver' => (bool) $approve,
+        'pending' => $pending,
+        'requestsurl' => (new moodle_url('/local/edtech/requests.php'))->out(false),
+        'sent' => optional_param('sent', 0, PARAM_BOOL),
+    ]);
+}
 
 /**
  * Ảnh huy hiệu thật của khoá (sao bạc, huy hiệu vàng) và huy hiệu thực hành.
@@ -164,4 +320,7 @@ echo '<div class="edt-ov">' . $main . '</div>';
 // Phần tử giữ chỗ cho đoạn script của trang giới thiệu (nút sáng/tối, thanh trên, nút dính đáy không dùng ở đây).
 echo '<div hidden><button id="themeBtn" type="button"></button><div id="nav"></div><div id="stick"></div></div>';
 echo '<script>' . $script . '</script>';
+// Mở trang kèm #cac-khoa (sau khi gửi đơn, bị chặn vào khoá): cuộn tới đó khi ảnh đã tải xong.
+echo '<script>addEventListener("load",function(){var e=location.hash&&document.getElementById(location.hash.slice(1));'
+    . 'if(e){e.scrollIntoView({behavior:"instant",block:"start"});}});</script>';
 echo $OUTPUT->footer();
