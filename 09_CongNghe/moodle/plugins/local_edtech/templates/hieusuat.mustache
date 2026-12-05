@@ -1,0 +1,35 @@
+{{!
+    @template local_edtech/hieusuat
+
+    Hiệu suất học: 4 ô tóm tắt, rồi lưới biểu đồ (biểu đồ do Moodle vẽ, truyền vào dạng HTML).
+}}
+<div class="edt-perf">
+    <header class="edt-perf__head">
+        <h2>Hiệu suất học{{#other}} · {{other}}{{/other}}</h2>
+        <p>Nhìn lại cách bạn học để giữ nhịp đều mỗi ngày.</p>
+    </header>
+
+    <ul class="edt-perf__tiles">
+        {{#tiles}}
+        <li class="edt-ptile edt-ptile--{{tone}}">
+            <span class="edt-ptile__icon" aria-hidden="true">{{icon}}</span>
+            <span class="edt-ptile__label">{{label}}</span>
+            <b class="edt-ptile__value">{{value}}<small>{{unit}}</small></b>
+            <span class="edt-ptile__sub{{#up}} is-up{{/up}}{{#down}} is-down{{/down}}">{{sub}}</span>
+        </li>
+        {{/tiles}}
+    </ul>
+
+    <div class="edt-perf__grid">
+        {{#charts}}
+        <section class="edt-pcard{{#wide}} is-wide{{/wide}}">
+            <h3>{{title}}</h3>
+            <p class="edt-pcard__note">{{note}}</p>
+            {{#empty}}
+            <div class="edt-pcard__empty"><img src="{{frog}}" alt="" width="64" height="64"><p>{{emptytext}}</p></div>
+            {{/empty}}
+            {{^empty}}<div class="edt-pcard__chart">{{{html}}}</div>{{/empty}}
+        </section>
+        {{/charts}}
+    </div>
+</div>

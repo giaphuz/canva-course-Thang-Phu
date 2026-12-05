@@ -210,7 +210,7 @@ class assistant {
     }
 
     /** Loại hoạt động: nhãn ngắn và nhóm màu. */
-    protected const TYPES = [
+    public const TYPES = [
         'interactivevideo' => ['Video', 'video'], 'resource' => ['Tài liệu', 'read'], 'page' => ['Bài đọc', 'read'],
         'book' => ['Bài đọc', 'read'], 'url' => ['Liên kết', 'read'], 'quiz' => ['Kiểm tra nhanh', 'quiz'],
         'assign' => ['Nộp sản phẩm', 'make'], 'checklist' => ['Phiếu kỹ năng', 'make'], 'scorm' => ['Tương tác', 'play'],

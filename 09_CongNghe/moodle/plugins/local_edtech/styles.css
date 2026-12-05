@@ -3599,14 +3599,14 @@ html[data-edtech-hero] body .courseindex .pageitem .courseindex-link {
     margin-left: auto;
 }
 /* Trong khoá học: chân trang gọn một dòng bản quyền (đỡ lặp chữ ở mọi bài). */
-body:is(.path-course, .path-mod) .edtech-footer > div {
+body:is(.path-course, .path-mod, .pagelayout-incourse) .edtech-footer > div {
     display: none;
 }
-body:is(.path-course, .path-mod) .edtech-footer {
+body:is(.path-course, .path-mod, .pagelayout-incourse) .edtech-footer {
     display: block;
     padding-top: 8px;
 }
-body:is(.path-course, .path-mod) .edtech-footer__copy {
+body:is(.path-course, .path-mod, .pagelayout-incourse) .edtech-footer__copy {
     margin: 0;
     border-top: 0;
     text-align: center;
@@ -3797,4 +3797,138 @@ a.edt-badge__link:hover {
     .edt-badges__grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+}
+
+/* ---------- Hiệu suất học (local/edtech/hieusuat.php) ---------- */
+.edt-perf {
+    max-width: 1040px;
+    margin: 0 auto;
+}
+.edt-perf__head h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 900;
+}
+.edt-perf__head p {
+    margin: 4px 0 20px;
+    color: var(--edt-muted);
+}
+.edt-perf__tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+}
+.edt-ptile {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 10px;
+    padding: 16px;
+    border: 2px solid var(--edt-line);
+    border-radius: 16px;
+    background: var(--edt-card);
+}
+.edt-ptile__icon {
+    display: grid;
+    grid-row: span 3;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 1.3rem;
+}
+.edt-ptile--flame .edt-ptile__icon { background: rgba(255, 150, 0, .14); }
+.edt-ptile--teal .edt-ptile__icon { background: rgba(0, 196, 204, .14); }
+.edt-ptile--violet .edt-ptile__icon { background: rgba(90, 50, 250, .12); }
+.edt-ptile--gold .edt-ptile__icon { background: rgba(255, 200, 0, .18); }
+.edt-ptile__label {
+    color: var(--edt-muted);
+    font-size: .78rem;
+    font-weight: 700;
+}
+.edt-ptile__value {
+    font-size: 1.6rem;
+    font-weight: 900;
+    line-height: 1.1;
+}
+.edt-ptile__value small {
+    margin-left: 3px;
+    color: var(--edt-muted);
+    font-size: .85rem;
+    font-weight: 700;
+}
+.edt-ptile__sub {
+    color: var(--edt-muted);
+    font-size: .74rem;
+    font-weight: 600;
+}
+.edt-ptile__sub.is-up { color: var(--edt-green); }
+.edt-ptile__sub.is-down { color: var(--edt-orange-text); }
+.edt-perf__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.edt-pcard {
+    min-width: 0;
+    padding: 18px 20px;
+    border: 2px solid var(--edt-line);
+    border-radius: 16px;
+    background: var(--edt-card);
+}
+.edt-pcard.is-wide {
+    grid-column: 1 / -1;
+}
+.edt-pcard h3 {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 900;
+}
+.edt-pcard__note {
+    margin: 2px 0 12px;
+    color: var(--edt-muted);
+    font-size: .8rem;
+}
+.edt-pcard__chart .chart-area {
+    margin: 0;
+}
+.edt-pcard__chart .chart-table {
+    display: none;
+}
+.edt-pcard__empty {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 160px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--edt-page);
+    color: var(--edt-muted);
+    font-size: .88rem;
+}
+.edt-pcard__empty img {
+    flex: none;
+}
+.edt-pcard__empty p {
+    margin: 0;
+}
+@media (max-width: 991.98px) {
+    .edt-perf__tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .edt-perf__grid {
+        grid-template-columns: 1fr;
+    }
+}
+.edt-pcard .edt-pcard__chart .chart-area .chart-image {
+    position: relative;
+    width: 100% !important;
+    height: 240px !important;
+    margin: 0;
+}
+.edt-pcard.is-wide .edt-pcard__chart .chart-area .chart-image {
+    height: 260px !important;
 }

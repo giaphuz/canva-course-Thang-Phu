@@ -40,3 +40,11 @@ if (!$blocks) {
 // "Xem thêm" và "Kế hoạch học tập" trong hồ sơ. Bật lại: Quản trị trang › Năng lực › Cài đặt năng lực › Bật.
 set_config('enabled', $show ? 1 : 0, 'core_competency');
 mtrace(($show ? 'Bật' : 'Tắt') . ' tính năng Năng lực.');
+
+// Học viên không xem được "Danh sách thành viên" của khoá (tên, email, lần truy cập của người khác).
+// Ghi đè quyền moodle/course:viewparticipants cho vai trò Học viên ngay trong khoá (cách chuẩn của Moodle:
+// Khoá học › Danh sách thành viên › Quyền). Giáo viên, admin không đổi. Bảng xếp hạng vẫn hiện tên theo thiết kế.
+$studentrole = $DB->get_field('role', 'id', ['shortname' => 'student'], MUST_EXIST);
+assign_capability('moodle/course:viewparticipants', $show ? CAP_INHERIT : CAP_PREVENT, $studentrole, $context->id, true);
+$context->mark_dirty();
+mtrace(($show ? 'Cho' : 'Không cho') . ' học viên xem danh sách thành viên khoá.');
