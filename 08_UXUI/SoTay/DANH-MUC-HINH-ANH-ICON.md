@@ -3,6 +3,10 @@
 Lập ngày 06/12/2026, sau khi xem lại 5 nguồn: Storyset, Iconbuddy, 3dicons, 10015.io, Animista (ghi chú nguồn ở cuối file và ở sổ tay `SO-TAY-UXUI.md` §1.4, §1.5, §6i).
 Nguyên tắc: **thừa hơn thiếu**, nhưng chia 3 mức để làm dần.
 
+**Đã làm (06/12/2026):**
+- Mục 2.1–2.10 và một phần 2.11–2.22: icon 3D thay emoji trong giao diện. Tệp nằm ở `06_TaiNguyenChung/Icon3D/` và `local_edtech/pix/i3d/`.
+- Mục 3.1–3.5: bộ 16 huy hiệu v2, đã đưa vào Moodle. Bản "khoá" làm bằng CSS (ảnh xám + ổ khoá) nên không cần tệp riêng.
+
 - **P1** · cần ngay cho giao diện đang chạy (đang dùng emoji hoặc ảnh tạm).
 - **P2** · nên có trong đợt hoàn thiện khoá.
 - **P3** · dự trù (truyền thông, khoá sau, tính năng sau).

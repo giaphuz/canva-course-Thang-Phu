@@ -36,6 +36,18 @@ Tải ngày 06/12/2026, ảnh xem trước 400×400 nền trắng (`Icon3D/goc/`
 | bong-tuyet | Snowflake |
 | kinh-lup | Zoom |
 | ruy-bang | Ribbon |
+| but | Pencil |
+| buc-anh | Picture |
+| chu | Text |
+| tep-moi | File new |
+| may-tinh | Computer |
+| tep-chu | File text |
+| bang-mau | Color palette |
+| co-ve | Painting brush |
+
+## Huy hiệu v2 (`HuyHieu/v2/`)
+Tự thiết kế (`09_CongNghe/tools/badge_v2.html`, xuất bằng `node render_assets.js --badges2`). Biểu tượng giữa lấy từ bộ icon 3D ở trên (CC0) và sticker ếch Tếch.
+Đưa vào Moodle bằng `09_CongNghe/moodle/build/huy_hieu_v2.php`.
 
 ## Linh vật ếch Tếch
 Tài sản riêng của CLB EdTech Bách Khoa (`ThuongHieu/LinhVat/`).

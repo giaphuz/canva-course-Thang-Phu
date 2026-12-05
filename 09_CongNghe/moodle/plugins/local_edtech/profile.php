@@ -50,7 +50,7 @@ $badges = [];
 foreach ($DB->get_records_select('badge', 'courseid = ? AND status IN (1, 3)', [$courseid], 'name ASC') as $b) {
     $badges[] = [
         'name' => format_string($b->name),
-        'image' => moodle_url::make_pluginfile_url($coursecontext->id, 'badges', 'badgeimage', $b->id, '/', 'f1', false)->out(false),
+        'image' => moodle_url::make_pluginfile_url($coursecontext->id, 'badges', 'badgeimage', $b->id, '/', 'f1', false)->out(false) . '?v=2',
         'earned' => isset($issued[$b->id]),
         'date' => isset($issued[$b->id]) ? userdate($issued[$b->id], get_string('strftimedatefullshort', 'langconfig')) : 'Chưa nhận',
     ];
