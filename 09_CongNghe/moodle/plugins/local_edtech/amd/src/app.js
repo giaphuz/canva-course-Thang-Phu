@@ -437,6 +437,11 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
     function renderReview(box, p) {
         var body = $('[data-region="edtech-review-body"]', box), chip = $('[data-region="edtech-due"]', box);
         if (chip) { chip.textContent = p.due + ' câu đến hạn'; }
+        // Ô ở cột phải chỉ báo số câu; câu hỏi hiện trong popup giữa màn hình.
+        box.classList.toggle('is-due', p.due > 0);
+        var num = $('[data-region="edtech-due-num"]', box), go = $('[data-action="edtech-review-open"]', box);
+        if (num) { num.textContent = p.due; }
+        if (go) { go.hidden = !p.hascard; }
         if (!p.hascard) {
             body.innerHTML = p.total
                 ? '<div class="edtech-empty is-done"><i class="edt-i3d edt-i3d--dau-tick edt-i3d--lg" aria-hidden="true"></i><p>Hết câu cần ôn rồi! ' + esc(p.nextdue || '') + '</p></div>'
@@ -504,6 +509,14 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
     function initReview() {
         var box = $('[data-region="edtech-review"]');
         if (!box) { return; }
+        var modal = $('[data-region="edtech-review-modal"]', box);
+        if (modal) {
+            box.addEventListener('click', function(e) {
+                if (e.target.closest('[data-action="edtech-review-open"]') && modal.showModal) { modal.showModal(); Sound.sfx('click'); }
+                if (e.target.closest('[data-action="edtech-review-close"]')) { modal.close(); }
+            });
+            modal.addEventListener('click', function(e) { if (e.target === modal) { modal.close(); } });
+        }
         var p = null;
         try { p = JSON.parse(box.getAttribute('data-initial') || 'null'); } catch (e) { p = null; }
         if (p) { renderReview(box, p); } else {

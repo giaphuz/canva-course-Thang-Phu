@@ -4490,3 +4490,127 @@ html body .que.incorrect .outcome { border-color: rgba(255, 75, 75, .35); backgr
 .edt-row__lock { opacity: .85; }
 .edtech-lb__rank .edt-i3d { width: 22px; height: 22px; }
 .edtech-empty .edt-i3d--lg { flex: none; }
+
+/* ---------- Ôn tập nhanh: ô gọn ở cột phải + popup câu hỏi giữa màn hình ---------- */
+.edtech-review__sum {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.edtech-review__sum > .edt-i3d {
+    width: 40px;
+    height: 40px;
+}
+.edtech-review__sum > div {
+    flex: 1;
+    min-width: 0;
+}
+.edtech-review__sum h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+}
+.edtech-review__count {
+    margin: 0;
+    color: var(--edt-muted);
+    font-size: .85rem;
+}
+.edtech-review__count b {
+    color: var(--edt-ink);
+    font-size: 1.05rem;
+}
+.edtech-review__go {
+    flex: none;
+    padding: 8px 14px !important;
+    font-size: .8rem !important;
+}
+/* Có câu đến hạn: thẻ nổi bật (tím – hồng – cam), bóng đèn lắc nhẹ. */
+html body .edtech-card.edtech-review.is-due {
+    border-color: rgba(90, 50, 250, .4) !important;
+    background: linear-gradient(135deg, rgba(90, 50, 250, .14), rgba(255, 75, 140, .1) 55%, rgba(255, 150, 0, .14)), var(--edt-card) !important;
+}
+.edtech-review.is-due .edtech-review__count {
+    color: #5a32fa;
+    font-weight: 700;
+}
+[data-bs-theme="dark"] .edtech-review.is-due .edtech-review__count { color: #b9aaff; }
+.edtech-review.is-due .edtech-review__count b {
+    color: inherit;
+}
+.edtech-review.is-due .edtech-review__sum > .edt-i3d {
+    animation: edt-wiggle 2.6s ease-in-out infinite;
+}
+@keyframes edt-wiggle {
+    0%, 70%, 100% { transform: rotate(0); }
+    75% { transform: rotate(-12deg); }
+    82% { transform: rotate(10deg); }
+    89% { transform: rotate(-6deg); }
+}
+html[data-edtech-motion="reduce"] .edtech-review.is-due .edtech-review__sum > .edt-i3d { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+    .edtech-review.is-due .edtech-review__sum > .edt-i3d { animation: none; }
+}
+
+/* Popup (thẻ dialog chuẩn: phím Esc đóng, giữ tiêu điểm trong popup). */
+.edt-modal {
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    padding: 0;
+    overflow: auto;
+    border: 2px solid var(--edt-line);
+    border-radius: 20px;
+    background: var(--edt-card);
+    color: var(--edt-ink);
+    box-shadow: 0 24px 60px -20px rgba(16, 15, 62, .45);
+}
+.edt-modal::backdrop {
+    background: rgba(16, 15, 62, .45);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
+.edt-modal[open] {
+    animation: edt-modal-in .18s ease-out;
+}
+@keyframes edt-modal-in {
+    from { opacity: 0; transform: translateY(12px) scale(.98); }
+    to { opacity: 1; transform: none; }
+}
+.edt-modal__head {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    border-bottom: 2px solid var(--edt-line);
+    background: var(--edt-card);
+}
+.edt-modal__head h3 {
+    flex: 1;
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 900;
+}
+.edt-modal__close {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--edt-page);
+    color: var(--edt-ink);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.edt-modal .edtech-review__body {
+    padding: 20px;
+}
+.edt-modal .edtech-q {
+    margin-bottom: 14px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    line-height: 1.45;
+}

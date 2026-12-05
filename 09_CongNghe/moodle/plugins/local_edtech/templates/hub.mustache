@@ -5,14 +5,25 @@
 }}
 <div class="edtech-hub" data-region="edtech-hub">
     {{#isstudent}}
-    <section class="edtech-card edtech-review" data-region="edtech-review" data-initial="{{initialjson}}" aria-labelledby="edtech-review-title">
-        <header class="edtech-card__head">
-            <h3 id="edtech-review-title">Ôn tập nhanh</h3>
-            <span class="edtech-chip" data-region="edtech-due">{{due}} câu đến hạn</span>
-        </header>
-        <div class="edtech-review__body" data-region="edtech-review-body">
-            <p class="edtech-muted">Đang tải câu hỏi…</p>
+    <section class="edtech-card edtech-review{{#due}} is-due{{/due}}" data-region="edtech-review" data-initial="{{initialjson}}" aria-labelledby="edtech-review-title">
+        <div class="edtech-review__sum">
+            <i class="edt-i3d edt-i3d--bong-den" aria-hidden="true"></i>
+            <div>
+                <h3 id="edtech-review-title">Ôn tập nhanh</h3>
+                <p class="edtech-review__count"><b data-region="edtech-due-num">{{due}}</b> câu đến hạn</p>
+            </div>
+            <button type="button" class="edtech-btn edtech-btn--primary edtech-review__go" data-action="edtech-review-open"{{^due}} hidden{{/due}}>Ôn ngay</button>
         </div>
+        <dialog class="edt-modal edtech-review__modal" data-region="edtech-review-modal" aria-labelledby="edtech-review-mtitle">
+            <header class="edt-modal__head">
+                <h3 id="edtech-review-mtitle"><i class="edt-i3d edt-i3d--bong-den" aria-hidden="true"></i> Ôn tập nhanh</h3>
+                <span class="edtech-chip" data-region="edtech-due">{{due}} câu đến hạn</span>
+                <button type="button" class="edt-modal__close" data-action="edtech-review-close" aria-label="Đóng">×</button>
+            </header>
+            <div class="edtech-review__body" data-region="edtech-review-body">
+                <p class="edtech-muted">Đang tải câu hỏi…</p>
+            </div>
+        </dialog>
     </section>
 
     <section class="edtech-card edtech-streak" aria-labelledby="edtech-streak-title">
