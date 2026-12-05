@@ -47,8 +47,8 @@ class leaderboard {
         usort($rows, function($a, $b) {
             return [(int) $b->streak, (int) $a->freezesused, (int) $b->badges]
                 <=> [(int) $a->streak, (int) $b->freezesused, (int) $a->badges]
-                ?: \core_collator::compare($a->firstname, $b->firstname)
-                ?: \core_collator::compare($a->lastname, $b->lastname);
+                ?: strcmp(\core_text::strtolower($a->firstname), \core_text::strtolower($b->firstname))
+                ?: strcmp(\core_text::strtolower($a->lastname), \core_text::strtolower($b->lastname));
         });
         foreach ($rows as $i => $row) {
             $row->rank = $i + 1;

@@ -48,7 +48,14 @@ $t = [
         'sortbytitle' => 'Xếp theo tên khoá',
         'sortbylastaccessed' => 'Xếp theo lần vào gần nhất',
         'lastaccessed' => 'Lần vào gần nhất',
+        'completepercent' => 'Đã học {$a}%',
     ],
+    'block_recentlyaccesseditems' => [
+        'pluginname' => 'Mới mở gần đây',
+        'moreitems' => 'Xem thêm',
+        'noitems' => 'Chưa mở hoạt động nào',
+    ],
+    'calendar' => ['fullcalendar' => 'Xem cả lịch'],
     'block_timeline' => [
         'nocoursesinprogress' => 'Chưa có khoá đang học',
         'next7days' => '7 ngày tới',
@@ -60,6 +67,8 @@ $t = [
         'sortbydates' => 'Xếp theo ngày',
         'sortbycourses' => 'Xếp theo khoá',
         'searchevents' => 'Tìm theo loại hoạt động hoặc tên',
+        'noevents' => 'Không có việc nào cần làm',
+        'moreactivities' => 'Xem thêm hoạt động',
     ],
     // Thư xác nhận khi đổi địa chỉ email (gói tiếng Việt gốc chưa dịch).
     'auth' => [
@@ -92,11 +101,13 @@ Liên kết chỉ dùng được trong <strong>10 phút</strong>. Nếu bạn kh
         'togglemessagemenu' => 'Mở/đóng ngăn tin nhắn',
     ],
     'availability_completion' => [
-        'requires_complete' => 'Hoạt động <strong>{$a}</strong> đã hoàn thành',
+        'requires_complete' => '<strong>{$a}</strong>',
         'requires_not_complete_pass' => 'Hoạt động <strong>{$a}</strong> chưa hoàn thành nhưng đã đạt',
         'requires_not_complete_fail' => 'Hoạt động <strong>{$a}</strong> chưa hoàn thành và chưa đạt',
-        'requires_previous_complete' => '<strong>Hoạt động ngay trước</strong> đã hoàn thành',
+        'requires_previous_complete' => '<strong>hoạt động ngay trước</strong>',
     ],
+    // Câu điều kiện mở bài ngắn lại: "Mở khi xong: ① Chào bạn!…" thay cho "Không hiện hữu trừ khi: Hoạt động … đã hoàn thành".
+    'availability' => ['list_root_and' => 'Mở khi xong:', 'list_root_or' => 'Mở khi xong một trong:'],
     'availability_date' => [
         'full_from_date' => 'Từ ngày <strong>{$a}</strong>',
         'short_from' => 'Mở từ <strong>{$a}</strong>',
@@ -119,7 +130,15 @@ Liên kết chỉ dùng được trong <strong>10 phút</strong>. Nếu bạn kh
         'summaryofattemptscaption' => 'Tóm tắt lần làm {$a}',
     ],
     'quiz_overview' => ['done' => 'Đã xong'],
+    'tool_dataprivacy' => ['dataretentionsummary' => 'Thời gian lưu dữ liệu'],
+    'tool_lp' => ['learningplans' => 'Kế hoạch học tập', 'pluginname' => 'Kế hoạch học tập'],
+    'competency' => ['userplans' => 'Kế hoạch học tập'],
+    'gradereport_overview' => ['gradesoverview' => 'Tổng quan điểm'],
+    'report_usersessions' => ['navigationlink' => 'Phiên đăng nhập'],
+    // Bản gốc gõ sai "công đó"; viết lại ngắn, dễ hiểu.
+    'choice' => ['publishinfonever' => 'Chỉ bạn và người dạy thấy lựa chọn của bạn.'],
     'customcert' => [
+        'mycertificates' => 'Chứng nhận của tôi',
         'emailstudentcertificatelinktext' => 'Xem chứng nhận',
         'getcustomcert' => 'Xem chứng nhận',
     ],
@@ -141,7 +160,13 @@ Liên kết chỉ dùng được trong <strong>10 phút</strong>. Nếu bạn kh
         'togglefullscreen' => 'Toàn màn hình (F)',
     ],
     'ivplugin_richtext' => ['speed' => 'Tốc độ phát'],
-    'block_completion_progress' => ['showallinfo' => 'Xem đầy đủ thông tin'],
+    'block_completion_progress' => ['showallinfo' => 'Xem đầy đủ thông tin', 'pluginname' => 'Tiến độ hoàn thành',
+        'config_default_title' => 'Tiến độ hoàn thành', 'progressbar' => 'Tiến độ hoàn thành', 'overview' => 'Tiến độ từng học viên',
+        'mouse_over_prompt' => 'Rê chuột hoặc chạm vào thanh để xem chi tiết.', 'now_indicator' => 'HÔM NAY',
+        'progress' => 'Tiến độ', 'submitted' => 'Đã nộp', 'time_expected' => 'Hạn dự kiến', 'lastonline' => 'Lần vào khoá gần nhất',
+        'no_visible_activities_message' => 'Chưa có hoạt động nào đang mở.', 'progresscachetime' => 'Tính {$a} trước'],
+    'question' => ['questionbank_plural' => 'Ngân hàng câu hỏi'],
+    'qbank' => ['modulenameplural' => 'Ngân hàng câu hỏi'],
     'block_xp' => [
         'congratulationsyouleveledup' => 'Chúc mừng!',
         'coolthanks' => 'Tuyệt, cảm ơn!',

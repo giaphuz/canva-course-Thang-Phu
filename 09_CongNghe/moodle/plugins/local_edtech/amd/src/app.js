@@ -440,7 +440,7 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
         if (!p.hascard) {
             body.innerHTML = p.total
                 ? '<div class="edtech-empty is-done"><span aria-hidden="true">🎉</span><p>Hết câu cần ôn rồi! ' + esc(p.nextdue || '') + '</p></div>'
-                : '<div class="edtech-empty"><span aria-hidden="true">🧠</span><p>Làm <b>bài kiểm tra nhanh</b> trong mỗi bài học: câu hỏi sẽ vào đây để ôn lại đúng lúc sắp quên.</p></div>';
+                : '<div class="edtech-empty"><span aria-hidden="true">🧠</span><p>Câu hỏi từ <b>bài kiểm tra nhanh</b> sẽ về đây để bạn ôn.</p></div>';
             return;
         }
         var c = p.card;
@@ -542,7 +542,7 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
                     var canbuy = r.stars >= price && r.freezes < max;
                     buy.setAttribute('aria-disabled', canbuy ? 'false' : 'true');
                     var note2 = $('[data-region="edtech-freeze-note"]');
-                    if (note2) { note2.textContent = r.freezes >= max ? 'Đang giữ tối đa ' + max + ' thẻ.' : (r.stars < price ? 'Còn thiếu ' + (price - r.stars) + ' sao.' : 'Lỡ một ngày, thẻ tự dùng.'); }
+                    if (note2) { note2.textContent = r.freezes >= max ? 'Đang giữ tối đa ' + max + ' thẻ.' : (r.stars < price ? 'Còn thiếu ' + (price - r.stars) + ' sao.' : ''); }
                     return r;
                 }).catch(function() { toast('Chưa đổi được, thử lại nhé.', 'magnifier'); }).then(function() { buy.disabled = false; });
             }

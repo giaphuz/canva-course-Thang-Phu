@@ -51,6 +51,8 @@ function local_edtech_extend_navigation_course($navigation, $course, $context) {
     if ((int) $course->id !== \local_edtech\local\util::courseid()) {
         return;
     }
+    $navigation->add('Hiệu suất học', new moodle_url('/local/edtech/hieusuat.php'), navigation_node::TYPE_CUSTOM, null,
+        'edtechperf', new pix_icon('i/stats', ''));
     $navigation->add('Bảng xếp hạng', new moodle_url('/local/edtech/leaderboard.php'), navigation_node::TYPE_CUSTOM, null, 'edtechboard',
         new pix_icon('i/report', ''));
     if (has_capability('local/edtech:viewallboards', $context)) {

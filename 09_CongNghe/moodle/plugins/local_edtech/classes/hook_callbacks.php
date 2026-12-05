@@ -124,6 +124,13 @@ class hook_callbacks {
         if ($pagetype === 'site-index' && isloggedin() && !isguestuser() && util::is_student((int) $USER->id)) {
             redirect(new \moodle_url('/course/view.php', ['id' => util::courseid()]));
         }
+        // Trang "Các huy hiệu" gốc (bảng tiêu chí dài): học viên dễ tưởng là huy hiệu mình đang có. Chuyển sang trang
+        // huy hiệu của khoá (đã nhận / chưa đạt rõ ràng). Giáo viên, admin vẫn dùng trang gốc để quản lý.
+        if (in_array($pagetype, ['badges-view', 'badges-index'], true) && optional_param('type', 0, PARAM_INT) == 2
+                && optional_param('id', 0, PARAM_INT) == util::courseid()
+                && isloggedin() && !isguestuser() && util::is_student((int) $USER->id)) {
+            redirect(new \moodle_url('/local/edtech/badges.php', ['course' => util::courseid()]));
+        }
         if (!isloggedin() || isguestuser() || is_siteadmin() || \core\session\manager::is_loggedinas()) {
             return;
         }
@@ -166,8 +173,14 @@ class hook_callbacks {
         if (self::skip()) {
             return;
         }
+        global $PAGE, $USER;
         if (self::is_hero_page()) {
             $hook->add_attribute('data-edtech-hero', '1');
+        }
+        // Học viên trong khoá chính: để CSS ẩn những khối chỉ dành cho giáo viên (vd. "Tiến độ hoàn thành").
+        if (isloggedin() && !isguestuser() && !empty($PAGE->course->id) && (int) $PAGE->course->id === util::courseid()
+                && util::is_student((int) $USER->id)) {
+            $hook->add_attribute('data-edtech-student', '1');
         }
         $prefs = self::prefs();
         if (!empty($prefs['reducemotion'])) {
@@ -308,6 +321,16 @@ class hook_callbacks {
             if (self::is_hero_page()) {
                 $course = get_course($courseid);
                 $html .= $renderer->render_from_template('local_edtech/hero', assistant::hero($course, $USER));
+            }
+            if ($loggedin && $maincourse && \local_edtech\local\sectionnav::applies($PAGE)) {
+                $html .= \local_edtech\local\sectionnav::html($PAGE, $hook->renderer);
+            }
+            // Thanh tiến độ khoá mảnh dưới thanh trên cùng khi học viên đang ở trong bài hoặc một phần.
+            if ($student && !self::is_hero_page()
+                    && ($PAGE->cm || strpos((string) $PAGE->pagetype, 'course-view-section-') === 0)) {
+                $pct = (int) round((float) \core_completion\progress::get_course_progress_percentage($PAGE->course, (int) $USER->id));
+                $html .= '<div class="edt-topprogress" role="progressbar" aria-label="Tiến độ khoá học" aria-valuemin="0"'
+                    . ' aria-valuemax="100" aria-valuenow="' . $pct . '"><span style="width: ' . $pct . '%"></span></div>';
             }
             $html .= $renderer->render_from_template('local_edtech/chrome', [
                 'loggedin' => $loggedin,
