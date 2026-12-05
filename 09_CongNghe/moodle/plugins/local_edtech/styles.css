@@ -3187,7 +3187,7 @@ html:not(.edtech-auth) body {
     --edt-bg-art: url("/local/edtech/pix/nen/goc-sang.webp");
     --edt-art-s: 360px;
     --edt-art-l: 40px;
-    --edt-art-b: 96px;
+    --edt-art-b: 40px;
     background-image:
         var(--edt-bg-art),
         linear-gradient(var(--edt-guide), var(--edt-guide)),
