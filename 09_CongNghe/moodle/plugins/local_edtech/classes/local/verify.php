@@ -137,25 +137,25 @@ class verify {
             . "Bấm link dưới đây để xác nhận Gmail này là của bạn (link dùng được trong {$days} ngày):\n\n{$link}\n\n"
             . "Sau khi xác nhận, chứng nhận và quà top 5 sẽ được gửi về Gmail này.\n"
             . "Nếu bạn không đăng ký, cứ bỏ qua thư này.\n\n— Ếch Tếch, CLB EdTech Bách Khoa";
-        $font = "'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif";
+        $font = "'Nunito', 'Segoe UI', Arial, sans-serif";
         $html = <<<HTML
-<div style="margin:0;padding:24px 12px;background:#F5F7F8;font-family:{$font};color:#0F1720;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:20px;border:1px solid #E3E8EC;">
+<div style="margin:0;padding:24px 12px;background:#F7F7F7;font-family:{$font};color:#3C3C3C;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;border:2px solid #E5E5E5;">
     <tr><td style="padding:28px 28px 0;"><img src="{$logo}" alt="CLB EdTech Bách Khoa" height="36" style="display:block;height:36px;width:auto;border:0;"></td></tr>
     <tr><td style="padding:20px 28px 0;">
-      <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;font-weight:800;color:#0F1720;">Chào {$name}, xác nhận Gmail nhé!</h1>
+      <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;font-weight:800;color:#3C3C3C;">Chào {$name}, xác nhận Gmail nhé!</h1>
       <p style="margin:0 0 12px;font-size:16px;line-height:1.6;">Bạn vừa đăng ký <b>khoá học Canva</b> của CLB EdTech Bách Khoa bằng Gmail <b>{$email}</b>. Bạn đã vào học được rồi; chỉ cần bấm nút dưới đây để xác nhận Gmail này là của bạn.</p>
     </td></tr>
     <tr><td style="padding:12px 28px 4px;">
-      <a href="{$link}" style="display:inline-block;padding:14px 26px;border-radius:999px;background:#00C4CC;color:#06222A;font-size:16px;font-weight:800;text-decoration:none;border-bottom:3px solid #00A6AD;">Xác nhận Gmail</a>
+      <a href="{$link}" style="display:inline-block;padding:14px 26px;border-radius:12px;background:#00C4CC;color:#06222A;font-size:15px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;text-decoration:none;border-bottom:4px solid #00A6AD;">Xác nhận Gmail</a>
     </td></tr>
     <tr><td style="padding:16px 28px 0;">
-      <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#4A5865;">Sau khi xác nhận, <b>chứng nhận</b> và <b>quà top 5</b> sẽ được gửi về Gmail này. Link dùng được trong {$days} ngày; hết hạn thì vào khoá học bấm <b>Gửi lại thư</b>.</p>
-      <p style="margin:0 0 4px;font-size:13px;line-height:1.5;color:#6B7883;">Nút không bấm được? Dán link này vào trình duyệt:</p>
+      <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#4B4B4B;">Sau khi xác nhận, <b>chứng nhận</b> và <b>quà top 5</b> sẽ được gửi về Gmail này. Link dùng được trong {$days} ngày; hết hạn thì vào khoá học bấm <b>Gửi lại thư</b>.</p>
+      <p style="margin:0 0 4px;font-size:13px;line-height:1.5;color:#6F6F6F;">Nút không bấm được? Dán link này vào trình duyệt:</p>
       <p style="margin:0 0 20px;font-size:13px;line-height:1.5;word-break:break-all;"><a href="{$link}" style="color:#007178;">{$link}</a></p>
     </td></tr>
-    <tr><td style="padding:16px 28px 24px;border-top:1px solid #E3E8EC;">
-      <p style="margin:0;font-size:13px;line-height:1.5;color:#6B7883;">Bạn không đăng ký khoá học này? Cứ bỏ qua thư, tài khoản sẽ không nhận được chứng nhận hay quà.<br>— Ếch Tếch, CLB EdTech Bách Khoa</p>
+    <tr><td style="padding:16px 28px 24px;border-top:2px solid #E5E5E5;">
+      <p style="margin:0;font-size:13px;line-height:1.5;color:#6F6F6F;">Bạn không đăng ký khoá học này? Cứ bỏ qua thư, tài khoản sẽ không nhận được chứng nhận hay quà.<br>— Ếch Tếch, CLB EdTech Bách Khoa</p>
     </td></tr>
   </table>
 </div>

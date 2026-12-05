@@ -75,11 +75,24 @@ class hook_callbacks {
         if (during_initial_install() || (defined('CLI_SCRIPT') && CLI_SCRIPT) || !empty($GLOBALS['CFG']->upgraderunning)) {
             return;
         }
+        // Chỉ tự đăng nhập ở lần mở trang thật. Các yêu cầu nền không có phiên (AJAX, dịch vụ web) mà chạy ở đây sẽ
+        // dùng hết mã giữ đăng nhập mà không tạo được phiên, lần sau người học lại phải đăng nhập.
+        if ((defined('NO_MOODLE_COOKIES') && NO_MOODLE_COOKIES) || (defined('AJAX_SCRIPT') && AJAX_SCRIPT)
+                || (defined('WS_SERVER') && WS_SERVER) || ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+            return;
+        }
         if (empty($_COOKIE[\local_edtech\local\authflow::COOKIE]) || strpos((string) $SCRIPT, '/login/logout.php') !== false) {
             return;
         }
         try {
             \local_edtech\local\authflow::autologin();
+            // Mở trang chủ mà vừa được tự đăng nhập lại: học viên vào thẳng khoá (trang chủ Moodle sẽ đưa tới Bảng điều khiển).
+            if (isloggedin() && !isguestuser() && in_array((string) $SCRIPT, ['/index.php', '/'], true)
+                    && \local_edtech\local\util::is_student((int) $GLOBALS['USER']->id)) {
+                $course = new \moodle_url('/course/view.php', ['id' => \local_edtech\local\util::courseid()]);
+                header('Location: ' . $course->out(false), true, 303);
+                exit;
+            }
         } catch (\Throwable $e) {
             debugging('local_edtech autologin: ' . $e->getMessage(), DEBUG_DEVELOPER);
         }
@@ -140,14 +153,14 @@ class hook_callbacks {
         }
     }
 
-    /** Phông Be Vietnam Pro (phông duy nhất của khoá) và màu thanh trình duyệt. */
+    /** Phông Nunito (phông của khoá, có đủ dấu tiếng Việt) và màu thanh trình duyệt. */
     public static function before_standard_head_html_generation(\core\hook\output\before_standard_head_html_generation $hook): void {
         if (during_initial_install()) {
             return;
         }
         $hook->add_html('<link rel="preconnect" href="https://fonts.googleapis.com">'
             . '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-            . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap">'
+            . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&amp;display=swap">'
             . '<meta name="theme-color" content="#00C4CC">');
     }
 

@@ -131,8 +131,13 @@ class observer {
             return;
         }
         // Ô "Giữ tôi đăng nhập" ở khung Đăng nhập.
-        if (optional_param('edtech_remember', 0, PARAM_BOOL) && !(defined('CLI_SCRIPT') && CLI_SCRIPT)) {
-            \local_edtech\local\authflow::remember($userid);
+        // Đăng nhập bằng Google không đi qua ô đó: luôn giữ đăng nhập 30 ngày (đăng xuất sẽ xoá).
+        if (!(defined('CLI_SCRIPT') && CLI_SCRIPT) && !\local_edtech\local\authflow::$autologging) {
+            global $DB;
+            $google = $DB->get_field('user', 'auth', ['id' => $userid]) === 'oauth2';
+            if ($google || optional_param('edtech_remember', 0, PARAM_BOOL)) {
+                \local_edtech\local\authflow::remember($userid);
+            }
         }
         try {
             if (util::is_student($userid)) {
