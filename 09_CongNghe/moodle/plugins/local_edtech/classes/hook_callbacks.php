@@ -124,6 +124,13 @@ class hook_callbacks {
         if ($pagetype === 'site-index' && isloggedin() && !isguestuser() && util::is_student((int) $USER->id)) {
             redirect(new \moodle_url('/course/view.php', ['id' => util::courseid()]));
         }
+        // Trang "Các huy hiệu" gốc (bảng tiêu chí dài): học viên dễ tưởng là huy hiệu mình đang có. Chuyển sang trang
+        // huy hiệu của khoá (đã nhận / chưa đạt rõ ràng). Giáo viên, admin vẫn dùng trang gốc để quản lý.
+        if (in_array($pagetype, ['badges-view', 'badges-index'], true) && optional_param('type', 0, PARAM_INT) == 2
+                && optional_param('id', 0, PARAM_INT) == util::courseid()
+                && isloggedin() && !isguestuser() && util::is_student((int) $USER->id)) {
+            redirect(new \moodle_url('/local/edtech/badges.php', ['course' => util::courseid()]));
+        }
         if (!isloggedin() || isguestuser() || is_siteadmin() || \core\session\manager::is_loggedinas()) {
             return;
         }

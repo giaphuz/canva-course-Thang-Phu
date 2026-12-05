@@ -35,3 +35,8 @@ foreach ($blocks as $b) {
 if (!$blocks) {
     mtrace('Khoá không có khối XP.');
 }
+
+// Tắt tính năng "Năng lực" (competencies) của Moodle: khoá không dùng, chỉ để lại mục "Năng lực" trống trong menu
+// "Xem thêm" và "Kế hoạch học tập" trong hồ sơ. Bật lại: Quản trị trang › Năng lực › Cài đặt năng lực › Bật.
+set_config('enabled', $show ? 1 : 0, 'core_competency');
+mtrace(($show ? 'Bật' : 'Tắt') . ' tính năng Năng lực.');

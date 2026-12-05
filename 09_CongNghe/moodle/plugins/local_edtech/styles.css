@@ -3633,3 +3633,168 @@ html[data-edtech-hero] .block_completion_progress,
 html[data-edtech-student] .block_completion_progress {
     display: none !important;
 }
+
+/* ---------- Bảng xếp hạng: ảnh đại diện chữ cái (người chưa có ảnh) bị phóng to đè lên tên ---------- */
+.edtech-lb .userinitials,
+.edtech-lb .edtech-lb-pic,
+.edtech-lb img.userpicture {
+    flex: none;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px;
+    margin: 0 !important;
+    border-radius: 50%;
+    font-size: .68rem !important;
+    line-height: 32px;
+}
+.edtech-lb .userinitials {
+    display: inline-grid;
+    place-items: center;
+    background: var(--edt-teal-50);
+    color: var(--edt-teal-800);
+    font-weight: 800;
+}
+
+/* ---------- Trang huy hiệu của khoá (local/edtech/badges.php) ---------- */
+.edt-badges {
+    max-width: 960px;
+    margin: 0 auto;
+}
+.edt-badges__head {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+    padding: 20px 24px;
+    border: 2px solid var(--edt-line);
+    border-radius: 16px;
+    background: var(--edt-card);
+}
+.edt-badges__head img {
+    flex: none;
+    width: 88px;
+    height: 88px;
+    object-fit: contain;
+}
+.edt-badges__sum {
+    flex: 1;
+    min-width: 0;
+}
+.edt-badges__sum h2 {
+    margin: 0 0 10px;
+    font-size: 1.3rem;
+    font-weight: 900;
+}
+.edt-badges__sum h2 b {
+    color: var(--edt-teal-800);
+}
+.edt-badges__sum .edt-bar {
+    max-width: 420px;
+}
+.edt-badges__sum p {
+    margin: 10px 0 0;
+    color: var(--edt-muted);
+    font-size: .9rem;
+}
+.edt-badges__group {
+    margin-bottom: 28px;
+}
+.edt-badges__group header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.edt-badges__group h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 900;
+}
+.edt-badges__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.edt-badge__link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    padding: 18px 12px 14px;
+    border: 2px solid var(--edt-line);
+    border-radius: 16px;
+    background: var(--edt-card);
+    color: var(--edt-ink) !important;
+    text-align: center;
+    text-decoration: none !important;
+}
+a.edt-badge__link:hover {
+    border-color: var(--edt-teal);
+}
+.edt-badge__img {
+    position: relative;
+    display: block;
+    width: 72px;
+    height: 72px;
+}
+.edt-badge__img img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+}
+.edt-badge.is-locked .edt-badge__link {
+    border-style: dashed;
+    background: var(--edt-page);
+}
+.edt-badge.is-locked .edt-badge__img img {
+    filter: grayscale(1);
+    opacity: .3;
+}
+.edt-badge__lock {
+    position: absolute;
+    right: -4px;
+    bottom: -2px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--edt-line);
+    border-radius: 50%;
+    background: var(--edt-card);
+    font-size: .8rem;
+    font-style: normal;
+}
+.edt-badge__name {
+    font-size: .92rem;
+    font-weight: 800;
+    line-height: 1.3;
+}
+.edt-badge.is-locked .edt-badge__name {
+    color: var(--edt-ink-2);
+}
+.edt-badge__how {
+    flex: 1;
+    color: var(--edt-muted);
+    font-size: .78rem;
+    line-height: 1.35;
+}
+.edt-badges__back a {
+    color: var(--edt-teal-800);
+    font-weight: 800;
+}
+@media (max-width: 575.98px) {
+    .edt-badges__head {
+        flex-direction: column;
+        text-align: center;
+    }
+    .edt-badges__sum .edt-bar {
+        margin: 0 auto;
+    }
+    .edt-badges__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
