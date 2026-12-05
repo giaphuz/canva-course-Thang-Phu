@@ -4617,31 +4617,16 @@ html[data-edtech-motion="reduce"] .edtech-review.is-due .edtech-review__sum > .e
 
 /* ---------- Popup ôn tập: đẹp hơn (đầu popup màu, phương án dạng nút 3D có chữ cái A/B/C, mức tự đánh giá có màu) ---------- */
 .edtech-review__modal .edt-modal__head {
-    border-bottom: 0;
-    background: linear-gradient(120deg, #5a32fa 0%, #c23bd4 55%, #ff7a45 100%);
-    color: #fff;
+    background: var(--edt-card);
 }
 .edtech-review__modal .edt-modal__head h3 {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #fff;
 }
 .edtech-review__modal .edt-modal__head h3 .edt-i3d {
-    width: 30px;
-    height: 30px;
-    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25));
-}
-.edtech-review__modal .edt-modal__head .edtech-chip {
-    background: rgba(255, 255, 255, .22) !important;
-    color: #fff !important;
-}
-.edtech-review__modal .edt-modal__close {
-    background: rgba(255, 255, 255, .2);
-    color: #fff;
-}
-.edtech-review__modal .edt-modal__close:hover {
-    background: rgba(255, 255, 255, .32);
+    width: 26px;
+    height: 26px;
 }
 .edtech-review__modal .edtech-review__body {
     padding: 24px 24px 22px;
@@ -4753,21 +4738,19 @@ html[data-edtech-motion="reduce"] .edtech-review.is-due .edtech-review__sum > .e
 }
 .edtech-review__modal .edtech-grade {
     padding: 10px 6px 8px;
-    border: 0 !important;
+    border: 1.5px solid var(--edt-line) !important;
     border-radius: 14px;
-    color: #fff;
+    background: var(--edt-card);
+    color: var(--edt-ink);
     text-align: center;
-    transition: transform .08s ease;
+    transition: transform .08s ease, border-color .15s ease, background .15s ease;
 }
-.edtech-review__modal .edtech-grade b { display: block; color: #fff !important; font-size: 1rem; font-weight: 900; }
-.edtech-review__modal .edtech-grade small { color: rgba(255, 255, 255, .9) !important; font-size: .74rem; font-weight: 700; }
-.edtech-review__modal .edtech-grade--again { background: #ff4b4b; box-shadow: 0 4px 0 #d33131; }
-.edtech-review__modal .edtech-grade--hard { background: #ff9600; box-shadow: 0 4px 0 #d97f00; }
-.edtech-review__modal .edtech-grade--good { background: #00b3ba; box-shadow: 0 4px 0 #008a90; }
-.edtech-review__modal .edtech-grade--easy { background: #58cc02; box-shadow: 0 4px 0 #46a302; }
-.edtech-review__modal .edtech-grade:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+.edtech-review__modal .edtech-grade b { display: block; color: var(--c) !important; font-size: 1rem; font-weight: 900; }
+.edtech-review__modal .edtech-grade small { color: var(--edt-muted) !important; font-size: .74rem; font-weight: 700; }
+.edtech-review__modal .edtech-grade:hover:not(:disabled) { border-color: var(--c) !important; background: color-mix(in srgb, var(--c) 8%, var(--edt-card)); }
+.edtech-review__modal .edtech-grade:active:not(:disabled) { transform: translateY(1px); }
 .edtech-review__modal .edtech-grade:disabled { opacity: .4; }
-.edtech-review__modal .edtech-grade.is-suggested { outline: 3px solid rgba(90, 50, 250, .45); outline-offset: 2px; }
+.edtech-review__modal .edtech-grade.is-suggested { border-color: var(--c) !important; background: color-mix(in srgb, var(--c) 10%, var(--edt-card)); }
 @media (max-width: 480px) {
     .edtech-review__modal .edtech-grades__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
