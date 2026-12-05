@@ -39,7 +39,7 @@
     {{#hasme}}{{#me}}
     <div class="edt-lbp__me{{#top}} is-top{{/top}}">
         <span class="edt-lbp__merank">#{{rank}}</span>
-        <p>Bạn đang <b>hạng {{rank}}</b>/{{total}} với chuỗi <b>🔥 {{streak}} ngày</b>.
+        <p>Bạn đang <b>hạng {{rank}}</b>/{{total}} với chuỗi <b><i class="edt-i3d edt-i3d--lua" aria-hidden="true"></i> {{streak}} ngày</b>.
             {{#top}}Giữ chuỗi để không bị vượt nhé!{{/top}}{{^top}}Học mỗi ngày để leo hạng.{{/top}}</p>
     </div>
     {{/me}}{{/hasme}}
@@ -51,7 +51,7 @@
             <div class="edt-podium__who">
                 <span class="edt-podium__pic">{{{pic}}}<i class="edt-podium__badge" aria-hidden="true">{{rank}}</i></span>
                 <b class="edt-podium__name">{{name}}{{#isme}} <em>(bạn)</em>{{/isme}}</b>
-                <span class="edt-podium__streak">🔥 {{streak}} <small>ngày</small></span>
+                <span class="edt-podium__streak"><i class="edt-i3d edt-i3d--lua" aria-hidden="true"></i> {{streak}} <small>ngày</small></span>
             </div>
             <div class="edt-podium__step"><span>{{rank}}</span></div>
         </li>
@@ -66,10 +66,10 @@
             <span class="edt-lbp__rank">{{rank}}</span>
             <span class="edt-lbp__avatar">{{{pic}}}</span>
             <span class="edt-lbp__name">{{name}}{{#isme}} <em>(bạn)</em>{{/isme}}</span>
-            <span class="edt-lbp__stat" title="Chuỗi hiện tại">🔥 <b>{{streak}}</b></span>
-            <span class="edt-lbp__stat edt-lbp__stat--more" title="Kỷ lục chuỗi">🏆 {{best}}</span>
-            <span class="edt-lbp__stat edt-lbp__stat--more" title="Thẻ bảo vệ đã dùng">🛡️ {{freezes}}</span>
-            <span class="edt-lbp__stat edt-lbp__stat--more" title="Huy hiệu">🏅 {{badges}}</span>
+            <span class="edt-lbp__stat" title="Chuỗi hiện tại"><i class="edt-i3d edt-i3d--lua" aria-hidden="true"></i> <b>{{streak}}</b></span>
+            <span class="edt-lbp__stat edt-lbp__stat--more" title="Kỷ lục chuỗi"><i class="edt-i3d edt-i3d--cup" aria-hidden="true"></i> {{best}}</span>
+            <span class="edt-lbp__stat edt-lbp__stat--more" title="Thẻ bảo vệ đã dùng"><i class="edt-i3d edt-i3d--khien" aria-hidden="true"></i> {{freezes}}</span>
+            <span class="edt-lbp__stat edt-lbp__stat--more" title="Huy hiệu"><i class="edt-i3d edt-i3d--huy-chuong" aria-hidden="true"></i> {{badges}}</span>
         </li>
         {{/rest}}
     </ol>

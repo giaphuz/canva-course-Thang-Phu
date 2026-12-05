@@ -4440,3 +4440,53 @@ html body .que.incorrect .outcome { border-color: rgba(255, 75, 75, .35); backgr
     border-radius: 14px;
     background: var(--edt-card);
 }
+
+/* ---------- Icon 3D (3dicons, CC0) thay emoji: <i class="edt-i3d edt-i3d--ten"> ---------- */
+.edt-i3d {
+    display: inline-block;
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+    background: center / contain no-repeat;
+    font-style: normal;
+    vertical-align: -.28em;
+}
+.edt-i3d--lg { width: 2.2em; height: 2.2em; }
+.edt-i3d--lua { background-image: url("/local/edtech/pix/i3d/lua.webp"); }
+.edt-i3d--sao { background-image: url("/local/edtech/pix/i3d/sao.webp"); }
+.edt-i3d--khien { background-image: url("/local/edtech/pix/i3d/khien.webp"); }
+.edt-i3d--huy-chuong { background-image: url("/local/edtech/pix/i3d/huy-chuong.webp"); }
+.edt-i3d--cup { background-image: url("/local/edtech/pix/i3d/cup.webp"); }
+.edt-i3d--khoa { background-image: url("/local/edtech/pix/i3d/khoa.webp"); }
+.edt-i3d--bong-den { background-image: url("/local/edtech/pix/i3d/bong-den.webp"); }
+.edt-i3d--so-tay { background-image: url("/local/edtech/pix/i3d/so-tay.webp"); }
+.edt-i3d--dong-ho { background-image: url("/local/edtech/pix/i3d/dong-ho.webp"); }
+.edt-i3d--muc-tieu { background-image: url("/local/edtech/pix/i3d/muc-tieu.webp"); }
+.edt-i3d--vuong-mien { background-image: url("/local/edtech/pix/i3d/vuong-mien.webp"); }
+.edt-i3d--qua { background-image: url("/local/edtech/pix/i3d/qua.webp"); }
+.edt-i3d--ten-lua { background-image: url("/local/edtech/pix/i3d/ten-lua.webp"); }
+.edt-i3d--lich { background-image: url("/local/edtech/pix/i3d/lich.webp"); }
+.edt-i3d--bieu-do { background-image: url("/local/edtech/pix/i3d/bieu-do.webp"); }
+.edt-i3d--co-dich { background-image: url("/local/edtech/pix/i3d/co-dich.webp"); }
+.edt-i3d--loa { background-image: url("/local/edtech/pix/i3d/loa.webp"); }
+.edt-i3d--dau-tick { background-image: url("/local/edtech/pix/i3d/dau-tick.webp"); }
+.edt-i3d--bong-tuyet { background-image: url("/local/edtech/pix/i3d/bong-tuyet.webp"); }
+.edt-i3d--kinh-lup { background-image: url("/local/edtech/pix/i3d/kinh-lup.webp"); }
+.edt-i3d--ruy-bang { background-image: url("/local/edtech/pix/i3d/ruy-bang.webp"); }
+/* Huy chương hạng 2 (bạc), hạng 3 (đồng) từ cùng một ảnh vàng. */
+.edt-medal-2 { filter: grayscale(1) brightness(1.18) contrast(1.05); }
+.edt-medal-3 { filter: sepia(.5) saturate(1.6) hue-rotate(-18deg) brightness(.88); }
+/* Ngọn lửa chưa thắp hôm nay: xám nhẹ. */
+.edtech-flame:not(.is-lit) .edt-i3d--lua { filter: grayscale(.85) opacity(.6); }
+/* Ô chứa icon: icon to hơn chữ một chút. */
+.edtech-flame .edt-i3d { width: 2.4rem; height: 2.4rem; }
+.edt-ptile__icon .edt-i3d,
+.edtech-tile > .edt-i3d { width: 30px; height: 30px; vertical-align: middle; }
+.edtech-tile > .edt-i3d { display: block; margin-bottom: 4px; }
+.edt-part__badge .edt-i3d,
+.edt-badge__lock .edt-i3d,
+.edt-row__lock .edt-i3d { width: 22px; height: 22px; vertical-align: middle; }
+.edt-badge__lock .edt-i3d { width: 18px; height: 18px; }
+.edt-row__lock { opacity: .85; }
+.edtech-lb__rank .edt-i3d { width: 22px; height: 22px; }
+.edtech-empty .edt-i3d--lg { flex: none; }

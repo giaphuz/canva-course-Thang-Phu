@@ -242,14 +242,14 @@ $data = [
     'name' => $user->firstname,
     'other' => $userid != $USER->id ? fullname($user) : '',
     'tiles' => [
-        ['icon' => '🔥', 'tone' => 'flame', 'value' => $sum['streak'], 'unit' => 'ngày', 'label' => 'Chuỗi hiện tại',
+        ['icon' => 'lua', 'tone' => 'flame', 'value' => $sum['streak'], 'unit' => 'ngày', 'label' => 'Chuỗi hiện tại',
             'sub' => 'Kỷ lục ' . $sum['beststreak'] . ' ngày'],
-        ['icon' => '⏱️', 'tone' => 'teal', 'value' => $week, 'unit' => 'phút', 'label' => '7 ngày qua',
+        ['icon' => 'dong-ho', 'tone' => 'teal', 'value' => $week, 'unit' => 'phút', 'label' => '7 ngày qua',
             'sub' => $trend === null ? $activedays . '/7 ngày có học' : ($trend >= 0 ? '▲ ' : '▼ ') . abs($trend) . '% so với tuần trước',
             'up' => $trend !== null && $trend >= 0, 'down' => $trend !== null && $trend < 0],
-        ['icon' => '📘', 'tone' => 'violet', 'value' => $hero['percent'], 'unit' => '%', 'label' => 'Tiến độ khoá',
+        ['icon' => 'so-tay', 'tone' => 'violet', 'value' => $hero['percent'], 'unit' => '%', 'label' => 'Tiến độ khoá',
             'sub' => $hero['done'] . '/' . $hero['total'] . ' hoạt động'],
-        ['icon' => '🎯', 'tone' => 'gold', 'value' => $quizavg === null ? '–' : $quizavg, 'unit' => $quizavg === null ? '' : '%',
+        ['icon' => 'muc-tieu', 'tone' => 'gold', 'value' => $quizavg === null ? '–' : $quizavg, 'unit' => $quizavg === null ? '' : '%',
             'label' => 'Điểm kiểm tra TB', 'sub' => count($mine) . ' bài đã làm'],
     ],
     'charts' => array_values(array_filter([
