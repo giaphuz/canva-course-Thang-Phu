@@ -1,0 +1,78 @@
+{{!
+    @template local_edtech/leaderboard_page
+
+    Bảng xếp hạng đầy đủ: thẻ "bạn đang ở đâu", bục vinh danh top 3 (2 · 1 · 3), danh sách từ hạng 4.
+    Quy tắc xếp hạng gập trong "Cách xếp hạng" để trang đỡ chữ.
+}}
+<div class="edt-lbp">
+    <header class="edt-lbp__head">
+        <div>
+            <h2>{{title}}</h2>
+            {{#pathlabel}}<span class="edt-pill edt-pill--teal">Lộ trình {{pathlabel}}</span>{{/pathlabel}}
+        </div>
+        <details class="edt-lbp__rules">
+            <summary>Cách xếp hạng</summary>
+            <ol>
+                <li>Chuỗi ngày học dài hơn đứng trên.</li>
+                <li>Bằng nhau: ai dùng ít thẻ bảo vệ hơn, rồi nhiều huy hiệu hơn, cuối cùng theo tên A → Z.</li>
+                <li>Ngày 1 hằng tháng, top 5 mỗi bảng nhận thư chúc mừng và phần thưởng qua email.</li>
+            </ol>
+        </details>
+    </header>
+
+    {{#hastabs}}
+    <nav class="edt-lbp__tabs" aria-label="Chọn bảng">
+        {{#tabs}}<a href="{{url}}" class="edt-lbp__tab{{#active}} is-active{{/active}}"{{#active}} aria-current="page"{{/active}}>{{label}}</a>{{/tabs}}
+    </nav>
+    {{/hastabs}}
+
+    {{#nopath}}
+    <div class="edt-lbp__empty">
+        <p>Bạn chưa chọn lộ trình nên chưa có bảng xếp hạng.</p>
+        {{#choiceurl}}<a class="edt-btn3d edt-btn3d--teal" href="{{choiceurl}}">Chọn lộ trình</a>{{/choiceurl}}
+    </div>
+    {{/nopath}}
+
+    {{^nopath}}
+    {{#empty}}<div class="edt-lbp__empty"><p>Chưa có ai trong bảng này.</p></div>{{/empty}}
+
+    {{#hasme}}{{#me}}
+    <div class="edt-lbp__me{{#top}} is-top{{/top}}">
+        <span class="edt-lbp__merank">#{{rank}}</span>
+        <p>Bạn đang <b>hạng {{rank}}</b>/{{total}} với chuỗi <b>🔥 {{streak}} ngày</b>.
+            {{#top}}Giữ chuỗi để không bị vượt nhé!{{/top}}{{^top}}Học mỗi ngày để leo hạng.{{/top}}</p>
+    </div>
+    {{/me}}{{/hasme}}
+
+    {{#haspodium}}
+    <ol class="edt-podium" aria-label="Top 3">
+        {{#podium}}
+        <li class="edt-podium__col edt-podium__col--{{place}}{{#isme}} is-me{{/isme}}">
+            <div class="edt-podium__who">
+                <span class="edt-podium__pic">{{{pic}}}<i class="edt-podium__badge" aria-hidden="true">{{rank}}</i></span>
+                <b class="edt-podium__name">{{name}}{{#isme}} <em>(bạn)</em>{{/isme}}</b>
+                <span class="edt-podium__streak">🔥 {{streak}} <small>ngày</small></span>
+            </div>
+            <div class="edt-podium__step"><span>{{rank}}</span></div>
+        </li>
+        {{/podium}}
+    </ol>
+    {{/haspodium}}
+
+    {{#hasrest}}
+    <ol class="edt-lbp__list" start="4">
+        {{#rest}}
+        <li class="edt-lbp__row{{#isme}} is-me{{/isme}}">
+            <span class="edt-lbp__rank">{{rank}}</span>
+            <span class="edt-lbp__avatar">{{{pic}}}</span>
+            <span class="edt-lbp__name">{{name}}{{#isme}} <em>(bạn)</em>{{/isme}}</span>
+            <span class="edt-lbp__stat" title="Chuỗi hiện tại">🔥 <b>{{streak}}</b></span>
+            <span class="edt-lbp__stat edt-lbp__stat--more" title="Kỷ lục chuỗi">🏆 {{best}}</span>
+            <span class="edt-lbp__stat edt-lbp__stat--more" title="Thẻ bảo vệ đã dùng">🛡️ {{freezes}}</span>
+            <span class="edt-lbp__stat edt-lbp__stat--more" title="Huy hiệu">🏅 {{badges}}</span>
+        </li>
+        {{/rest}}
+    </ol>
+    {{/hasrest}}
+    {{/nopath}}
+</div>

@@ -36,48 +36,63 @@ $PAGE->set_pagelayout('incourse');
 $PAGE->set_title('Bảng xếp hạng');
 $PAGE->set_heading(format_string($course->fullname));
 
-echo $OUTPUT->header();
-echo html_writer::start_div('edtech-page');
-echo $OUTPUT->heading('Bảng xếp hạng ' . ($path ? util::path_label($path) : ''), 2);
-echo html_writer::tag('p', 'Xếp theo chuỗi ngày học dài nhất. Bằng nhau thì ai dùng ít thẻ bảo vệ hơn đứng trên, rồi tới nhiều huy hiệu hơn, cuối cùng theo tên A → Z. '
-    . 'Ngày 1 hằng tháng, top 5 mỗi bảng nhận thư chúc mừng và phần thưởng qua email.', ['class' => 'edtech-muted']);
-
+// Dữ liệu cho giao diện: bục vinh danh top 3 + danh sách từ hạng 4.
+$data = [
+    'title' => 'Bảng xếp hạng',
+    'pathlabel' => $path ? util::path_label($path) : '',
+    'tabs' => [],
+    'nopath' => !$path,
+    'choiceurl' => '',
+    'podium' => [],
+    'rest' => [],
+    'hasrest' => false,
+    'empty' => false,
+    'me' => null,
+];
 if ($canall) {
-    $links = [];
     foreach (util::paths() as $key => $def) {
-        $links[] = html_writer::link(new moodle_url('/local/edtech/leaderboard.php', ['path' => $key]), $def['label'],
-            ['class' => 'edtech-btn ' . ($key === $path ? 'edtech-btn--primary' : 'edtech-btn--ghost')]);
+        $data['tabs'][] = ['label' => $def['label'], 'active' => $key === $path,
+            'url' => (new moodle_url('/local/edtech/leaderboard.php', ['path' => $key]))->out(false)];
     }
-    echo html_writer::div(implode(' ', $links), 'my-3 d-flex flex-wrap gap-2');
 }
-
+$data['hastabs'] = !empty($data['tabs']);
 if (!$path) {
     $choice = \local_edtech\local\hub::path_choice_url($courseid);
-    echo html_writer::div(html_writer::tag('p', 'Bạn chưa chọn lộ trình nên chưa có bảng xếp hạng.')
-        . ($choice ? html_writer::link($choice, 'Chọn lộ trình', ['class' => 'edtech-btn edtech-btn--primary']) : ''), 'edtech-section');
+    $data['choiceurl'] = $choice;
 } else {
     $rows = leaderboard::rows($path, $courseid);
-    if (!$rows) {
-        echo html_writer::div('Chưa có ai trong bảng này.', 'edtech-section edtech-muted');
-    } else {
-        $table = html_writer::start_tag('table', ['class' => 'edtech-table']);
-        $table .= html_writer::tag('thead', html_writer::tag('tr', implode('', array_map(fn($h) => html_writer::tag('th', $h),
-            ['Hạng', 'Học viên', 'Chuỗi', 'Kỷ lục', 'Thẻ đã dùng', 'Huy hiệu']))));
-        $table .= html_writer::start_tag('tbody');
-        foreach ($rows as $row) {
-            $medal = ['1' => '🥇', '2' => '🥈', '3' => '🥉'][(string) $row->rank] ?? $row->rank;
-            $table .= html_writer::tag('tr',
-                html_writer::tag('td', $medal) .
-                html_writer::tag('td', $OUTPUT->user_picture($row, ['size' => 35, 'link' => false]) . ' ' . fullname($row)) .
-                html_writer::tag('td', '🔥 ' . (int) $row->streak) .
-                html_writer::tag('td', (int) $row->beststreak) .
-                html_writer::tag('td', (int) $row->freezesused) .
-                html_writer::tag('td', (int) $row->badges),
-                ['class' => (int) $row->id === (int) $USER->id ? 'is-me' : '']);
+    $data['empty'] = !$rows;
+    $data['count'] = count($rows);
+    foreach ($rows as $row) {
+        $isme = (int) $row->id === (int) $USER->id;
+        $item = [
+            'rank' => (int) $row->rank,
+            'name' => fullname($row),
+            'pic' => $OUTPUT->user_picture($row, ['size' => 100, 'link' => false, 'alttext' => false, 'class' => 'edt-lbp__pic']),
+            'streak' => (int) $row->streak,
+            'best' => (int) $row->beststreak,
+            'freezes' => (int) $row->freezesused,
+            'badges' => (int) $row->badges,
+            'isme' => $isme,
+            'place' => ['1' => 'gold', '2' => 'silver', '3' => 'bronze'][(string) $row->rank] ?? '',
+        ];
+        if ($isme) {
+            $data['me'] = ['rank' => $item['rank'], 'streak' => $item['streak'], 'total' => count($rows),
+                'top' => $item['rank'] <= 3];
         }
-        $table .= html_writer::end_tag('tbody') . html_writer::end_tag('table');
-        echo html_writer::div($table, 'edtech-section');
+        if ($row->rank <= 3) {
+            $data['podium'][] = $item;
+        } else {
+            $data['rest'][] = $item;
+        }
     }
+    // Bục: hạng 2 bên trái, hạng 1 ở giữa, hạng 3 bên phải.
+    usort($data['podium'], fn($a, $b) => [2 => 0, 1 => 1, 3 => 2][$a['rank']] <=> [2 => 0, 1 => 1, 3 => 2][$b['rank']]);
+    $data['hasrest'] = !empty($data['rest']);
+    $data['haspodium'] = !empty($data['podium']);
 }
-echo html_writer::end_div();
+$data['hasme'] = $data['me'] !== null;
+
+echo $OUTPUT->header();
+echo $OUTPUT->render_from_template('local_edtech/leaderboard_page', $data);
 echo $OUTPUT->footer();
