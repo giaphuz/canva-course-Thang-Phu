@@ -34,3 +34,16 @@ Cài plugin tải từ Moodle Plugins Directory: chọn đúng bản cho Moodle 
 | Tên đầy đủ | Canva Thực Chiến: Từ mẫu có sẵn đến sản phẩm của riêng bạn |
 | Số hoạt động | 76 |
 | Dung lượng tệp | khoảng 10,8 MB (3 video tương tác 7,4 MB, ảnh huy hiệu 1,8 MB, còn lại là ảnh bìa, SCORM, H5P, ảnh chứng nhận) |
+
+## Đơn vào khoá (từ 05/12/2026)
+Học viên mới **không vào thẳng khoá** nữa: đăng ký xong là gửi đơn, admin hoặc giáo viên của khoá duyệt. Học viên cũ giữ nguyên.
+
+| Việc | Ở đâu |
+|---|---|
+| Học viên gửi / sửa / huỷ đơn | Tổng quan khoá học → mục **Các khoá của CLB** (`/local/edtech/tongquan.php#cac-khoa`). Khi đăng ký có 2 ô không bắt buộc: "Bạn biết khoá qua đâu?" và "Ghi chú cho người duyệt". |
+| Duyệt đơn | `/local/edtech/requests.php` (admin: Quản trị trang → Plugin cục bộ → Khoá Canva → Đơn vào khoá; giáo viên: menu "Xem thêm" trong khoá). Lọc theo khoá, trạng thái, nguồn, tìm chữ (ví dụ "cô Lan"); duyệt / từ chối đã chọn; **Duyệt tất cả đang lọc**. |
+| Duyệt bằng Excel | Trên trang Đơn vào khoá: Tải Excel → điền cột **Duyệt** (CÓ / KHÔNG, để trống là bỏ qua; cột Lời nhắn gửi kèm khi từ chối) → Tải lên → xem trước → Áp dụng. |
+| Thời gian nhận đơn, số chỗ | `/local/edtech/coursecfg.php?id=<id khoá>` (link "Cài đặt nhận đơn" trên thẻ khoá). Đủ chỗ thì đơn mới vào **danh sách chờ**. |
+| Ai duyệt được | Admin: mọi khoá. Giáo viên (editingteacher): chỉ khoá mình dạy (quyền `local/edtech:approverequests`). |
+
+Khoá thử: `php 09_CongNghe/moodle/build/khoa_thu.php` tạo danh mục "Khoá thử nghiệm" với 3 khoá ảo (gắn nhãn "Khoá thử", học viên cũng thấy), `kt_giaovien1` dạy "Canva nâng cao", `kt_giaovien2` dạy "Canva kết hợp ChatGPT", kèm 5 đơn mẫu của `kt_hocvien1..4`.

@@ -28,7 +28,7 @@ class observer {
     const PATHCHOICE = 'edtech_path';
 
     /**
-     * Người dùng mới (tự đăng ký): học viên được ghi danh ngay, giáo viên chờ duyệt.
+     * Người dùng mới (tự đăng ký): học viên gửi đơn vào khoá chính, giáo viên chờ duyệt vai trò.
      */
     public static function user_created(\core\event\user_created $event): void {
         global $DB;
@@ -71,7 +71,12 @@ class observer {
         } else {
             $st->rolestatus = 'approved';
             state::save($st);
-            self::enrol($userid, 'student');
+            // Học viên mới không vào thẳng khoá nữa: tạo đơn vào khoá chính, chờ admin / giáo viên duyệt.
+            global $SESSION;
+            $source = (string) ($SESSION->edtech_presource ?? '');
+            $note = (string) ($SESSION->edtech_prenote ?? '');
+            unset($SESSION->edtech_presource, $SESSION->edtech_prenote);
+            \local_edtech\local\requests::submit($userid, util::courseid(), $source, $note);
         }
     }
 
@@ -147,6 +152,14 @@ class observer {
                 $wants = isset($SESSION->wantsurl) ? (string) $SESSION->wantsurl : '';
                 if ($wants === '' || in_array($wants, $home, true)) {
                     $SESSION->wantsurl = (new \moodle_url('/course/view.php', ['id' => util::courseid()]))->out(false);
+                }
+            } else if (!is_siteadmin($userid) && !enrol_get_all_users_courses($userid, true, 'id')) {
+                // Chưa vào khoá nào (đơn đang chờ hoặc chưa gửi đơn): về Tổng quan khoá học để gửi / xem đơn.
+                $home = [$CFG->wwwroot, $CFG->wwwroot . '/', $CFG->wwwroot . '/my/', $CFG->wwwroot . '/my/index.php',
+                    $CFG->wwwroot . '/index.php'];
+                $wants = isset($SESSION->wantsurl) ? (string) $SESSION->wantsurl : '';
+                if ($wants === '' || in_array($wants, $home, true)) {
+                    $SESSION->wantsurl = (new \moodle_url('/local/edtech/tongquan.php', [], 'cac-khoa'))->out(false);
                 }
             }
         } catch (\Throwable $e) {
@@ -277,7 +290,8 @@ class observer {
     public static function user_deleted(\core\event\user_deleted $event): void {
         global $DB;
         $userid = (int) $event->objectid;
-        foreach (['local_edtech_state', 'local_edtech_day', 'local_edtech_srs', 'local_edtech_stars'] as $table) {
+        foreach (['local_edtech_state', 'local_edtech_day', 'local_edtech_srs', 'local_edtech_stars',
+                'local_edtech_request', 'local_edtech_remember'] as $table) {
             $DB->delete_records($table, ['userid' => $userid]);
         }
     }

@@ -9,6 +9,7 @@
 namespace local_edtech;
 
 use local_edtech\local\assistant;
+use local_edtech\local\requests;
 use local_edtech\local\state;
 use local_edtech\local\util;
 
@@ -133,6 +134,22 @@ class hook_callbacks {
         }
         if ((!$st || empty($st->role)) && $USER->auth === 'oauth2' && !enrol_get_all_users_courses($USER->id, false, 'id')) {
             redirect(new \moodle_url('/local/edtech/onboarding.php'));
+        }
+        // Khoá nhận đơn mà người này chưa được duyệt: về mục "Các khoá của CLB" để gửi / xem đơn
+        // (không để lọt vào trang ghi danh gốc của Moodle).
+        if (strpos($pagetype, 'course-view') === 0 || $pagetype === 'enrol-index') {
+            $cid = (int) ($PAGE->course->id ?? 0);
+            if ($cid && $cid !== SITEID && $DB->record_exists('local_edtech_coursecfg', ['courseid' => $cid])) {
+                $ctx = \context_course::instance($cid);
+                if (!is_enrolled($ctx, $USER, '', true) && !requests::can_approve($cid)
+                        && !has_capability('moodle/course:view', $ctx)) {
+                    redirect(new \moodle_url('/local/edtech/tongquan.php', ['course' => $cid], 'cac-khoa'));
+                }
+            }
+        }
+        // Trang chủ với người chưa vào khoá nào (đang chờ duyệt): về Tổng quan khoá học.
+        if ($pagetype === 'site-index' && !util::is_student((int) $USER->id) && !requests::approver_courses()) {
+            redirect(new \moodle_url('/local/edtech/tongquan.php', [], 'cac-khoa'));
         }
     }
 

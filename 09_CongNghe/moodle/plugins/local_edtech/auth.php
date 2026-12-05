@@ -23,7 +23,8 @@ $action = optional_param('action', 'signup', PARAM_ALPHA);
 $home = new moodle_url('/local/edtech/index.php');
 
 if (isloggedin() && !isguestuser()) {
-    redirect(new moodle_url('/course/view.php', ['id' => util::courseid()]));
+    // Học viên mới: chờ duyệt, xem đơn của mình ở mục Các khoá của CLB.
+redirect(new moodle_url('/local/edtech/tongquan.php', ['sent' => 1], 'cac-khoa'));
 }
 
 if ($action === 'google') {
@@ -50,11 +51,17 @@ $in = [
     'role' => optional_param('role', 'student', PARAM_ALPHA),
     'website' => optional_param('website', '', PARAM_RAW),
     'stamp' => optional_param('stamp', '', PARAM_RAW),
+    'source' => optional_param('source', '', PARAM_ALPHA),
+    'note' => optional_param('note', '', PARAM_TEXT),
 ];
+// Đơn vào khoá chính được tạo khi tài khoản ra đời (observer::apply_role đọc 2 giá trị này).
+$SESSION->edtech_presource = $in['source'];
+$SESSION->edtech_prenote = $in['note'];
 $result = authflow::signup($in);
 if (!$result['ok']) {
     $SESSION->edtech_signup = ['errors' => $result['errors'],
-        'old' => ['name' => $in['name'], 'email' => $in['email'], 'role' => $in['role']]];
+        'old' => ['name' => $in['name'], 'email' => $in['email'], 'role' => $in['role'],
+            'source' => $in['source'], 'note' => $in['note']]];
     redirect(new moodle_url($home, ['auth' => 'signup']));
 }
 

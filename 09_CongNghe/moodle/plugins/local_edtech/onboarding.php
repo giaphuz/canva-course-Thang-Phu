@@ -52,7 +52,7 @@ echo html_writer::div(
     html_writer::tag('h2', 'Chào ' . s($USER->firstname) . '! Bạn tham gia với vai trò nào?') .
     html_writer::tag('p', 'Chọn một lần, sau này ban quản trị có thể đổi giúp bạn.', ['class' => 'edtech-muted']) .
     html_writer::div(
-        $card('student', '🎓', 'Học viên', 'Vào học ngay.') .
+        $card('student', '🎓', 'Học viên', 'Gửi đơn vào khoá, học khi được duyệt.') .
         $card('teacher', '🧑‍🏫', 'Giáo viên', 'Gửi yêu cầu, ban quản trị duyệt rồi mới dạy được.'),
         'edtech-roles'),
     'edtech-center');
