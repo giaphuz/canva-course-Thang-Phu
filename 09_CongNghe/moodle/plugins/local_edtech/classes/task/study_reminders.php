@@ -36,13 +36,21 @@ class study_reminders extends \core\task\scheduled_task {
         $today = util::daykey();
         [$esql, $params] = get_enrolled_sql($context, 'moodle/course:isincompletionreports', 0, true);
         $sql = "SELECT s.* FROM {local_edtech_state} s JOIN ($esql) je ON je.id = s.userid
-                 WHERE s.path IS NOT NULL AND s.path <> ''";
+                 WHERE s.path IS NOT NULL AND s.path <> ''
+              ORDER BY s.streak DESC, s.userid ASC";
+        // Gmail cá nhân chỉ gửi được khoảng 500 thư mỗi ngày (tính cả thư xác nhận, thư duyệt đơn). Quá trần thì dừng nhắc,
+        // ưu tiên người đang có chuỗi dài, để các thư quan trọng khác vẫn đi được.
+        $max = util::setting('remindermax', 300);
         $url = new \moodle_url('/course/view.php', ['id' => $courseid]);
         $sent = 0;
         foreach ($DB->get_records_sql($sql, $params) as $st) {
             $prefs = json_decode((string) $st->prefs, true) ?: [];
             if (isset($prefs['reminders']) && empty($prefs['reminders'])) {
                 continue;
+            }
+            if ($max > 0 && $sent >= $max) {
+                mtrace("local_edtech: đạt mức trần {$max} thư nhắc hôm nay, dừng (chỉnh ở Cài đặt chung của Khoá Canva).");
+                break;
             }
             $day = $DB->get_record('local_edtech_day', ['userid' => $st->userid, 'day' => $today]);
             if ($day && $day->earned) {

@@ -298,7 +298,7 @@ class requests {
            ORDER BY c.fullname", ['site' => SITEID]);
         foreach ($rows as $c) {
             if (self::can_approve((int) $c->id, $userid)) {
-                $out[(int) $c->id] = format_string($c->fullname);
+                $out[(int) $c->id] = format_string($c->fullname, true, ['context' => \context_course::instance((int) $c->id)]);
             }
         }
         return $out;
@@ -520,8 +520,16 @@ class requests {
      * @return array{rows: array, error: string} rows: [id => ['decision' => approve|reject, 'reason' => string]]
      */
     public static function parse_decisions(string $path): array {
+        // Chọn bộ đọc theo đuôi tệp: Moodle bỏ bộ đọc .xls (Excel cũ) khỏi thư viện nên không "tự đoán loại tệp" được.
+        $readers = ['xlsx' => 'Xlsx', 'csv' => 'Csv', 'ods' => 'Ods'];
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        if (!isset($readers[$ext])) {
+            return ['rows' => [], 'error' => 'Chỉ nhận tệp Excel (.xlsx), .csv hoặc .ods.'];
+        }
         try {
-            $book = \PhpOffice\PhpSpreadsheet\IOFactory::load($path);
+            $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader($readers[$ext]);
+            $reader->setReadDataOnly(true);
+            $book = $reader->load($path);
         } catch (\Throwable $e) {
             return ['rows' => [], 'error' => 'Không đọc được file. Hãy lưu dạng Excel (.xlsx) rồi tải lên lại.'];
         }

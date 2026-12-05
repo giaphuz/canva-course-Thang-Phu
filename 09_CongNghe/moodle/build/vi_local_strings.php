@@ -61,6 +61,22 @@ $t = [
         'sortbycourses' => 'Xếp theo khoá',
         'searchevents' => 'Tìm theo loại hoạt động hoặc tên',
     ],
+    // Thư xác nhận khi đổi địa chỉ email (gói tiếng Việt gốc chưa dịch).
+    'auth' => [
+        'emailupdatetitle' => 'Xác nhận đổi email tại {$a->site}',
+        'emailupdatemessage' => 'Chào {$a->firstname},
+
+Bạn vừa yêu cầu đổi địa chỉ email của tài khoản tại {$a->site}.
+
+Để xác nhận, bạn bấm vào liên kết dưới đây:
+
+<a href="{$a->url}">Xác nhận đổi email</a>
+
+
+Liên kết chỉ dùng được trong <strong>10 phút</strong>. Nếu bạn không yêu cầu đổi email, hãy bỏ qua thư này.
+
+{$a->supportemail}',
+    ],
     'form' => ['togglesensitive' => 'Hiện/ẩn mật khẩu'],
     'grades' => [
         'contributiontocoursetotal' => 'Đóng góp vào tổng điểm khoá',
@@ -141,8 +157,15 @@ $t = [
     'checklist' => ['or' => 'HOẶC'],
     // Bản tiếng Việt gốc dùng {$a} nên tiêu đề thư thử hiện nguyên chữ "{$a}".
     'admin' => ['testoutgoingmailconf_subject' => '{$a->site}: thư thử. {$a->additional} Gửi lúc: {$a->time}',
-        'confirmationpending' => 'Chờ xác nhận email'],
+        'confirmationpending' => 'Chờ xác nhận email',
+        // Chế độ bảo trì bật trên web (Quản trị trang → Máy chủ → Chế độ bảo trì).
+        'sitemaintenance' => 'Ếch Tếch đang bảo trì khoá Canva một chút. Bài học, sao, chuỗi ngày học và huy hiệu của bạn vẫn được giữ nguyên. Bạn quay lại sau vài phút nhé!'],
 ];
+
+// Trang bảo trì khi nâng cấp / khôi phục bằng lệnh (admin/cli/maintenance.php --enable): Moodle lấy từ tệp mẫu này
+// trong moodledata. Để trống "Thông báo bảo trì" trong cài đặt thì Moodle mới dùng tệp mẫu.
+copy(__DIR__ . '/bao-tri.html', $CFG->dataroot . '/climaintenance.template.html');
+echo "Đã cài trang bảo trì: {$CFG->dataroot}/climaintenance.template.html\n";
 
 $dir = $CFG->dataroot . '/lang/vi_local/';
 if (!is_dir($dir)) {

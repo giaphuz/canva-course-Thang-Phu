@@ -189,10 +189,33 @@ class hook_callbacks {
             . '<meta name="theme-color" content="#00C4CC">');
     }
 
+    /**
+     * Ô tìm khoá đặt ngay sau logo trên thanh trên cùng (đoạn script nhỏ chuyển nó vào thanh điều hướng của theme).
+     * Kết quả là trang tìm khoá có sẵn của Moodle; trên điện thoại chỉ hiện nút kính lúp mở trang đó.
+     */
+    protected static function course_search_html(): string {
+        $action = (new \moodle_url('/course/search.php'))->out(false);
+        $q = s(optional_param('search', '', PARAM_TEXT));
+        return '<form id="edtech-coursesearch" class="edtech-coursesearch" role="search" action="' . $action . '" method="get" hidden>'
+            . '<label class="visually-hidden" for="edtech-coursesearch-q">Tìm khoá học</label>'
+            . '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
+            . '<input id="edtech-coursesearch-q" type="search" name="search" value="' . $q . '" placeholder="Tìm khoá học…" autocomplete="off">'
+            . '<a class="edtech-coursesearch__m" href="' . $action . '" aria-label="Tìm khoá học">'
+            . '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>'
+            . '</form><script>(function(){var f=document.getElementById("edtech-coursesearch");if(!f)return;'
+            . 'function put(){var b=document.querySelector("nav.navbar .navbar-brand");if(!b)return false;'
+            . 'b.insertAdjacentElement("afterend",f);f.hidden=false;return true;}'
+            . 'if(!put()){document.addEventListener("DOMContentLoaded",put);}})();</script>';
+    }
+
     /** Đầu trang: dải nhắc xác nhận Gmail cho người đăng ký bằng form mà chưa bấm link trong thư. */
     public static function before_standard_top_of_body_html_generation(
             \core\hook\output\before_standard_top_of_body_html_generation $hook): void {
         global $PAGE, $USER;
+        // Ô tìm khoá cạnh logo: gửi tới trang tìm khoá gốc của Moodle (/course/search.php).
+        if (!self::skip() && isloggedin() && !isguestuser() && !in_array($PAGE->pagelayout, ['login', 'embedded', 'popup', 'maintenance'], true)) {
+            $hook->add_html(self::course_search_html());
+        }
         if (self::skip() || !isloggedin() || isguestuser() || is_siteadmin() || \core\session\manager::is_loggedinas()) {
             return;
         }

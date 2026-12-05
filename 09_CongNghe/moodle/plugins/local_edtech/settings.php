@@ -30,6 +30,10 @@ if ($hassiteconfig) {
         'Học viên bấm "Xoá tài khoản của tôi" thì sau số ngày này yêu cầu được tự duyệt và dữ liệu bị xoá. '
         . 'Trong thời gian chờ, học viên huỷ được; admin vẫn duyệt hoặc từ chối sớm ở Quyền riêng tư › Yêu cầu dữ liệu.', 3, PARAM_INT));
 
+    $settings->add(new admin_setting_configtext('local_edtech/remindermax', 'Tối đa thư nhắc học mỗi ngày',
+        'Gmail cá nhân gửi được khoảng 500 thư mỗi ngày, tính cả thư xác nhận Gmail và thư duyệt đơn. Đủ số này thì ngừng nhắc '
+        . '(ưu tiên người có chuỗi dài) để các thư khác vẫn gửi được. 0 là không giới hạn.', 300, PARAM_INT));
+
     $settings->add(new admin_setting_heading('local_edtech/h2', 'Lộ trình (phút học mục tiêu mỗi ngày)',
         'Học đủ 50% số phút này trong ngày thì giữ được chuỗi. Lộ trình không giới hạn: chỉ cần vào học.'));
     $settings->add(new admin_setting_configtext('local_edtech/target1m', 'Lộ trình 1 tháng', '', 25, PARAM_INT));

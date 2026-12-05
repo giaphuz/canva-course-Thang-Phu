@@ -51,3 +51,16 @@ Khoá thử: `php 09_CongNghe/moodle/build/khoa_thu.php` tạo 3 khoá ảo (cù
 Người chưa được duyệt: đăng nhập (kể cả Google) hoặc mở trang chủ đều về **Tổng quan khoá học**, đầu trang có khung "Đơn của bạn đang chờ giáo viên duyệt" (4 bước: tạo tài khoản → gửi đơn → chờ duyệt → vào học).
 
 Bảng điều khiển: chỉ dùng khối gốc "Tổng quan về khoá học" (hiện khoá đã ghi danh). `php 09_CongNghe/moodle/build/bang_dieu_khien.php` gỡ khối "Khoá học" nếu có, đặt lại Bảng điều khiển của mọi người, ghi danh mọi admin làm Giáo viên ở các khoá của CLB (để admin thấy khoá mình quản lý; khoá tạo sau thì chạy lại script), gom khoá thử về danh mục chính và xoá danh mục trống.
+
+## Sao lưu và khôi phục (từ 05/12/2026, theo tài liệu P3)
+| Loại | Khi nào | Ở đâu | Cách |
+|---|---|---|---|
+| **Sao lưu tự động của Moodle** (từng khoá, kèm học viên) | Mỗi đêm 02:00, giữ 7 bản | `07_SaoLuu/Moodle/TuDong/*.mbz` | Quản trị trang → Khoá học → Sao lưu → Cài đặt sao lưu tự động (cron Moodle chạy). Lấy lại 1 khoá: Khôi phục khoá học → tải tệp .mbz. |
+| **Sao lưu toàn bộ** (cơ sở dữ liệu + moodledata + mã nguồn) | Chủ nhật 03:00 (lịch Windows "EdTech Moodle SaoLuu"), giữ 4 bản | `07_SaoLuu/Moodle/ToanBo/<ngày>/` kèm `KHOI_PHUC.md` | `python 09_CongNghe/moodle/sao_luu_toan_bo.py` (chạy tay); `--cai-lich` để tạo lại lịch. Nên chép lên Drive. |
+| **Diễn tập khôi phục** | Khi muốn kiểm tra bản sao lưu còn dùng được | Bản thử `C:\wamp64\www\newlms`, CSDL `newlms`, `http://127.0.0.1:8090` (không gửi thư) | `python 09_CongNghe/moodle/dien_tap_khoi_phuc.py` (thêm `--xem` để mở xem), xong chạy `--don-dep`. Lần đầu 05/12/2026: ĐẠT, 59 giây. |
+
+Trang bảo trì: `build/bao-tri.html` được `build/vi_local_strings.php` chép vào `moodledata/climaintenance.template.html` (Moodle dùng khi bật bảo trì bằng lệnh `php admin/cli/maintenance.php --enable`, miễn là ô "Thông báo bảo trì" trong cài đặt để trống). Bảo trì bật trên web dùng chuỗi `sitemaintenance` đã Việt hoá.
+
+Thư nhắc học: Cài đặt chung của Khoá Canva → "Tối đa thư nhắc học mỗi ngày" (mặc định 300) để không vượt giới hạn gửi của Gmail cá nhân.
+
+Ô tìm khoá cạnh logo: `hook_callbacks::course_search_html()` gửi tới trang tìm khoá gốc `/course/search.php`; điện thoại hiện nút kính lúp.
