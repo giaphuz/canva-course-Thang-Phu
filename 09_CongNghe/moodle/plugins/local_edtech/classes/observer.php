@@ -159,7 +159,7 @@ class observer {
                     $CFG->wwwroot . '/index.php'];
                 $wants = isset($SESSION->wantsurl) ? (string) $SESSION->wantsurl : '';
                 if ($wants === '' || in_array($wants, $home, true)) {
-                    $SESSION->wantsurl = (new \moodle_url('/local/edtech/tongquan.php', [], 'cac-khoa'))->out(false);
+                    $SESSION->wantsurl = (new \moodle_url('/local/edtech/tongquan.php'))->out(false);
                 }
             }
         } catch (\Throwable $e) {

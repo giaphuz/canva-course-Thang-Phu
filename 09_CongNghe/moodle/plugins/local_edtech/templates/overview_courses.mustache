@@ -16,10 +16,6 @@
         <div><span class="eyebrow">các khoá của CLB EdTech Bách Khoa</span><h2>Chọn khoá, <span class="mark">gửi đơn</span>, chờ duyệt là vào học.</h2></div>
         <p>Mỗi khoá nhận học viên theo đợt và có số chỗ riêng. Ghi ai giới thiệu bạn (ví dụ "học sinh cô Lan") để đơn được duyệt nhanh hơn.</p>
       </div>
-
-      {{#sent}}
-      <div class="ovc-flash" role="status"><b>Đã tạo tài khoản và gửi đơn vào khoá.</b> Bạn sẽ nhận thông báo (và email) khi đơn được duyệt. Trong lúc chờ, đọc phần giới thiệu và cách dùng khoá bên dưới nhé.</div>
-      {{/sent}}
       {{#approver}}
       <div class="ovc-admin"><span>Bạn là người duyệt đơn{{#pending}}: đang có <b>{{pending}}</b> đơn chờ{{/pending}}.</span>
         <a class="edtech-btn edtech-btn--ghost" href="{{requestsurl}}">Mở trang Đơn vào khoá</a></div>

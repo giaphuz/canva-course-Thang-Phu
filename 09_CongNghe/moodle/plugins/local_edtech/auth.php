@@ -24,7 +24,7 @@ $home = new moodle_url('/local/edtech/index.php');
 
 if (isloggedin() && !isguestuser()) {
     // Học viên mới: chờ duyệt, xem đơn của mình ở mục Các khoá của CLB.
-redirect(new moodle_url('/local/edtech/tongquan.php', ['sent' => 1], 'cac-khoa'));
+redirect(new moodle_url('/local/edtech/tongquan.php', ['sent' => 1]));
 }
 
 if ($action === 'google') {
@@ -33,7 +33,8 @@ if ($action === 'google') {
     $role = optional_param('role', 'student', PARAM_ALPHA) === 'teacher' ? 'teacher' : 'student';
     $SESSION->edtech_prerole = $role;
     $issuerid = required_param('id', PARAM_INT);
-    redirect(new moodle_url('/auth/oauth2/login.php', ['id' => $issuerid, 'wantsurl' => '/', 'sesskey' => sesskey()]));
+    redirect(new moodle_url('/auth/oauth2/login.php', ['id' => $issuerid, 'wantsurl' => '/local/edtech/index.php', 'sesskey' => sesskey()]));
+    // (Về trang giới thiệu: đã vào khoá thì vào học, đang chờ duyệt thì tới Tổng quan khoá học.)
 }
 
 if (!get_config('local_edtech', 'selfsignup') && get_config('local_edtech', 'selfsignup') !== false) {

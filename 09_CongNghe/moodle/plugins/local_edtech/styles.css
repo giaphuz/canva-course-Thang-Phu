@@ -2931,3 +2931,16 @@ html[data-bs-theme="dark"] .edt-req__excel { border-color: var(--edt-line); }
     .edt-req__excel { grid-template-columns: 1fr; }
     .edt-cfg__row { grid-template-columns: 1fr; }
 }
+
+/* Khối "Khoá học" (block_course_list) ở Bảng điều khiển: mỗi khoá là một ô bấm được */
+#page-my-index .block_course_list .unlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 0; }
+#page-my-index .block_course_list .unlist li { margin: 0; padding: 0; }
+#page-my-index .block_course_list .unlist a { display: flex; gap: 12px; align-items: center; min-height: 56px; padding: 10px 14px;
+    border-radius: 14px; background: var(--edt-card); border: 2px solid var(--edt-line); box-shadow: 0 3px 0 var(--edt-line);
+    color: var(--edt-ink); font-weight: 800; line-height: 1.3; text-decoration: none; transition: border-color .15s, transform .08s; }
+#page-my-index .block_course_list .unlist a:hover { border-color: var(--edt-teal); }
+#page-my-index .block_course_list .unlist a:active { transform: translateY(3px); box-shadow: none; }
+#page-my-index .block_course_list .unlist a .icon { flex: none; width: 34px; height: 34px; margin: 0; display: grid; place-items: center;
+    border-radius: 10px; background: var(--edt-teal-50); color: var(--edt-teal-800); font-size: 16px; }
+#page-my-index .block_course_list .footer { margin-top: 12px; }
+#page-my-index .block_course_list .footer a { font-weight: 800; color: var(--edt-teal-800); }

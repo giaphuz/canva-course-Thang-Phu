@@ -4,7 +4,7 @@
 //   php 09_CongNghe/moodle/build/khoa_thu.php
 //
 // Việc script làm:
-//  1. Danh mục "Khoá thử nghiệm" + 3 khoá: "Canva nâng cao", "Canva kết hợp ChatGPT", "Canva full tính năng".
+//  1. 3 khoá, cùng danh mục với khoá chính: "Canva nâng cao", "Canva kết hợp ChatGPT", "Canva full tính năng".
 //     Cả 3 hiện ở mục "Các khoá của CLB" (học viên cũng thấy), gắn nhãn "Khoá thử", phải gửi đơn và chờ duyệt.
 //       - Canva nâng cao:          đang nhận đơn, tối đa 5 chỗ, hạn 30 ngày   (thử hết chỗ -> danh sách chờ)
 //       - Canva kết hợp ChatGPT:   đang nhận đơn, không giới hạn
@@ -26,12 +26,8 @@ $CFG->noemailever = true; // Đơn mẫu không gửi thư thật.
 \core\session\manager::set_user(get_admin());
 
 // ------------------------------------------------------------------ danh mục
-$cat = $DB->get_record('course_categories', ['idnumber' => 'edtech-khoa-thu']);
-if (!$cat) {
-    $cat = \core_course_category::create(['name' => 'Khoá thử nghiệm', 'idnumber' => 'edtech-khoa-thu',
-        'description' => 'Các khoá ảo để thử vai trò Giáo viên / Admin khi duyệt đơn vào khoá.'])->get_db_record();
-    echo "Tạo danh mục: Khoá thử nghiệm\n";
-}
+// Cùng danh mục với khoá chính: khối "Khoá học" ở Bảng điều khiển chỉ liệt kê tên khoá khi site có 1 danh mục.
+$cat = $DB->get_record('course_categories', ['id' => get_course(\local_edtech\local\util::courseid())->category], '*', MUST_EXIST);
 
 $day = DAYSECS;
 $today = usergetmidnight(time());

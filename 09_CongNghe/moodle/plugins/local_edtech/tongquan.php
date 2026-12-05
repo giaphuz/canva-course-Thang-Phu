@@ -134,6 +134,67 @@ $main = $faqpos !== false ? substr($main, 0, $faqpos) . $guide . substr($main, $
 $toc = '<nav class="ov-toc" aria-label="Trong trang này"><div class="wrap">'
     . '<a href="#cac-khoa">Các khoá</a><a href="#hoc-gi">Học gì</a><a href="#lo-trinh">Lộ trình</a><a href="#cach-hoc">Cách học</a>'
     . '<a href="#huong-dan">Cách dùng khoá</a><a href="#cau-hoi">Câu hỏi</a></div></nav>';
+// Người chưa vào khoá nào: khung "đơn của bạn" đứng đầu trang, trước phần giới thiệu.
+$main = local_edtech_overview_status() . $main;
+
+/**
+ * Khung trạng thái đơn ở đầu trang (rỗng nếu người xem đã vào khoá hoặc là người duyệt).
+ *
+ * @return string
+ */
+function local_edtech_overview_status(): string {
+    global $OUTPUT, $USER;
+    if (is_siteadmin() || requests::approver_courses()) {
+        return '';
+    }
+    $byState = ['pending' => [], 'waitlist' => [], 'rejected' => []];
+    $enrolled = false;
+    foreach (requests::catalog() as $row) {
+        $c = $row['course'];
+        $st = requests::user_state((int) $USER->id, (int) $c->id);
+        if ($st['state'] === 'enrolled') {
+            $enrolled = true;
+        } else if (isset($byState[$st['state']])) {
+            $byState[$st['state']][] = ['name' => format_string($c->fullname), 'date' => userdate((int) $st['request']->timecreated, '%d/%m/%Y'),
+                'reason' => $st['state'] === 'rejected' ? (string) $st['request']->reason : ''];
+        }
+    }
+    if ($enrolled && !$byState['pending'] && !$byState['waitlist']) {
+        return '';
+    }
+    $chips = ['pending' => ['pending', 'Chờ duyệt'], 'waitlist' => ['wait', 'Danh sách chờ'], 'rejected' => ['no', 'Chưa được duyệt']];
+    $items = [];
+    foreach ($byState as $state => $list) {
+        foreach ($list as $it) {
+            $items[] = $it + ['chip' => $chips[$state][1], 'chipclass' => $chips[$state][0]];
+        }
+    }
+    $mail = s($USER->email);
+    if ($byState['pending']) {
+        $data = ['kind' => 'pending', 'step' => 3, 'title' => 'Đơn của bạn đang chờ giáo viên duyệt',
+            'text' => 'Bạn chưa vào học được ngay: giáo viên hoặc ban quản trị của khoá sẽ xem đơn rồi duyệt. '
+                . 'Khi được duyệt, bạn nhận thông báo ở chuông 🔔 trên web và email gửi về <b>' . $mail . '</b>, rồi vào học luôn.',
+            'frog' => util::frog_url('letter'), 'primarylabel' => 'Xem hoặc sửa đơn', 'primaryurl' => '#cac-khoa'];
+    } else if ($byState['waitlist']) {
+        $data = ['kind' => 'waitlist', 'step' => 3, 'title' => 'Khoá đã đủ chỗ, bạn đang ở danh sách chờ',
+            'text' => 'Khi khoá có thêm chỗ, giáo viên sẽ duyệt tiếp danh sách chờ theo thứ tự gửi đơn. '
+                . 'Bạn sẽ nhận thông báo và email về <b>' . $mail . '</b>.',
+            'frog' => util::frog_url('book'), 'primarylabel' => 'Xem đơn của bạn', 'primaryurl' => '#cac-khoa'];
+    } else if ($byState['rejected']) {
+        $data = ['kind' => 'rejected', 'step' => 2, 'title' => 'Đơn của bạn chưa được duyệt lần này',
+            'text' => 'Bạn có thể gửi lại đơn (ghi rõ ai giới thiệu bạn) hoặc chọn khoá khác đang nhận đơn.',
+            'frog' => util::frog_url('back'), 'primarylabel' => 'Gửi lại đơn', 'primaryurl' => '#cac-khoa'];
+    } else {
+        $data = ['kind' => 'none', 'step' => 2, 'title' => 'Bạn chưa gửi đơn vào khoá nào',
+            'text' => 'Chọn khoá ở mục <b>Các khoá của CLB</b> rồi bấm <b>Gửi đơn vào khoá</b>. Giáo viên duyệt xong là bạn vào học.',
+            'frog' => util::frog_url('wave'), 'primarylabel' => 'Chọn khoá và gửi đơn', 'primaryurl' => '#cac-khoa'];
+    }
+    $data['items'] = $items;
+    $data['hasitems'] = (bool) $items;
+    $data['justsent'] = optional_param('sent', 0, PARAM_BOOL);
+    return $OUTPUT->render_from_template('local_edtech/overview_status', $data);
+}
+
 // Mục lục rồi đến "Các khoá của CLB", ngay dưới phần đầu trang. (Dùng hàm thay chuỗi để ký tự $ trong nội dung không bị hiểu nhầm.)
 $main = preg_replace_callback('~(<section class="hero"[^>]*>.*?</section>)~s', fn($m) => $m[1] . $toc . $catalog, $main, 1);
 

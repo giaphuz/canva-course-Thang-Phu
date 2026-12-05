@@ -46,4 +46,8 @@ Học viên mới **không vào thẳng khoá** nữa: đăng ký xong là gửi
 | Thời gian nhận đơn, số chỗ | `/local/edtech/coursecfg.php?id=<id khoá>` (link "Cài đặt nhận đơn" trên thẻ khoá). Đủ chỗ thì đơn mới vào **danh sách chờ**. |
 | Ai duyệt được | Admin: mọi khoá. Giáo viên (editingteacher): chỉ khoá mình dạy (quyền `local/edtech:approverequests`). |
 
-Khoá thử: `php 09_CongNghe/moodle/build/khoa_thu.php` tạo danh mục "Khoá thử nghiệm" với 3 khoá ảo (gắn nhãn "Khoá thử", học viên cũng thấy), `kt_giaovien1` dạy "Canva nâng cao", `kt_giaovien2` dạy "Canva kết hợp ChatGPT", kèm 5 đơn mẫu của `kt_hocvien1..4`.
+Khoá thử: `php 09_CongNghe/moodle/build/khoa_thu.php` tạo 3 khoá ảo (cùng danh mục với khoá chính) (gắn nhãn "Khoá thử", học viên cũng thấy), `kt_giaovien1` dạy "Canva nâng cao", `kt_giaovien2` dạy "Canva kết hợp ChatGPT", kèm 5 đơn mẫu của `kt_hocvien1..4`.
+
+Người chưa được duyệt: đăng nhập (kể cả Google) hoặc mở trang chủ đều về **Tổng quan khoá học**, đầu trang có khung "Đơn của bạn đang chờ giáo viên duyệt" (4 bước: tạo tài khoản → gửi đơn → chờ duyệt → vào học).
+
+Bảng điều khiển: `php 09_CongNghe/moodle/build/bang_dieu_khien.php` thêm khối gốc của Moodle **"Khoá học"** (block_course_list) lên đầu cột giữa và đặt lại Bảng điều khiển của mọi người. Khối này chỉ liệt kê tên khoá khi site có **1 danh mục nhìn thấy được**, nên script gom khoá thử về danh mục chính và ẩn danh mục trống. Thêm danh mục mới sau này thì khối sẽ hiện tên danh mục thay vì tên khoá.
