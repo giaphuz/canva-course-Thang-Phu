@@ -3177,6 +3177,102 @@ html[data-bs-theme="dark"] {
 html body {
     background: var(--edt-page) !important;
 }
+
+/* Nền "bàn làm việc Canva": thước kẻ mép trên/trái, 2 đường gióng hồng cắt nhau ở logo đang được chọn (góc phải dưới).
+   Đứng yên khi cuộn, sát mép phải; thẻ nội dung được phép đè lên. Ảnh góc (tâm khung chọn ở giữa ảnh)
+   vẽ từ 09_CongNghe/tools/nen_trang.html. */
+html:not(.edtech-auth) body {
+    --edt-guide: rgba(224, 57, 140, .22);
+    --edt-ruler: rgba(15, 27, 61, .14);
+    --edt-bg-art: url("/local/edtech/pix/nen/goc-sang.webp");
+    --edt-art-s: 360px;
+    --edt-art-r: 24px;
+    --edt-art-b: 96px;
+    background-image:
+        var(--edt-bg-art),
+        linear-gradient(var(--edt-guide), var(--edt-guide)),
+        linear-gradient(var(--edt-guide), var(--edt-guide)),
+        repeating-linear-gradient(90deg, var(--edt-ruler) 0 1px, transparent 1px 100px),
+        repeating-linear-gradient(90deg, var(--edt-ruler) 0 1px, transparent 1px 20px),
+        repeating-linear-gradient(180deg, var(--edt-ruler) 0 1px, transparent 1px 100px),
+        repeating-linear-gradient(180deg, var(--edt-ruler) 0 1px, transparent 1px 20px) !important;
+    background-position:
+        right var(--edt-art-r) bottom var(--edt-art-b),
+        right calc(var(--edt-art-r) + var(--edt-art-s) / 2) top 0,
+        left 0 bottom calc(var(--edt-art-b) + var(--edt-art-s) / 2),
+        left 0 top 61px,
+        left 0 top 61px,
+        left 0 top 61px,
+        left 0 top 61px !important;
+    background-size: var(--edt-art-s) var(--edt-art-s), 1px 100%, 100% 1px, 100% 12px, 100% 6px, 12px 100%, 6px 100% !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+}
+html[data-bs-theme="dark"]:not(.edtech-auth) body {
+    --edt-guide: rgba(255, 90, 174, .28);
+    --edt-ruler: rgba(201, 204, 245, .18);
+    --edt-bg-art: url("/local/edtech/pix/nen/goc-toi.webp");
+}
+html[data-bs-theme="dark"]:not(.edtech-auth) body #page,
+html[data-bs-theme="dark"]:not(.edtech-auth) body #page-wrapper {
+    background-color: transparent !important;
+}
+
+/* Thanh trên cùng: viền gradient thương hiệu 3px, quầng sáng nhẹ và logo mờ ló ở góc phải (09_CongNghe/tools/dau_chan.html). */
+html body .navbar.fixed-top {
+    --edt-head-mark: url("/local/edtech/pix/nen/dau-sang.webp");
+    --edt-head-glow: rgba(0, 196, 204, .10);
+    background-image:
+        linear-gradient(90deg, #00c4cc 0%, #2b7ff0 55%, #5a32fa 100%),
+        var(--edt-head-mark),
+        radial-gradient(700px 160px at 92% 0%, var(--edt-head-glow), transparent 70%) !important;
+    background-position: left top, right top, left top !important;
+    background-size: 100% 3px, 420px 64px, 100% 100% !important;
+    background-repeat: no-repeat !important;
+}
+html[data-bs-theme="dark"] body .navbar.fixed-top {
+    --edt-head-mark: url("/local/edtech/pix/nen/dau-toi.webp");
+    --edt-head-glow: rgba(90, 50, 250, .22);
+}
+@media (max-width: 991.98px) {
+    html body .navbar.fixed-top,
+    html[data-bs-theme="dark"] body .navbar.fixed-top {
+        --edt-head-mark: none;
+    }
+}
+
+/* Chân trang: dải bo góc cùng kiểu thẻ, logo mờ ló ở góc phải dưới (cột trái đã có logo đầy đủ). */
+html body #footnote {
+    --edt-foot-mark: url("/local/edtech/pix/nen/chan-sang.webp");
+    --edt-foot-glow: rgba(90, 50, 250, .08);
+    position: relative;
+    margin-top: 24px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    border: 2px solid var(--edt-line);
+    border-radius: var(--edt-r-card);
+    background:
+        linear-gradient(90deg, #00c4cc 0%, #2b7ff0 55%, #5a32fa 100%) left top / 100% 3px no-repeat,
+        var(--edt-foot-mark) right bottom / 460px 300px no-repeat,
+        radial-gradient(700px 420px at 96% 100%, var(--edt-foot-glow), transparent 65%),
+        linear-gradient(180deg, #f7fafb 0%, #ffffff 100%);
+}
+html[data-bs-theme="dark"] body #footnote {
+    --edt-foot-mark: url("/local/edtech/pix/nen/chan-toi.webp");
+    --edt-foot-glow: rgba(0, 196, 204, .16);
+    background:
+        linear-gradient(90deg, #00c4cc 0%, #2b7ff0 55%, #5a32fa 100%) left top / 100% 3px no-repeat,
+        var(--edt-foot-mark) right bottom / 460px 300px no-repeat,
+        radial-gradient(700px 420px at 96% 100%, var(--edt-foot-glow), transparent 65%),
+        linear-gradient(180deg, #14134a 0%, #0c0b30 100%);
+}
+@media (max-width: 991.98px) {
+    html:not(.edtech-auth) body,
+    html[data-bs-theme="dark"]:not(.edtech-auth) body {
+        --edt-bg-art: none;
+        --edt-guide: transparent;
+    }
+}
 html body #page,
 html body #page-wrapper,
 html body #topofscroll,
