@@ -55,6 +55,10 @@ class observer {
             }
             return; // Tài khoản do admin tạo: không tự ghi danh.
         }
+        // Admin tạo tay hoặc nhập danh sách bằng tệp (có cột vai trò): admin tự ghi danh, không tạo đơn chờ duyệt.
+        if (!\local_edtech\local\authflow::$signingup) {
+            return;
+        }
         self::apply_role($userid, \core_text::strpos(\core_text::strtolower($value), 'giáo viên') !== false ? 'teacher' : 'student');
     }
 
