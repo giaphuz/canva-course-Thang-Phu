@@ -50,4 +50,4 @@ Khoá thử: `php 09_CongNghe/moodle/build/khoa_thu.php` tạo 3 khoá ảo (cù
 
 Người chưa được duyệt: đăng nhập (kể cả Google) hoặc mở trang chủ đều về **Tổng quan khoá học**, đầu trang có khung "Đơn của bạn đang chờ giáo viên duyệt" (4 bước: tạo tài khoản → gửi đơn → chờ duyệt → vào học).
 
-Bảng điều khiển: `php 09_CongNghe/moodle/build/bang_dieu_khien.php` thêm khối gốc của Moodle **"Khoá học"** (block_course_list) lên đầu cột giữa và đặt lại Bảng điều khiển của mọi người. Khối này chỉ liệt kê tên khoá khi site có **1 danh mục nhìn thấy được**, nên script gom khoá thử về danh mục chính và xoá danh mục trống (kể cả "Danh mục 1" có sẵn khi cài: admin vẫn thấy danh mục ẩn). Thêm danh mục mới sau này thì khối sẽ hiện tên danh mục thay vì tên khoá.
+Bảng điều khiển: chỉ dùng khối gốc "Tổng quan về khoá học" (hiện khoá đã ghi danh). `php 09_CongNghe/moodle/build/bang_dieu_khien.php` gỡ khối "Khoá học" nếu có, đặt lại Bảng điều khiển của mọi người, ghi danh mọi admin làm Giáo viên ở các khoá của CLB (để admin thấy khoá mình quản lý; khoá tạo sau thì chạy lại script), gom khoá thử về danh mục chính và xoá danh mục trống.

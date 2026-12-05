@@ -35,7 +35,7 @@ $t = [
     // Bảng điều khiển: "Tổng quan về khoá học" và "Mốc thời gian".
     'block_myoverview' => [
         'zero_default_title' => 'Bạn chưa vào khoá học nào.',
-        'zero_default_intro' => 'Khi đơn vào khoá được duyệt, khoá sẽ hiện ở đây. Xem các khoá ở khối "Khoá học" phía trên hoặc mục Tổng quan khoá học.',
+        'zero_default_intro' => 'Khi đơn vào khoá được duyệt, khoá sẽ hiện ở đây. Xem và gửi đơn vào các khoá ở mục Tổng quan khoá học trên thanh trên cùng.',
         'allincludinghidden' => 'Tất cả (kể cả đã ẩn)',
         'card' => 'Thẻ',
         'list' => 'Danh sách',
