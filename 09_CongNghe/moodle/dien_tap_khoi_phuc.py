@@ -101,7 +101,9 @@ def restore(cfg: dict, src: Path) -> None:
                   "// BẢN DIỄN TẬP KHÔI PHỤC: không gửi thư cho học viên thật.\n$CFG->noemailever = true;\n"
                   "require_once(__DIR__ . '/lib/setup.php');")
     conf.write_text(s, encoding="utf-8")
-    say("  B6. Làm mới bộ nhớ đệm ...")
+    say("  B6. Bản sao để thử: xoá mã nhận diện site (để không bị coi là cùng một site với bản thật) ...")
+    mysql(cfg, "DELETE FROM mdl_config WHERE name = 'siteidentifier';", db=DB)
+    say("  B7. Làm mới bộ nhớ đệm ...")
     subprocess.run([str(PHP), str(CODE / "admin" / "cli" / "purge_caches.php")], check=True)
 
 

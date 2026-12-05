@@ -64,3 +64,7 @@ Trang bảo trì: `build/bao-tri.html` được `build/vi_local_strings.php` ch�
 Thư nhắc học: Cài đặt chung của Khoá Canva → "Tối đa thư nhắc học mỗi ngày" (mặc định 300) để không vượt giới hạn gửi của Gmail cá nhân.
 
 Ô tìm khoá cạnh logo: `hook_callbacks::course_search_html()` gửi tới trang tìm khoá gốc `/course/search.php`; điện thoại hiện nút kính lúp.
+
+## Nhập danh sách học viên, tạo khoá từ khoá mẫu (theo tài liệu P1)
+Tệp mẫu và hướng dẫn từng bước: `09_CongNghe/moodle/mau/` (`nhap-hoc-vien.csv`, `tao-khoa-tu-mau.csv`, `HUONG_DAN.md`). Đều dùng công cụ gốc "Upload users" / "Upload courses".
+Tài khoản tạo bằng tệp hoặc admin tạo tay **không** tạo đơn chờ duyệt (chỉ tự đăng ký mới tạo đơn: `authflow::$signingup`).

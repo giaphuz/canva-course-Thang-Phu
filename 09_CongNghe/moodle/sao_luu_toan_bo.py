@@ -113,8 +113,18 @@ WampServer (hoặc máy chủ có PHP 8.3 + MySQL/MariaDB), 3 tệp trong thư m
    - lệnh: `gzip -dc csdl.sql.gz | mysql -u root -p moodle`
 5. **Sửa `config.php`** trong mã nguồn: `$CFG->dbname`, `$CFG->dbuser`, `$CFG->dbpass`, `$CFG->wwwroot` (địa chỉ mới), `$CFG->dataroot` (thư mục bước 3).
    Nếu chỉ thử nghiệm bên cạnh bản thật: thêm `$CFG->noemailever = true;` để bản thử không gửi thư cho học viên.
-6. Mở trình duyệt vào địa chỉ mới, đăng nhập admin. Chạy `php admin/cli/purge_caches.php`.
-7. Tắt bảo trì: `php admin/cli/maintenance.php --disable`.
+6. **Nếu địa chỉ web đổi** (khác `{www}`, ví dụ lên tên miền riêng hoặc máy chủ mới): đổi mọi link cũ nằm trong bài học,
+   ảnh, trang… sang địa chỉ mới bằng công cụ "Tìm và thay" của Moodle. **Sao lưu trước khi chạy.**
+   - Web: `<địa chỉ mới>/admin/tool/replace/index.php`
+   - Lệnh: `php admin/tool/replace/cli/replace.php --search=//<địa chỉ cũ, bỏ https:> --replace=//<địa chỉ mới> --shorten --non-interactive`
+   Vẫn giữ địa chỉ cũ (chỉ khôi phục tại chỗ) thì bỏ qua bước này.
+7. **Nếu đây là BẢN SAO để thử** (bản thật vẫn chạy song song): xoá mã nhận diện site để bản sao không bị coi là cùng
+   một site với bản thật: `DELETE FROM mdl_config WHERE name = 'siteidentifier';` (đổi `mdl_` nếu `$CFG->prefix` khác).
+   Khôi phục thay cho bản thật thì KHÔNG xoá.
+8. Mở trình duyệt vào địa chỉ mới, đăng nhập admin. Chạy `php admin/cli/purge_caches.php`.
+9. Tắt bảo trì: `php admin/cli/maintenance.php --disable`.
+
+Tham khảo: docs.moodle.org/403/en/Site_restore, .../Moodle_migration, .../Search_and_replace_tool.
 
 ## Chỉ cần lấy lại một khoá?
 Dùng tệp `.mbz` trong `07_SaoLuu/Moodle/TuDong` (sao lưu tự động hằng đêm của Moodle):

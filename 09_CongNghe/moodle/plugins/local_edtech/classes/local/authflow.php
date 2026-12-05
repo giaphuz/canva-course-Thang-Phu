@@ -137,8 +137,13 @@ class authflow {
         ];
         $user->id = user_create_user($user, true, false);
         profile_save_data((object) ['id' => $user->id, 'profile_field_vaitro' => $role === 'teacher' ? 'Giáo viên' : 'Học viên']);
-        // Sự kiện bắn sau khi đã lưu vai trò, để bộ lắng nghe ghi danh học viên / báo admin có giáo viên chờ duyệt.
-        \core\event\user_created::create_from_userid($user->id)->trigger();
+        // Sự kiện bắn sau khi đã lưu vai trò, để bộ lắng nghe tạo đơn vào khoá / báo admin có giáo viên chờ duyệt.
+        self::$signingup = true;
+        try {
+            \core\event\user_created::create_from_userid($user->id)->trigger();
+        } finally {
+            self::$signingup = false;
+        }
         // Vào học ngay, xác nhận Gmail sau: đánh dấu chưa xác nhận và gửi thư (gửi lỗi cũng không chặn đăng ký).
         verify::mark((int) $user->id, false);
         verify::send(\core_user::get_user($user->id));
@@ -167,6 +172,9 @@ class authflow {
 
     /** Đang tự đăng nhập lại bằng cookie (để sự kiện đăng nhập không tạo thêm mã thứ hai). */
     public static bool $autologging = false;
+
+    /** Đang tạo tài khoản qua khung Đăng ký (không phải admin tạo tay hay nhập danh sách bằng tệp). */
+    public static bool $signingup = false;
 
     /** Tạo cookie giữ đăng nhập cho người vừa đăng nhập. */
     public static function remember(int $userid): void {
