@@ -3178,15 +3178,15 @@ html body {
     background: var(--edt-page) !important;
 }
 
-/* Nền "bàn làm việc Canva": thước kẻ mép trên/trái, 2 đường gióng hồng cắt nhau ở logo đang được chọn (góc phải dưới).
-   Đứng yên khi cuộn, sát mép phải; thẻ nội dung được phép đè lên. Ảnh góc (tâm khung chọn ở giữa ảnh)
+/* Nền "bàn làm việc Canva": thước kẻ mép trên/trái, 2 đường gióng hồng cắt nhau ở logo đang được chọn (góc trái dưới).
+   Đứng yên khi cuộn, sát mép trái; thẻ nội dung được phép đè lên. Ảnh góc (tâm khung chọn ở giữa ảnh)
    vẽ từ 09_CongNghe/tools/nen_trang.html. */
 html:not(.edtech-auth) body {
     --edt-guide: rgba(224, 57, 140, .22);
     --edt-ruler: rgba(15, 27, 61, .14);
     --edt-bg-art: url("/local/edtech/pix/nen/goc-sang.webp");
     --edt-art-s: 360px;
-    --edt-art-r: 24px;
+    --edt-art-l: 40px;
     --edt-art-b: 96px;
     background-image:
         var(--edt-bg-art),
@@ -3197,8 +3197,8 @@ html:not(.edtech-auth) body {
         repeating-linear-gradient(180deg, var(--edt-ruler) 0 1px, transparent 1px 100px),
         repeating-linear-gradient(180deg, var(--edt-ruler) 0 1px, transparent 1px 20px) !important;
     background-position:
-        right var(--edt-art-r) bottom var(--edt-art-b),
-        right calc(var(--edt-art-r) + var(--edt-art-s) / 2) top 0,
+        left var(--edt-art-l) bottom var(--edt-art-b),
+        left calc(var(--edt-art-l) + var(--edt-art-s) / 2) top 0,
         left 0 bottom calc(var(--edt-art-b) + var(--edt-art-s) / 2),
         left 0 top 61px,
         left 0 top 61px,
