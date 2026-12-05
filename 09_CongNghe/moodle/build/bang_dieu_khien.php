@@ -7,7 +7,7 @@
 // có từ 2 danh mục trở lên thì nó chỉ hiện tên danh mục. Nên script:
 //  1. Chuyển 3 khoá thử (DEMO-CANVA-*) về cùng danh mục với khoá Canva chính, xoá danh mục "Khoá thử nghiệm" nếu đã trống
 //     (khoá thử vẫn có nhãn "Khoá thử" ở mục Các khoá của CLB).
-//  2. Ẩn danh mục mặc định "Danh mục 1" nếu trống (ẩn, không xoá: bật lại được ở Quản lý khoá học và danh mục).
+//  2. Xoá danh mục trống khác (ví dụ "Danh mục 1" có sẵn khi cài), để cả admin cũng chỉ thấy 1 danh mục.
 //  3. Thêm khối "Khoá học" vào đầu cột giữa của Bảng điều khiển mặc định, rồi đặt lại Bảng điều khiển của mọi người
 //     theo mặc định (giống nút "Reset Dashboard for all users" của Moodle).
 //     Người chưa vào khoá nào thấy danh sách mọi khoá; bấm vào khoá chưa được duyệt sẽ tới mục gửi đơn.
@@ -38,11 +38,14 @@ if ($cat = $DB->get_record('course_categories', ['idnumber' => 'edtech-khoa-thu'
     }
 }
 
-// 2. Ẩn danh mục trống khác ở cấp cao nhất.
-foreach (\core_course_category::top()->get_children() as $c) {
-    if ((int) $c->id !== (int) $main->category && !$c->get_courses_count() && !$c->get_children_count() && $c->visible) {
-        $c->hide();
-        echo "Ẩn danh mục trống: {$c->name}\n";
+// 2. Xoá danh mục trống khác ở cấp cao nhất. (Ẩn là chưa đủ: admin vẫn thấy danh mục ẩn, khối "Khoá học" lại chỉ hiện
+//    tên danh mục.) Danh mục nhận "yêu cầu tạo khoá" mặc định chuyển sang danh mục của khoá chính.
+set_config('defaultrequestcategory', $main->category);
+foreach (\core_course_category::top()->get_children(['onlyvisible' => false]) as $c) {
+    if ((int) $c->id !== (int) $main->category && !$c->get_courses_count() && !$c->get_children_count()) {
+        $name = $c->name;
+        $c->delete_full(false);
+        echo "Xoá danh mục trống: {$name}\n";
     }
 }
 
