@@ -948,6 +948,9 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
             var el = $('#edtech-config');
             try { CFG = el ? JSON.parse(el.textContent) : {}; } catch (e) { CFG = {}; }
             CFG.prefs = CFG.prefs || {};
+            // Nút Góp ý, hộp góp ý, cài đặt và thông báo nổi phải nằm ngoài #page-content: Moodle thấy phần tử đang
+            // được focus nằm trong #page-content mà chồng lên thanh bên phải thì đẩy thanh bên văng ra ngoài trang.
+            $$('.edtech-toasts, .edtech-fab, .edtech-panel').forEach(function(n) { document.body.appendChild(n); });
             applyPrefs();
             initPanels();
             initFeedback();

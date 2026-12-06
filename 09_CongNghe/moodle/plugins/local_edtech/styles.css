@@ -4687,6 +4687,13 @@ html body .activity-information .activity-completion-list {
 }
 html body .activity-information .activity-completion-list li {
     padding: 0;
+    list-style: none;
+}
+html body .activity-information .activity-completion-list li::marker {
+    content: none;
+}
+html body .activity-information .activity-completion-list li::before {
+    content: none !important;
 }
 html body .activity-information .activity-completion-list li > div {
     display: inline-flex;
@@ -5209,4 +5216,22 @@ html[data-edtech-motion="reduce"] .edtech-review.is-due .edtech-review__sum > .e
     color: var(--edt-teal-800);
     font-size: .88rem;
     font-weight: 700;
+}
+
+/* Thanh "Trước / Tiếp theo" ở chân bài: màn hình điện thoại hẹp thì thu gọn để nút "Tiếp theo" không bị cắt. */
+@media (max-width: 575.98px) {
+    .course-linear-navigation-footer-content {
+        gap: 8px !important;
+    }
+    .course-linear-navigation-footer-content > .d-flex.ms-auto {
+        flex: 0 1 auto;
+        min-width: 0;
+        gap: 10px !important;
+    }
+    .course-linear-navigation-completion .completion-status {
+        font-size: 0;
+    }
+    .course-linear-navigation-completion .completion-status i {
+        font-size: 1rem;
+    }
 }

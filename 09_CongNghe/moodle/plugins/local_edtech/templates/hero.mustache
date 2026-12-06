@@ -27,6 +27,15 @@
                 <p class="edt-banner__next"><span>{{#isnew}}Mở đầu khoá học{{/isnew}}{{^isnew}}Bài tiếp theo{{/isnew}}</span><strong>{{#isnew}}Làm quen với khoá và ếch Tếch{{/isnew}}{{^isnew}}{{nextname}}{{/isnew}}</strong></p>
             </div>
             {{/hasnext}}
+            {{^hasnext}}{{#doneurl}}
+            <div class="edt-banner__cta">
+                <a class="edt-btn3d edt-btn3d--white" href="{{doneurl}}" data-sfx="click">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
+                    Vào Phòng tranh khoe sản phẩm
+                </a>
+                <p class="edt-banner__next"><span>Bạn đã học xong phần đang mở</span><strong>Các module sau sắp mở</strong></p>
+            </div>
+            {{/doneurl}}{{/hasnext}}
         </div>
 
         <div class="edt-banner__art">
