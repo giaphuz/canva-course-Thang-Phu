@@ -48,13 +48,28 @@ $in = [
     'email' => optional_param('email', '', PARAM_RAW_TRIMMED),
     'password' => optional_param('password', '', PARAM_RAW),
     'role' => optional_param('role', 'student', PARAM_ALPHA),
+    'source' => optional_param('source', '', PARAM_ALPHA),
+    'note' => optional_param('note', '', PARAM_TEXT),
+    'code' => \local_edtech\local\requests::normalize_code(optional_param('code', '', PARAM_TEXT)),
     'website' => optional_param('website', '', PARAM_RAW),
     'stamp' => optional_param('stamp', '', PARAM_RAW),
 ];
+// Đơn vào khoá chính được tạo khi tài khoản ra đời (observer::apply_role đọc 3 giá trị này).
+$SESSION->edtech_presource = $in['source'];
+$SESSION->edtech_prenote = $in['note'];
+$SESSION->edtech_precode = $in['code'];
+if ($in['role'] !== 'teacher' && $in['code'] !== '' && !\local_edtech\local\requests::find_code(util::courseid(), $in['code'])) {
+    unset($SESSION->edtech_precode);
+    $SESSION->edtech_signup = ['errors' => ['form' => 'Mã lớp không đúng. Bạn kiểm tra lại, hoặc để trống ô mã nếu chưa có.'],
+        'old' => ['name' => $in['name'], 'email' => $in['email'], 'role' => $in['role'],
+            'source' => $in['source'], 'note' => $in['note'], 'code' => $in['code']]];
+    redirect(new moodle_url($home, ['auth' => 'signup']));
+}
 $result = authflow::signup($in);
 if (!$result['ok']) {
     $SESSION->edtech_signup = ['errors' => $result['errors'],
-        'old' => ['name' => $in['name'], 'email' => $in['email'], 'role' => $in['role']]];
+        'old' => ['name' => $in['name'], 'email' => $in['email'], 'role' => $in['role'],
+            'source' => $in['source'], 'note' => $in['note'], 'code' => $in['code']]];
     redirect(new moodle_url($home, ['auth' => 'signup']));
 }
 
@@ -65,5 +80,9 @@ if (optional_param('remember', 0, PARAM_BOOL)) {
 }
 if ($result['role'] === 'teacher') {
     redirect(new moodle_url('/local/edtech/pending.php'));
+}
+// Đã vào khoá (tự duyệt) thì vào học; chưa thì xem đơn của mình.
+if (!is_enrolled(context_course::instance(util::courseid()), $result['user'], '', true)) {
+    redirect(new moodle_url('/local/edtech/request.php', ['sent' => 1]));
 }
 redirect(new moodle_url('/course/view.php', ['id' => util::courseid()]));

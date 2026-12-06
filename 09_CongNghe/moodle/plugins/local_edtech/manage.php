@@ -61,6 +61,7 @@ $groups = [
     'Cài đặt khoá' => [
         ['Tên, ngày, đăng ký, chuỗi, sao', 'Mở/đóng khoá, ngày học, phần thưởng.', 'target', $u('/local/edtech/customize.php', ['tab' => 'site'])],
         ['Duyệt giáo viên', 'Người xin làm giáo viên đang chờ.', 'shield-check', $u('/local/edtech/teachers.php')],
+        ['Đơn vào khoá', 'Duyệt từng đơn, hàng loạt hoặc bằng Excel; mã lớp, số chỗ, thời gian nhận đơn.', 'user-round', $u('/local/edtech/requests.php')],
         ['Hộp thư góp ý', 'Thư học viên gửi qua nút Góp ý.', 'message-circle', $u('/local/edtech/feedbacks.php')],
         ['Sao lưu và khôi phục', 'Tạo bản sao khoá bằng một nút, tải về.', 'undo-2', $u('/local/edtech/backups.php')],
         ['Cài đặt khoá nâng cao', 'Mã tham gia lớp, ngôn ngữ, nhóm, điểm, dung lượng tệp.', 'house', $u('/local/edtech/coursesettings.php')],
@@ -70,6 +71,7 @@ if (is_siteadmin()) {
     $groups['Cho quản trị viên'] = [
         ['Người dùng', 'Tìm, xác nhận, khoá, sửa hồ sơ, đặt lại mật khẩu.', 'user-round', $u('/local/edtech/users.php')],
         ['Tạo tài khoản', 'Tạo từng người hoặc nhập cả danh sách từ file CSV, ghi danh luôn.', 'user-round', $u('/local/edtech/newusers.php')],
+        ['Học viên rời khoá', 'Ai đã bấm Xoá tài khoản, lý do, tiến độ, ngày tự xoá.', 'undo-2', $u('/local/edtech/leavers.php')],
         ['Hồ sơ của tôi', 'Sửa tên, email, thông tin cá nhân.', 'house', $u('/local/edtech/edituser.php')],
         ['Cách đăng nhập', 'Bật tắt Google, đăng ký, xác nhận email.', 'lock', $u('/local/edtech/loginset.php')],
         ['Mọi cài đặt', 'Gõ từ khoá để tìm bất kỳ cài đặt nào.', 'monitor', $u('/local/edtech/allsettings.php')],

@@ -72,4 +72,10 @@
         <p><a class="edtech-btn edtech-btn--ghost" href="{{logouturl}}">Đăng xuất</a></p>
     </section>
     {{/isme}}
+    {{#candelete}}
+    <section class="edtech-section edtech-section--account">
+        <p class="edtech-muted">Không muốn học nữa? Bạn có thể yêu cầu xoá tài khoản và toàn bộ dữ liệu học tập. Tài khoản tự xoá sau {{deletedays}} ngày, trong thời gian đó bạn huỷ được.</p>
+        <p><a class="edtech-btn edtech-btn--danger-ghost" href="{{deleteurl}}">Xoá tài khoản của tôi</a></p>
+    </section>
+    {{/candelete}}
 </div>

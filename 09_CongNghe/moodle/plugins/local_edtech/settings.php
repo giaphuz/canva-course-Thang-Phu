@@ -38,6 +38,9 @@ if ($hassiteconfig) {
     $settings->add(new admin_setting_configtext('local_edtech/perfectbonus', 'Thưởng thêm khi đúng hết ở lần làm đầu', '', 10, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_edtech/freezeprice', 'Giá một thẻ bảo vệ (sao)', '', 100, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_edtech/maxfreezes', 'Số thẻ giữ tối đa', '', 2, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/deletedelaydays', 'Chờ bao nhiêu ngày rồi tự xoá tài khoản',
+        'Học viên bấm "Xoá tài khoản của tôi" thì sau số ngày này yêu cầu được tự duyệt và dữ liệu bị xoá. '
+        . 'Trong thời gian chờ, học viên huỷ được; admin vẫn duyệt hoặc từ chối sớm ở Quyền riêng tư › Yêu cầu dữ liệu.', 3, PARAM_INT));
 
     $settings->add(new admin_setting_heading('local_edtech/h4', 'Phần thưởng top 5 hằng tháng', ''));
     $settings->add(new admin_setting_configtextarea('local_edtech/rewardtext', 'Nội dung phần thưởng (gửi kèm thư chúc mừng)', '',

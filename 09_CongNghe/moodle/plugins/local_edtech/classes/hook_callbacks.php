@@ -289,12 +289,43 @@ class hook_callbacks {
         }
     }
 
+    /** Thanh nhắc xác nhận Gmail (chỉ học viên chưa xác nhận). */
+    protected static function verify_bar(\core\hook\output\before_standard_top_of_body_html_generation $hook): void {
+        global $PAGE, $USER;
+        if (self::skip() || !isloggedin() || isguestuser() || is_siteadmin() || \core\session\manager::is_loggedinas()) {
+            return;
+        }
+        if ($PAGE->pagelayout === 'login' || $PAGE->pagelayout === 'embedded'
+                || ($PAGE->has_set_url() && strpos($PAGE->url->get_path(false), '/local/edtech/verify.php') !== false)) {
+            return;
+        }
+        try {
+            if (\local_edtech\local\verify::is_verified((int) $USER->id)) {
+                return;
+            }
+            $return = $PAGE->has_set_url() ? $PAGE->url->out_as_local_url(false) : '';
+            $resend = new \moodle_url('/local/edtech/verify.php', ['action' => 'resend', 'sesskey' => sesskey(), 'return' => $return]);
+            $hook->add_html('<div class="edtech-verifybar" role="status" id="edtech-verifybar">'
+                . '<span class="edtech-verifybar__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg></span>'
+                . '<p>Xác nhận Gmail <b>' . s($USER->email) . '</b> để nhận <b>chứng nhận</b> và <b>quà top 5</b>. '
+                . 'Mở thư của ếch Tếch (xem cả mục Spam) và bấm <b>Xác nhận Gmail</b>.</p>'
+                . '<a class="edtech-verifybar__btn" href="' . $resend->out() . '">Gửi lại thư</a>'
+                . '<button type="button" class="edtech-verifybar__x" aria-label="Ẩn" '
+                . 'onclick="this.parentNode.remove();try{sessionStorage.setItem(\'edtechVerifyHide\',\'1\')}catch(e){}">×</button>'
+                . '<script>try{if(sessionStorage.getItem("edtechVerifyHide")){document.getElementById("edtech-verifybar").remove()}}catch(e){}</script>'
+                . '</div>');
+        } catch (\Throwable $e) {
+            debugging('local_edtech verifybar: ' . $e->getMessage(), DEBUG_DEVELOPER);
+        }
+    }
+
     /** Đầu thân trang: thanh bên (máy tính), thanh tab dưới (điện thoại) và nút quay lại. */
     public static function before_standard_top_of_body_html_generation(\core\hook\output\before_standard_top_of_body_html_generation $hook): void {
         global $PAGE, $USER, $OUTPUT;
         if (self::skip()) {
             return;
         }
+        self::verify_bar($hook);
         if (!self::use_skin()) {
             // Trang quản lý: thanh nhỏ quay về Trung tâm quản lý (thay cho các tab phụ của Moodle).
             $cid0 = util::courseid();
@@ -456,6 +487,9 @@ class hook_callbacks {
             }
 
             $config = [
+                'pdf' => ($modname === 'page' && $PAGE->cm && strpos((string) $PAGE->pagetype, 'mod-page-view') === 0 && \local_edtech\local\pagepdf::available($PAGE->cm))
+                    ? ['view' => (new \moodle_url('/local/edtech/pagepdf.php', ['id' => $cmid]))->out(false),
+                        'download' => (new \moodle_url('/local/edtech/pagepdf.php', ['id' => $cmid, 'dl' => 1]))->out(false)] : null,
                 'loggedin' => $loggedin,
                 'login' => $islogin,
                 'signup' => strpos((string) $PAGE->pagetype, 'login-signup') === 0,

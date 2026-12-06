@@ -501,6 +501,54 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
             });
         });
     }
+    // Bài đọc (hoạt động Trang): hai nút xem / tải bản PDF của bài, nằm ngay dưới tiêu đề.
+    function initPagePdf() {
+        if (CFG.modname !== 'page' || !CFG.pdf) { return; }
+        var bar = document.createElement('div');
+        bar.className = 'edt-pdfbar';
+        var icon = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+        bar.innerHTML = '<a class="edt-pdfbar__btn" href="' + esc(CFG.pdf.view) + '" target="_blank" rel="noopener">'
+            + icon + '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Xem PDF</a>'
+            + '<a class="edt-pdfbar__btn edt-pdfbar__btn--main" href="' + esc(CFG.pdf.download) + '" download>'
+            + icon + '<path d="M12 3v12m0 0-4-4m4 4 4-4M4 20h16"/></svg>Tải PDF</a>';
+        bar.addEventListener('click', function(e) {
+            var a = e.target.closest('a');
+            if (!a) { return; }
+            var span = document.createElement('span');
+            span.className = 'edt-pdfbar__wait';
+            span.textContent = 'Đang chuẩn bị PDF, lần đầu có thể mất vài giây…';
+            bar.appendChild(span);
+            setTimeout(function() { span.remove(); }, 9000);
+        });
+        var anchor = $('.activity-header') || $('[role="main"] h1') || $('#region-main');
+        if (!anchor) { return; }
+        if (anchor.classList.contains('activity-header')) { anchor.appendChild(bar); } else { anchor.parentNode.insertBefore(bar, anchor.nextSibling); }
+    }
+
+    // Khung câu hỏi trong video: khi câu đã được ghi nhận ("Completed") thì thêm nút "Tiếp tục xem video" (đóng khung, video chạy tiếp).
+    function initVideoPopup() {
+        if (CFG.modname !== 'interactivevideo') { return; }
+        var scan = function() {
+            $$('#message[data-id]').forEach(function(msg) {
+                var id = msg.getAttribute('data-id');
+                if (msg.querySelector('.edt-popend') || !msg.querySelector('#completiontoggle.mark-undone')) { return; }
+                var end = document.createElement('div');
+                end.className = 'edt-popend';
+                var go = document.createElement('button');
+                go.type = 'button';
+                go.className = 'edt-continue';
+                go.innerHTML = 'Tiếp tục xem video <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>';
+                go.addEventListener('click', function() {
+                    var close = document.getElementById('close-' + id) || msg.querySelector('[id^="close-"]');
+                    if (close) { close.click(); }
+                });
+                end.appendChild(go);
+                (msg.querySelector('.modal-content') || msg).appendChild(end);
+            });
+        };
+        new MutationObserver(scan).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class']});
+        scan();
+    }
     function initReview() {
         // Có thể có hai ô (trang Ôn tập và khối trong ngăn Moodle, ẩn): dựng cả hai.
         $$('[data-region="edtech-review"]').forEach(function(box) {
@@ -834,6 +882,8 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
             initHub();
             initHeartbeat();
             initTranscript();
+            initPagePdf();
+            initVideoPopup();
             initMusicGesture();
             (CFG.toasts || []).forEach(function(t, i) {
                 setTimeout(function() { toast(t, 'cheer'); Sound.sfx('star'); }, 600 + i * 900);

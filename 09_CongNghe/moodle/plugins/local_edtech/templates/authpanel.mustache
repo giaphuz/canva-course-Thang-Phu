@@ -106,6 +106,24 @@
                     <em class="ea__hint" data-ea-hint="password">Ít nhất 8 ký tự, có chữ hoa, chữ thường, số và một ký tự đặc biệt.</em>
                     {{#passworderror}}<em class="ea__err">{{passworderror}}</em>{{/passworderror}}
                 </label>
+                <div class="ea__more" data-ea-student>
+                    <label class="ea__field">
+                        <span>Bạn biết khoá qua đâu? <small>(không bắt buộc)</small></span>
+                        <select name="source">
+                            <option value="">Chọn một mục</option>
+                            {{#sources}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/sources}}
+                        </select>
+                    </label>
+                    <label class="ea__field">
+                        <span>Ghi chú cho người duyệt <small>(không bắt buộc)</small></span>
+                        <input type="text" name="note" value="{{oldnote}}" maxlength="200" placeholder="Ví dụ: học sinh cô Lan, lớp 11A2">
+                    </label>
+                    <label class="ea__field">
+                        <span>Mã lớp <small>(nếu có)</small></span>
+                        <input type="text" name="code" value="{{oldcode}}" maxlength="40" autocomplete="off" placeholder="Ví dụ: COABC">
+                        <em class="ea__hint">Thầy cô hoặc CLB gửi mã cho bạn thì nhập vào đây để được duyệt nhanh.</em>
+                    </label>
+                </div>
                 <label class="ea__trap" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
                 <label class="ea__check"><input type="checkbox" name="remember" value="1" checked><span>Giữ tôi đăng nhập trên máy này</span></label>
                 <button type="submit" class="ea__btn" data-student="Tạo tài khoản và vào học" data-teacher="Gửi yêu cầu làm giáo viên">Tạo tài khoản và vào học</button>

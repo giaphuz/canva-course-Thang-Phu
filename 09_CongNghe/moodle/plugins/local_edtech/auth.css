@@ -124,3 +124,10 @@
   .ea__dialog, .ea__backdrop, .ea__tabs-bg { transition: none; }
 }
 body.ea-lock { overflow: hidden; }
+
+/* Ô thêm cho học viên khi đăng ký: nguồn biết khoá, ghi chú, mã lớp. */
+.ea__field select { width: 100%; padding: 12px 14px; border: 2px solid var(--border); border-radius: 14px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 16px; }
+.ea__field select:focus { outline: none; border-color: var(--brand-text); box-shadow: 0 0 0 4px var(--focus-ring); }
+.ea__more { display: grid; gap: 14px; }
+.ea__more[hidden] { display: none; }
+.ea__field small { font-weight: 600; color: var(--muted, #5a5a82); }

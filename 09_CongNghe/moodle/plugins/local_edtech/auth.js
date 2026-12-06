@@ -90,6 +90,7 @@
     var role = (signupForm.querySelector("input[name=role]:checked") || {}).value || "student";
     var btn = signupForm.querySelector(".ea__btn");
     btn.textContent = role === "teacher" ? btn.dataset.teacher : btn.dataset.student;
+    signupForm.querySelectorAll("[data-ea-student]").forEach(function (b) { b.hidden = role === "teacher"; });
     signupForm.querySelectorAll("[data-ea-google]").forEach(function (g) { g.href = g.href.replace(/role=\w+/, "role=" + role); });
     return role;
   }
