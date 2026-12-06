@@ -60,3 +60,20 @@ $string['zero_nocourses_title'] = 'Tạo khoá học đầu tiên của bạn';
 $string['zero_nocourses_intro'] = 'Cần trợ giúp để bắt đầu? Xem <a href="{$a->dochref}" title="{$a->doctitle}" target="{$a->doctarget}">tài liệu Moodle</a>.';
 $string['zero_request_title'] = 'Yêu cầu tạo khoá học đầu tiên';
 $string['zero_request_intro'] = 'Cần trợ giúp để bắt đầu? Xem <a href="{$a->dochref}" title="{$a->doctitle}" target="{$a->doctarget}">tài liệu Moodle</a> hoặc làm theo <a href="{$a->quickhref}" title="{$a->quicktitle}" target="{$a->quicktarget}">hướng dẫn bắt đầu nhanh</a>.';
+
+// ---- Dịch máy bổ sung (chưa có trong gói tiếng Việt gốc); chỉnh tay ở phía trên, phần này sẽ được sinh lại ----
+$string['availablegroupings'] = 'Bộ lọc có sẵn';
+$string['availablegroupings_desc'] = 'Bộ lọc khoá học có sẵn để người dùng lựa chọn. Nếu không có khoá học nào được chọn, tất cả các khoá học sẽ được hiển thị.';
+$string['customfield'] = 'Trường tuỳ chỉnh';
+$string['customfiltergrouping'] = 'Trường sử dụng';
+$string['customfiltergrouping_nofields'] = 'Tuỳ chọn này yêu cầu thiết lập trường tuỳ chỉnh khoá học và hiển thị cho mọi người.';
+$string['displaycategories_help'] = 'Hiển thị danh mục khoá học trên các mục khoá học trên bảng điều khiển bao gồm thẻ, mục danh sách và mục tóm tắt.';
+$string['layouts'] = 'Bố cục có sẵn';
+$string['layouts_help'] = 'Bố cục tổng quan về khoá học có sẵn để người dùng lựa chọn. Nếu không có mục nào được chọn, bố cục thẻ sẽ được sử dụng.';
+$string['myoverview:myaddinstance'] = 'Thêm khối tổng quan khoá học mới vào Bảng điều khiển';
+$string['nocustomvalue'] = 'Không {$a}';
+$string['privacy:metadata:overviewgroupingpreference'] = 'Tuỳ chọn nhóm khối tổng quan về khoá học.';
+$string['privacy:metadata:overviewpagingpreference'] = 'Tuỳ chọn phân trang khối tổng quan về khoá học.';
+$string['privacy:metadata:overviewsortpreference'] = 'Tuỳ chọn sắp xếp khối tổng quan về khoá học.';
+$string['privacy:metadata:overviewviewpreference'] = 'Tuỳ chọn chế độ xem khối tổng quan về khoá học.';
+$string['privacy:request:preference:set'] = 'Giá trị của cài đặt \'{$a->name}\' là \'{$a->value}\'';

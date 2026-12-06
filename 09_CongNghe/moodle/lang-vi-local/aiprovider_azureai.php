@@ -1,0 +1,51 @@
+<?php
+// Tiếng Việt bổ sung cho Moodle (khoá Canva). Chép vào <moodledata>/lang/vi_local/ bằng deploy.py.
+defined('MOODLE_INTERNAL') || die();
+
+// ---- Dịch máy bổ sung (chưa có trong gói tiếng Việt gốc); chỉnh tay ở phía trên, phần này sẽ được sinh lại ----
+$string['action:explain_text:apiversion'] = 'phiên bản API';
+$string['action:explain_text:deployment'] = 'ID triển khai';
+$string['action:explain_text:deployment_help'] = 'ID triển khai liên quan đến điểm cuối API mà nhà cung cấp sử dụng cho hành động này.';
+$string['action:explain_text:systeminstruction'] = 'Hướng dẫn hệ thống';
+$string['action:explain_text:systeminstruction_help'] = 'Hướng dẫn này được gửi đến mô hình AI cùng với lời nhắc của người dùng. Việc chỉnh sửa hướng dẫn này không được khuyến khích trừ khi thực sự cần thiết.';
+$string['action:generate_image:apiversion'] = 'phiên bản API';
+$string['action:generate_image:deployment'] = 'ID triển khai';
+$string['action:generate_image:deployment_help'] = 'ID triển khai liên quan đến điểm cuối API mà nhà cung cấp sử dụng cho hành động này.';
+$string['action:generate_text:apiversion'] = 'phiên bản API';
+$string['action:generate_text:deployment'] = 'ID triển khai';
+$string['action:generate_text:deployment_help'] = 'ID triển khai liên quan đến điểm cuối API mà nhà cung cấp sử dụng cho hành động này.';
+$string['action:generate_text:systeminstruction'] = 'Hướng dẫn hệ thống';
+$string['action:generate_text:systeminstruction_help'] = 'Hướng dẫn này được gửi đến mô hình AI cùng với lời nhắc của người dùng. Việc chỉnh sửa hướng dẫn này không được khuyến khích trừ khi thực sự cần thiết.';
+$string['action:summarise_text:apiversion'] = 'phiên bản API';
+$string['action:summarise_text:deployment'] = 'ID triển khai';
+$string['action:summarise_text:deployment_help'] = 'ID triển khai liên quan đến điểm cuối API mà nhà cung cấp sử dụng cho hành động này.';
+$string['action:summarise_text:systeminstruction'] = 'Hướng dẫn hệ thống';
+$string['action:summarise_text:systeminstruction_help'] = 'Hướng dẫn này được gửi đến mô hình AI cùng với lời nhắc của người dùng. Việc chỉnh sửa hướng dẫn này không được khuyến khích trừ khi thực sự cần thiết.';
+$string['action_apiversion'] = 'phiên bản API';
+$string['action_deployment'] = 'ID triển khai';
+$string['action_deployment_desc'] = 'ID triển khai liên quan đến điểm cuối API mà nhà cung cấp sử dụng cho hành động này.';
+$string['action_systeminstruction'] = 'Hướng dẫn hệ thống';
+$string['action_systeminstruction_desc'] = 'Hướng dẫn này được gửi đến mô hình AI cùng với lời nhắc của người dùng. Việc chỉnh sửa hướng dẫn này không được khuyến khích trừ khi thực sự cần thiết.';
+$string['apikey'] = 'Khoá API Azure AI';
+$string['apikey_desc'] = 'Nhập khoá API Azure AI của bạn.';
+$string['apikey_help'] = 'Nhập khoá API Azure AI của bạn.';
+$string['deployment'] = 'Tên triển khai API Azure AI';
+$string['deployment_desc'] = 'Nhập tên triển khai cho API Azure AI của bạn.';
+$string['enableglobalratelimit'] = 'Đặt giới hạn tốc độ trên toàn trang web';
+$string['enableglobalratelimit_desc'] = 'Giới hạn số lượng yêu cầu mà nhà cung cấp API Azure AI có thể nhận được trên toàn bộ trang web mỗi giờ.';
+$string['enableuserratelimit'] = 'Đặt giới hạn tỷ lệ người dùng';
+$string['enableuserratelimit_desc'] = 'Giới hạn số lượng yêu cầu mà mỗi người dùng có thể thực hiện với nhà cung cấp API Azure AI mỗi giờ.';
+$string['endpoint'] = 'Điểm cuối API Azure AI';
+$string['endpoint_desc'] = 'Nhập URL điểm cuối cho API Azure AI của bạn theo định dạng sau: https://YOUR_RESOURCE_NAME.openai.azure.com';
+$string['endpoint_help'] = 'Nhập URL điểm cuối cho API Azure AI của bạn theo định dạng sau: https://YOUR_RESOURCE_NAME.openai.azure.com';
+$string['globalratelimit'] = 'Số lượng yêu cầu trên toàn trang web tối đa';
+$string['globalratelimit_desc'] = 'Số lượng yêu cầu trên toàn trang web được phép mỗi giờ.';
+$string['pluginname'] = 'Nhà cung cấp API Azure AI';
+$string['privacy:metadata'] = 'Plugin nhà cung cấp API Azure AI không lưu trữ bất kỳ dữ liệu cá nhân nào.';
+$string['privacy:metadata:aiprovider_azureai:externalpurpose'] = 'Thông tin này được gửi tới API Azure để tạo phản hồi. Cài đặt tài khoản Azure AI của bạn có thể thay đổi cách Microsoft lưu trữ và lưu giữ dữ liệu này. Không có dữ liệu người dùng nào được gửi rõ ràng tới Microsoft hoặc được lưu trữ trong Moodle LMS bằng plugin này.';
+$string['privacy:metadata:aiprovider_azureai:model'] = 'Mô hình được sử dụng để tạo ra phản hồi.';
+$string['privacy:metadata:aiprovider_azureai:numberimages'] = 'Khi tạo hình ảnh số lượng hình ảnh được sử dụng trong phản hồi.';
+$string['privacy:metadata:aiprovider_azureai:prompttext'] = 'Người dùng đã nhập lời nhắc văn bản được sử dụng để tạo phản hồi.';
+$string['privacy:metadata:aiprovider_azureai:responseformat'] = 'Định dạng của phản hồi khi tạo hình ảnh.';
+$string['userratelimit'] = 'Số lượng yêu cầu tối đa cho mỗi người dùng';
+$string['userratelimit_desc'] = 'Số lượng yêu cầu được phép mỗi giờ, mỗi người dùng.';

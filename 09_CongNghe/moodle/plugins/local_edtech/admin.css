@@ -1,0 +1,383 @@
+/* Khung Edtech cho các trang quản trị và biên soạn của Moodle (cài đặt, chế độ chỉnh sửa, điểm, báo cáo, thành viên, ngân hàng câu hỏi...).
+ * Chỉ đổi màu, phông, nút, biểu mẫu, thẻ, bảng; KHÔNG đổi bố cục nên mọi chức năng gốc vẫn nguyên. Bật khi body có .edtech-admin. */
+
+body.edtech-admin {
+    --a-blue: #3a55bd;
+    --a-cyan: #00c0f0;
+    --a-cyan-d: #0086b3;
+    --a-ink: #14173f;
+    --a-ink2: #454a7c;
+    --a-mute: #7a7fa8;
+    --a-bg: #f3f6ff;
+    --a-card: #fff;
+    --a-line: #e6e9f7;
+    --a-soft: #eef2ff;
+    --a-shadow: 0 10px 30px -14px rgba(58, 85, 189, .35);
+    --a-font: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --bs-body-font-family: var(--a-font);
+    --bs-body-color: var(--a-ink);
+    --bs-link-color: var(--a-blue);
+    --bs-link-color-rgb: 58, 85, 189;
+    --bs-primary: var(--a-blue);
+    --bs-primary-rgb: 58, 85, 189;
+    font-family: var(--a-font);
+    color: var(--a-ink);
+    background-color: var(--a-bg);
+    background-image:
+        radial-gradient(900px 420px at 18% -8%, rgba(0, 192, 240, .12), transparent 70%),
+        radial-gradient(700px 380px at 86% 4%, rgba(148, 100, 255, .09), transparent 70%);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+[data-bs-theme="dark"] body.edtech-admin {
+    --a-blue: #8fb0ff;
+    --a-ink: #eef0ff;
+    --a-ink2: #c9cbf0;
+    --a-mute: #9a9fd0;
+    --a-bg: #0b0a2c;
+    --a-card: #17164f;
+    --a-line: #2a2970;
+    --a-soft: #1f1e63;
+    --a-shadow: 0 10px 30px -14px rgba(0, 0, 0, .6);
+}
+
+body.edtech-admin #page,
+body.edtech-admin #page-content,
+body.edtech-admin .main-inner {
+    background: transparent;
+}
+
+body.edtech-admin h1, body.edtech-admin h2, body.edtech-admin h3, body.edtech-admin h4, body.edtech-admin h5,
+body.edtech-admin .h1, body.edtech-admin .h2, body.edtech-admin .h3 {
+    font-family: var(--a-font);
+    font-weight: 900;
+    color: var(--a-ink);
+}
+
+body.edtech-admin a:not(.btn):not(.dropdown-item):not(.nav-link) {
+    color: var(--a-blue);
+}
+
+/* Thanh trên */
+body.edtech-admin nav.navbar {
+    background: var(--a-card);
+    border-bottom: 1px solid var(--a-line);
+    box-shadow: 0 8px 24px -22px rgba(58, 85, 189, .6);
+}
+
+body.edtech-admin nav.navbar .nav-link {
+    font-weight: 800;
+    color: var(--a-ink2);
+}
+
+body.edtech-admin nav.navbar .nav-link.active,
+body.edtech-admin nav.navbar .nav-link:hover {
+    color: var(--a-blue);
+}
+
+/* Các tab phụ: Khoá học, Cài đặt, Thành viên... */
+body.edtech-admin .secondary-navigation .nav-link,
+body.edtech-admin .tertiary-navigation .nav-link,
+body.edtech-admin .nav-tabs .nav-link,
+body.edtech-admin .nav-pills .nav-link {
+    border: 0;
+    border-radius: 999px;
+    font-weight: 800;
+    color: var(--a-ink2);
+}
+
+body.edtech-admin .secondary-navigation .nav-link.active,
+body.edtech-admin .tertiary-navigation .nav-link.active,
+body.edtech-admin .nav-tabs .nav-link.active,
+body.edtech-admin .nav-pills .nav-link.active {
+    background: var(--a-soft);
+    color: var(--a-blue);
+}
+
+body.edtech-admin .secondary-navigation {
+    border-bottom: 0;
+}
+
+/* Nút 3D */
+body.edtech-admin .btn {
+    border-radius: 16px;
+    font-family: var(--a-font);
+    font-weight: 900;
+    transition: transform .08s, box-shadow .08s, background-color .15s;
+}
+
+body.edtech-admin .btn-primary {
+    border: 0;
+    background: var(--a-cyan);
+    color: #07263a;
+    box-shadow: 0 4px 0 var(--a-cyan-d);
+}
+
+body.edtech-admin .btn-primary:hover {
+    background: #20cdff;
+    color: #07263a;
+}
+
+body.edtech-admin .btn-primary:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--a-cyan-d);
+}
+
+body.edtech-admin .btn-secondary,
+body.edtech-admin .btn-outline-secondary,
+body.edtech-admin .btn-outline-primary,
+body.edtech-admin .btn-light {
+    border: 2px solid var(--a-line);
+    background: var(--a-card);
+    color: var(--a-blue);
+    box-shadow: 0 3px 0 var(--a-line);
+}
+
+body.edtech-admin .btn-secondary:hover,
+body.edtech-admin .btn-outline-secondary:hover,
+body.edtech-admin .btn-outline-primary:hover {
+    background: var(--a-soft);
+    color: var(--a-blue);
+}
+
+body.edtech-admin .btn-danger {
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 4px 0 #9d2230;
+}
+
+body.edtech-admin .btn:focus-visible,
+body.edtech-admin a:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--a-cyan) 60%, transparent);
+    outline-offset: 2px;
+}
+
+/* Biểu mẫu */
+body.edtech-admin .form-control,
+body.edtech-admin .form-select,
+body.edtech-admin .custom-select,
+body.edtech-admin select,
+body.edtech-admin textarea,
+body.edtech-admin input[type=text],
+body.edtech-admin input[type=number],
+body.edtech-admin input[type=password],
+body.edtech-admin input[type=email],
+body.edtech-admin input[type=date] {
+    border: 2px solid var(--a-line);
+    border-radius: 14px;
+    background-color: var(--a-card);
+    color: var(--a-ink);
+    font-family: var(--a-font);
+}
+
+body.edtech-admin .form-control:focus,
+body.edtech-admin .form-select:focus,
+body.edtech-admin select:focus,
+body.edtech-admin textarea:focus {
+    border-color: var(--a-cyan);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--a-cyan) 25%, transparent);
+}
+
+body.edtech-admin .form-check-input:checked {
+    background-color: var(--a-blue);
+    border-color: var(--a-blue);
+}
+
+body.edtech-admin .fitemtitle label,
+body.edtech-admin .col-form-label {
+    font-weight: 800;
+}
+
+/* Nhóm cài đặt có thể thu gọn */
+body.edtech-admin fieldset.collapsible,
+body.edtech-admin .fcontainer > fieldset,
+body.edtech-admin .collapsible-actions + * {
+    font-family: var(--a-font);
+}
+
+body.edtech-admin #mform1 fieldset,
+body.edtech-admin form.mform > fieldset {
+    margin-bottom: 14px;
+    padding: 6px 18px 12px;
+    border: 1px solid var(--a-line);
+    border-radius: 22px;
+    background: var(--a-card);
+    box-shadow: var(--a-shadow);
+}
+
+body.edtech-admin .fheader,
+body.edtech-admin legend.ftoggler {
+    font-weight: 900;
+    color: var(--a-ink);
+}
+
+/* Thẻ, hộp, khối */
+body.edtech-admin .card,
+body.edtech-admin .block,
+body.edtech-admin .box,
+body.edtech-admin .generalbox,
+body.edtech-admin .dropdown-menu,
+body.edtech-admin .popover,
+body.edtech-admin .modal-content,
+body.edtech-admin .list-group {
+    border-color: var(--a-line);
+    border-radius: 20px;
+    background-color: var(--a-card);
+    color: var(--a-ink);
+}
+
+body.edtech-admin .card,
+body.edtech-admin .modal-content {
+    box-shadow: var(--a-shadow);
+}
+
+body.edtech-admin .dropdown-menu {
+    padding: 8px;
+    box-shadow: var(--a-shadow);
+}
+
+body.edtech-admin .dropdown-item {
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+body.edtech-admin .dropdown-item:hover,
+body.edtech-admin .dropdown-item.active {
+    background: var(--a-soft);
+    color: var(--a-blue);
+}
+
+body.edtech-admin .modal-header,
+body.edtech-admin .modal-footer {
+    border-color: var(--a-line);
+}
+
+body.edtech-admin .modal-title {
+    font-weight: 900;
+}
+
+/* Bảng */
+body.edtech-admin table.generaltable,
+body.edtech-admin table.admintable,
+body.edtech-admin table.flexible,
+body.edtech-admin .table {
+    --bs-table-bg: transparent;
+    border-color: var(--a-line);
+    color: var(--a-ink);
+    font-family: var(--a-font);
+}
+
+body.edtech-admin table.generaltable thead th,
+body.edtech-admin .table thead th {
+    border-bottom: 2px solid var(--a-line);
+    background: var(--a-soft);
+    color: var(--a-ink2);
+    font-weight: 900;
+}
+
+body.edtech-admin table.generaltable tbody tr:hover,
+body.edtech-admin .table-hover tbody tr:hover {
+    background: color-mix(in srgb, var(--a-soft) 60%, transparent);
+}
+
+/* Thông báo, huy hiệu, phân trang, đường dẫn */
+body.edtech-admin .alert {
+    border-radius: 16px;
+    font-weight: 700;
+}
+
+body.edtech-admin .badge {
+    border-radius: 999px;
+    font-weight: 800;
+}
+
+body.edtech-admin .page-link {
+    border-color: var(--a-line);
+    color: var(--a-blue);
+    font-weight: 800;
+}
+
+body.edtech-admin .page-item.active .page-link {
+    border-color: var(--a-blue);
+    background: var(--a-blue);
+    color: #fff;
+}
+
+body.edtech-admin .breadcrumb a {
+    font-weight: 700;
+}
+
+/* Trang cài đặt quản trị */
+body.edtech-admin .adminsettings,
+body.edtech-admin .form-item {
+    font-family: var(--a-font);
+}
+
+body.edtech-admin #adminsettings .form-item,
+body.edtech-admin .admin_settingspage .form-item {
+    border-radius: 14px;
+}
+
+body.edtech-admin .admin_settingspage .row.mb-3 {
+    padding: 6px 4px;
+    border-bottom: 1px dashed var(--a-line);
+}
+
+/* Chế độ chỉnh sửa khoá: các phần và hoạt động */
+body.edtech-admin li.section.course-section,
+body.edtech-admin .course-section {
+    border: 1px solid var(--a-line);
+    border-radius: 22px;
+    background: var(--a-card);
+    box-shadow: var(--a-shadow);
+}
+
+body.edtech-admin .activity-item,
+body.edtech-admin .activity.activity-wrapper {
+    border-radius: 16px;
+}
+
+body.edtech-admin .activity-item:hover {
+    background: color-mix(in srgb, var(--a-soft) 50%, transparent);
+}
+
+/* Ngăn kéo (mục lục khoá, khối) */
+body.edtech-admin .drawer {
+    border-color: var(--a-line);
+    border-radius: 20px;
+    background: var(--a-card);
+}
+
+/* Nút Góp ý, chân trang */
+body.edtech-admin #page-footer {
+    color: var(--a-mute);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.edtech-admin * {
+        transition: none !important;
+    }
+}
+
+/* Giáo viên và quản trị: bỏ các tab phụ trùng chức năng; mọi việc đi qua trang Quản lý. */
+body.edtech-staff .secondary-navigation,
+body.edtech-staff #page-navbar,
+body.edtech-staff .tertiary-navigation:empty {
+    display: none !important;
+}
+
+.edt-back {
+    position: sticky;
+    top: 8px;
+    z-index: 5;
+    display: inline-block;
+    margin: 10px 0 0 16px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: var(--a-card, #fff);
+    box-shadow: 0 6px 18px -10px rgba(58, 85, 189, .6);
+    color: #3a55bd !important;
+    font-weight: 900;
+    text-decoration: none !important;
+}

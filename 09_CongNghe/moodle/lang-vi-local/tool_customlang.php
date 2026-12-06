@@ -1,0 +1,70 @@
+<?php
+// Tiếng Việt bổ sung cho Moodle (khoá Canva). Chép vào <moodledata>/lang/vi_local/ bằng deploy.py.
+defined('MOODLE_INTERNAL') || die();
+
+// ---- Dịch máy bổ sung (chưa có trong gói tiếng Việt gốc); chỉnh tay ở phía trên, phần này sẽ được sinh lại ----
+$string['checkin'] = 'Lưu chuỗi vào gói ngôn ngữ';
+$string['checkout'] = 'Mở gói ngôn ngữ để chỉnh sửa';
+$string['checkoutdone'] = 'Đã tải gói ngôn ngữ';
+$string['checkoutinprogress'] = 'Đang tải gói ngôn ngữ';
+$string['cliexportfileexists'] = 'Tệp cho {$a->lang} đã tồn tại, đang bỏ qua. Nếu bạn muốn ghi đè, hãy thêm tuỳ chọn --override=true.';
+$string['cliexportfilenotfoundforcomponent'] = 'Không tìm thấy tệp {$a->filepath} cho ngôn ngữ {$a->lang}. Bỏ qua tập tin này.';
+$string['cliexportheading'] = 'Bắt đầu xuất tập tin lang.';
+$string['cliexportnofilefoundforlang'] = 'Không tìm thấy tập tin để xuất. Bỏ qua xuất khẩu cho ngôn ngữ này.';
+$string['cliexportstartexport'] = 'Xuất ngôn ngữ {$a}';
+$string['cliexportzipdone'] = 'Mã zip đã được tạo: {$a}';
+$string['cliexportzipfail'] = 'Không thể tạo zip {$a}';
+$string['clifiles'] = 'Tệp cần nhập vào {$a}';
+$string['cliimporting'] = 'Nhập chuỗi tệp (chế độ {$a})';
+$string['climissingfiles'] = 'Thiếu tập tin hợp lệ';
+$string['climissinglang'] = 'Thiếu ngôn ngữ';
+$string['climissingmode'] = 'Chế độ bị thiếu hoặc không hợp lệ (hợp lệ là tất cả, mới hoặc cập nhật)';
+$string['climissingsource'] = 'Thiếu tập tin hoặc thư mục';
+$string['clinolog'] = 'Không có gì để nhập vào {$a}';
+$string['confirmcheckin'] = 'Bạn sắp lưu các sửa đổi vào gói ngôn ngữ địa phương của mình. Thao tác này sẽ xuất các chuỗi tuỳ chỉnh từ trình dịch vào thư mục dữ liệu trang web của bạn và trang web của bạn sẽ bắt đầu sử dụng các chuỗi đã sửa đổi. Nhấn \'Tiếp tục\' để tiến hành lưu.';
+$string['customlang:edit'] = 'Chỉnh sửa bản dịch địa phương';
+$string['customlang:export'] = 'Xuất bản dịch địa phương';
+$string['customlang:view'] = 'Xem bản dịch địa phương';
+$string['editlangpack'] = 'Chỉnh sửa gói ngôn ngữ';
+$string['export'] = 'Xuất chuỗi tuỳ chỉnh';
+$string['exportfilter'] = 'Chọn (các) thành phần để xuất';
+$string['filter'] = 'Lọc chuỗi';
+$string['filtercomponent'] = 'Hiển thị chuỗi của các thành phần này';
+$string['filtercustomized'] = 'Chỉ tuỳ chỉnh';
+$string['filtermodified'] = 'Chỉ được sửa đổi trong phiên này';
+$string['filteronlyhelps'] = 'Chỉ trợ giúp';
+$string['filtershowstrings'] = 'Hiển thị chuỗi';
+$string['filterstringid'] = 'Mã định danh chuỗi';
+$string['filtersubstring'] = 'Chỉ có các chuỗi chứa';
+$string['headingcomponent'] = 'thành phần';
+$string['headinglocal'] = 'Tuỳ chỉnh cục bộ';
+$string['headingstandard'] = 'Văn bản chuẩn';
+$string['headingstringid'] = 'chuỗi';
+$string['import'] = 'Nhập chuỗi tuỳ chỉnh';
+$string['import_all'] = 'Tạo hoặc cập nhật tất cả các chuỗi từ (các) thành phần';
+$string['import_mode'] = 'Chế độ nhập';
+$string['import_new'] = 'Chỉ tạo chuỗi mà không cần tuỳ chỉnh cục bộ';
+$string['import_update'] = 'Chỉ cập nhật các chuỗi có tuỳ chỉnh cục bộ';
+$string['importfile'] = 'Nhập tập tin';
+$string['langpack'] = '(Các) thành phần ngôn ngữ';
+$string['markinguptodate'] = 'Đánh dấu tuỳ chỉnh là cập nhật';
+$string['markinguptodate_help'] = 'Bản dịch tuỳ chỉnh có thể bị lỗi thời nếu bản gốc tiếng Anh hoặc bản dịch chính đã sửa đổi do chuỗi được tuỳ chỉnh trên trang web của bạn. Xem lại bản dịch tuỳ chỉnh. Nếu bạn thấy nó được cập nhật, hãy nhấp vào hộp kiểm. Chỉnh sửa nó bằng cách khác.';
+$string['markuptodate'] = 'đánh dấu là cập nhật';
+$string['modifiedno'] = 'Không có chuỗi sửa đổi nào để lưu.';
+$string['modifiednum'] = 'Có {$a} chuỗi được sửa đổi. Bạn có muốn lưu những thay đổi này vào gói ngôn ngữ địa phương của mình không?';
+$string['nolocallang'] = 'Không tìm thấy chuỗi cục bộ.';
+$string['nostringsfound'] = 'Không tìm thấy chuỗi nào, vui lòng sửa đổi cài đặt bộ lọc';
+$string['notice_ignorenew'] = 'Bỏ qua chuỗi {$a->component}/{$a->stringid} vì nó không được tuỳ chỉnh.';
+$string['notice_ignoreupdate'] = 'Bỏ qua chuỗi {$a->component}/{$a->stringid} vì nó đã được xác định.';
+$string['notice_inexitentstring'] = 'Không tìm thấy chuỗi {$a->component}/{$a->stringid}.';
+$string['notice_missingcomponent'] = 'Thiếu thành phần {$a->component}.';
+$string['notice_success'] = 'Chuỗi {$a->component}/{$a->stringid} được cập nhật thành công.';
+$string['placeholder'] = 'Phần giữ chỗ';
+$string['placeholder_help'] = 'Phần giữ chỗ là các câu lệnh đặc biệt như `{$a}` hoặc `{$a->something}` trong chuỗi. Chúng được thay thế bằng một giá trị khi chuỗi được in thực sự.
+
+ Điều quan trọng là phải sao chép chúng chính xác như trong chuỗi gốc. Không dịch chúng cũng như không thay đổi hướng từ trái sang phải của chúng.';
+$string['placeholderwarning'] = 'chuỗi chứa phần giữ chỗ';
+$string['pluginname'] = 'Tuỳ chỉnh ngôn ngữ';
+$string['privacy:metadata'] = 'Plugin tuỳ chỉnh ngôn ngữ không lưu trữ bất kỳ dữ liệu cá nhân nào.';
+$string['savecheckin'] = 'Lưu các thay đổi vào gói ngôn ngữ';
+$string['savecontinue'] = 'Áp dụng các thay đổi và tiếp tục chỉnh sửa';

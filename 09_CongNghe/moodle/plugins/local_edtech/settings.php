@@ -44,6 +44,8 @@ if ($hassiteconfig) {
         'Phần quà DEMO: ban tổ chức sẽ liên hệ qua email này để gửi quà.'));
     $ADMIN->add('local_edtech_cat', $settings);
 
+    $ADMIN->add('local_edtech_cat', new admin_externalpage('local_edtech_customize', 'Tuỳ biến màu và tên module',
+        new moodle_url('/local/edtech/customize.php'), 'moodle/course:update'));
     $ADMIN->add('local_edtech_cat', new admin_externalpage('local_edtech_teachers', 'Duyệt giáo viên',
         new moodle_url('/local/edtech/teachers.php'), 'local/edtech:manage'));
     $ADMIN->add('local_edtech_cat', new admin_externalpage('local_edtech_feedbacks', 'Hộp thư góp ý',

@@ -26,3 +26,9 @@ $string['sortbycourses'] = 'Sắp xếp theo khoá học';
 $string['sortbydates'] = 'Sắp xếp theo ngày';
 $string['timeline'] = 'Mốc thời gian';
 $string['viewcourse'] = 'Xem khoá học';
+
+// ---- Dịch máy bổ sung (chưa có trong gói tiếng Việt gốc); chỉnh tay ở phía trên, phần này sẽ được sinh lại ----
+$string['privacy:metadata:timelinefilterpreference'] = 'Tuỳ chọn bộ lọc ngày của người dùng cho khối dòng thời gian.';
+$string['privacy:metadata:timelinelimitpreference'] = 'Tuỳ chọn giới hạn trang của người dùng cho khối dòng thời gian.';
+$string['privacy:metadata:timelinesortpreference'] = 'Tuỳ chọn sắp xếp của người dùng cho khối dòng thời gian.';
+$string['timeline:myaddinstance'] = 'Thêm khối dòng thời gian mới vào Bảng điều khiển';

@@ -449,6 +449,11 @@ foreach ($videos as $vid => $v) {
 
 
 // Thứ tự mục 0 và khoá tuần tự.
+// Diễn đàn: đăng ít nhất 1 bài thì mới tính hoàn thành.
+foreach (['FORUM_QA', 'FORUM_GALLERY'] as $fk) {
+    $DB->set_field('forum', 'completionposts', 1, ['id' => cmrec(cm($fk))->instance]);
+    set_completion(cm($fk), ['completionview' => 0]);
+}
 order_section(0, [cm('WELCOME'), cm('SURVEY_IN'), (int) $features->id, cm('GUIDE'), (int) $pathcm->id, $iv['v1'], cm('FORUM_QA'), cm('FORUM_GALLERY'), cm('TKDV')]);
 set_avail(cm('SURVEY_IN'), null);
 set_avail((int) $features->id, avail_after([cm('SURVEY_IN')]));

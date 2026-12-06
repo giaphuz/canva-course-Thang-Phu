@@ -1,0 +1,57 @@
+<?php
+// Tiếng Việt bổ sung cho Moodle (khoá Canva). Chép vào <moodledata>/lang/vi_local/ bằng deploy.py.
+defined('MOODLE_INTERNAL') || die();
+
+// ---- Dịch máy bổ sung (chưa có trong gói tiếng Việt gốc); chỉnh tay ở phía trên, phần này sẽ được sinh lại ----
+$string['alldoneredirecting'] = 'Tất cả các nỗ lực được lựa chọn đã được chấm điểm. Trở lại danh sách câu hỏi.';
+$string['alreadygraded'] = 'Đã chấm điểm';
+$string['alsoshowautomaticallygraded'] = 'Đồng thời hiển thị các câu hỏi đã được chấm điểm tự động';
+$string['attemptstograde'] = 'Nỗ lực chấm điểm';
+$string['automaticallygraded'] = 'Tự động chấm điểm';
+$string['backtothelistofquestions'] = 'Quay lại danh sách câu hỏi';
+$string['cannotgradethisattempt'] = 'Không thể chấm điểm nỗ lực này.';
+$string['cannotloadquestioninfo'] = 'Không thể tải thông tin câu hỏi cụ thể của loại câu hỏi';
+$string['changeoptions'] = 'Thay đổi tuỳ chọn';
+$string['essayonly'] = 'Các câu hỏi sau đây cần được chấm điểm thủ công';
+$string['gradeall'] = 'chấm điểm tất cả';
+$string['gradeattemptsall'] = 'Tất cả ({$a})';
+$string['gradeattemptsautograded'] = 'Những bài đã được chấm điểm tự động ({$a})';
+$string['gradeattemptsmanuallygraded'] = 'Những bài trước đây đã được chấm điểm thủ công ({$a})';
+$string['gradeattemptsneedsgrading'] = 'Những người cần chấm điểm ({$a})';
+$string['graded'] = '(được xếp loại)';
+$string['gradenextungraded'] = 'Chấm điểm tiếp theo {$a} lần thử chưa được chấm điểm';
+$string['gradeungraded'] = 'Chấm điểm tất cả {$a} lần thử chưa được chấm điểm';
+$string['grading'] = 'Chấm điểm thủ công';
+$string['grading:viewidnumber'] = 'Xem các trường nhận dạng sinh viên trong khi chấm điểm';
+$string['grading:viewstudentnames'] = 'Xem tên học sinh khi chấm điểm';
+$string['gradingall'] = 'Tất cả {$a} lần thử cho câu hỏi này.';
+$string['gradingattempt'] = 'Số lần thử {$a->attempt} cho {$a->fullname}';
+$string['gradingattemptsxtoyofz'] = 'Số lần chấm điểm {$a->from} đến {$a->to} của {$a->of}';
+$string['gradingattemptwithcustomfields'] = 'Số lần thử {$a->attempt} cho {$a->fullname} ({$a->customfields})';
+$string['gradingnextungraded'] = '{$a} lần thử chưa được xếp hạng tiếp theo';
+$string['gradingnotallowed'] = 'Bạn không có quyền chấm điểm các câu trả lời trong bài kiểm tra này theo cách thủ công';
+$string['gradingquestionx'] = 'Câu hỏi chấm điểm {$a->number}: {$a->questionname}';
+$string['gradingreport'] = 'Báo cáo chấm điểm thủ công';
+$string['gradingungraded'] = '{$a} lần thử không được xếp hạng';
+$string['gradinguser'] = 'Nỗ lực cho {$a}';
+$string['hideautomaticallygraded'] = 'Ẩn các câu hỏi đã được chấm điểm tự động';
+$string['inprogress'] = 'Đang tiến hành';
+$string['invalidattemptid'] = 'Không có ID nỗ lực như vậy tồn tại';
+$string['invalidquestionid'] = 'Không tìm thấy câu hỏi có thể phân loại với ID {$a}';
+$string['noquestionsfound'] = 'Không tìm thấy câu hỏi được chấm điểm thủ công nào';
+$string['nothingfound'] = 'Không có gì để hiển thị';
+$string['options'] = 'Tuỳ chọn';
+$string['orderattemptsby'] = 'Đặt hàng thử theo';
+$string['pluginname'] = 'Chấm điểm thủ công';
+$string['privacy:preference:order'] = 'Thứ tự thể hiện những nỗ lực cần chấm điểm.';
+$string['privacy:preference:pagesize'] = 'Có bao nhiêu lần thử hiển thị trên mỗi trang của giao diện chấm điểm.';
+$string['qno'] = 'Q #';
+$string['questionname'] = 'Tên câu hỏi';
+$string['questionsthatneedgrading'] = 'Câu hỏi cần chấm điểm';
+$string['questiontitle'] = 'Câu hỏi {$a->number} : "{$a->name}" ({$a->openspan}{$a->gradedattempts}{$a->closespan} / {$a->totalattempts} lần thử {$a->openspan}được xếp loại{$a->closespan}).';
+$string['random'] = 'Ngẫu nhiên';
+$string['showstudentnames'] = 'Hiển thị tên sinh viên';
+$string['tograde'] = 'Để chấm điểm';
+$string['total'] = 'Tổng cộng';
+$string['unknownquestion'] = 'Câu hỏi không xác định';
+$string['updategrade'] = 'cập nhật điểm';

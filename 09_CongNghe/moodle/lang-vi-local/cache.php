@@ -1,0 +1,55 @@
+<?php
+// Tiếng Việt bổ sung cho Moodle (khoá Canva). Chép vào <moodledata>/lang/vi_local/ bằng deploy.py.
+defined('MOODLE_INTERNAL') || die();
+
+// ---- Dịch máy bổ sung (chưa có trong gói tiếng Việt gốc); chỉnh tay ở phía trên, phần này sẽ được sinh lại ----
+$string['cachedef_ai_policy'] = 'Chấp nhận chính sách AI của người dùng.';
+$string['cachedef_ai_ratelimit'] = 'Giới hạn tốc độ cuộc gọi của nhà cung cấp AI';
+$string['cachedef_calculablesinfo'] = 'Thông tin tính toán phân tích';
+$string['cachedef_contentbank_allowed_categories'] = 'Danh mục khoá học ngân hàng nội dung được phép cho người dùng hiện tại';
+$string['cachedef_contentbank_allowed_courses'] = 'Các khoá học ngân hàng nội dung được phép cho người dùng hiện tại';
+$string['cachedef_contentbank_context_extensions'] = 'Các tiện ích mở rộng được phép và các plugin hỗ trợ của nó trong ngữ cảnh ngân hàng nội dung';
+$string['cachedef_contextwithinsights'] = 'Bối cảnh với những hiểu biết sâu sắc';
+$string['cachedef_course_image'] = 'Hình ảnh khoá học';
+$string['cachedef_course_user_dates'] = 'Ngày người dùng cho các khoá học được đặt ở chế độ ngày tương đối';
+$string['cachedef_courseactionsinstances'] = 'Đã tải các phiên bản hành động của khoá học';
+$string['cachedef_courseeditorstate'] = 'Khoá bộ nhớ đệm trạng thái khoá học phiên để phát hiện các thay đổi khoá học ở giao diện người dùng';
+$string['cachedef_coursehiddengroups'] = 'Số nhóm trên một sân có tầm nhìn hạn chế';
+$string['cachedef_coursesectionspreferences'] = 'Tuỳ chọn phần khoá học';
+$string['cachedef_file_imageinfo'] = 'Thông tin hình ảnh tập tin ví dụ: kích thước';
+$string['cachedef_fontawesomeiconmapping'] = 'Ánh xạ các biểu tượng cho phông chữ tuyệt vời';
+$string['cachedef_grade_letters'] = 'Truy vấn chữ cái lớp';
+$string['cachedef_gradesetting'] = 'Cài đặt điểm khoá học';
+$string['cachedef_h5p_content_type_translations'] = 'Bản dịch thư viện loại nội dung H5P';
+$string['cachedef_h5p_libraries'] = 'Thư viện H5P';
+$string['cachedef_h5p_library_files'] = 'Tệp thư viện H5P';
+$string['cachedef_hub_filepoolusage'] = 'Tập tin đăng ký trung tâm sử dụng đĩa chung';
+$string['cachedef_message_processors_enabled'] = 'Trạng thái kích hoạt bộ xử lý tin nhắn';
+$string['cachedef_modelfirstanalyses'] = 'Phân tích đầu tiên theo mô hình và có thể phân tích';
+$string['cachedef_navigation_cache'] = 'Bộ đệm điều hướng';
+$string['cachedef_oauth2_server'] = 'Bộ đệm máy chủ OAuth 2';
+$string['cachedef_plugin_functions'] = 'Các plugin gọi lại có sẵn';
+$string['cachedef_portfolio_add_button_portfolio_instances'] = 'Các phiên bản danh mục đầu tư cho lớp portfolio_add_button';
+$string['cachedef_postprocessedcss'] = 'CSS được xử lý sau';
+$string['cachedef_reportbuilder_allowed_reports'] = 'Người dùng được phép báo cáo theo đối tượng';
+$string['cachedef_routes'] = 'Dữ liệu tuyến đường';
+$string['cachedef_temp_tables'] = 'Bộ đệm bảng tạm thời';
+$string['cachedef_theme_usedincontext'] = 'Một chủ đề đã được sử dụng trong ngữ cảnh để ghi đè chủ đề mặc định';
+$string['cachedef_user_course_content_items'] = 'Các mục nội dung của người dùng (hoạt động, tài nguyên và loại phụ của họ) trên mỗi khoá học';
+$string['cachedef_user_group_groupings'] = 'Nhóm và nhóm người dùng cho mỗi khoá học';
+$string['cacheusage'] = 'Sử dụng bộ đệm';
+$string['editdefinitionmapping'] = 'Chỉnh sửa ánh xạ định nghĩa';
+$string['localstorenotification'] = 'Bộ đệm này có thể được ánh xạ an toàn tới một cửa hàng cục bộ cho mỗi máy chủ web';
+$string['locking_help'] = 'Khoá là một cơ chế hạn chế quyền truy cập vào dữ liệu được lưu trong bộ nhớ đệm ở một quy trình tại một thời điểm để ngăn dữ liệu bị ghi đè. Phương pháp khoá xác định cách lấy và kiểm tra khoá.';
+$string['privacy:metadata:cachestore'] = 'Hệ thống con Cache lưu trữ dữ liệu tạm thời thay mặt cho các phần khác của Moodle. Dữ liệu này không dễ dàng xác định được và tồn tại rất ngắn. Nó phục vụ như một bộ đệm dữ liệu được lưu trữ ở nơi khác trong Moodle và do đó đã được xử lý bởi các thành phần Moodle đó.';
+$string['purgexdefinitionsuccess'] = 'Đã xoá thành công bộ đệm "{$a->name}" ({$a->component}/{$a->area}).';
+$string['sharedstorenotification'] = 'Bộ đệm này phải được ánh xạ tới một cửa hàng được chia sẻ cho tất cả các máy chủ web';
+$string['updatedefinitionmapping'] = 'Chỉnh sửa ánh xạ định nghĩa';
+$string['updatedefinitionsharing'] = 'Chỉnh sửa chia sẻ định nghĩa';
+$string['usage_items'] = 'Mặt hàng';
+$string['usage_mean'] = 'Kích thước mục trung bình';
+$string['usage_realtotal'] = 'Cách sử dụng thực tế (nếu biết)';
+$string['usage_samples'] = 'Các mục được lấy mẫu trên mỗi bộ đệm';
+$string['usage_sd'] = 'tiêu chuẩn. dev.';
+$string['usage_total'] = 'Tổng số ước tính';
+$string['usage_totalmargin'] = 'Biên độ lỗi (95%)';

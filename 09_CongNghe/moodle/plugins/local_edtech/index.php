@@ -26,6 +26,12 @@ require_once(__DIR__ . '/../../config.php');
 $auth = optional_param('auth', '', PARAM_ALPHA);
 $view = optional_param('view', 0, PARAM_BOOL);
 $errorcode = optional_param('errorcode', 0, PARAM_INT);
+// Đăng nhập Google bị từ chối: Moodle để lý do trong phiên (vd. email đã có tài khoản chưa xác nhận); hiện ra thay vì im lặng.
+$oautherror = '';
+if (!empty($SESSION->loginerrormsg)) {
+    $oautherror = clean_param(strip_tags((string) $SESSION->loginerrormsg), PARAM_TEXT);
+    unset($SESSION->loginerrormsg);
+}
 $loggedin = isloggedin() && !isguestuser();
 
 if ($loggedin && !$view) {
@@ -40,7 +46,7 @@ $flash = $SESSION->edtech_signup ?? null;
 unset($SESSION->edtech_signup);
 $errors = $flash['errors'] ?? [];
 $old = $flash['old'] ?? [];
-$open = $auth === 'signup' || $flash ? 'signup' : ($auth === 'login' || $errorcode ? 'login' : '');
+$open = $auth === 'signup' || $flash ? 'signup' : ($auth === 'login' || $errorcode || $oautherror ? 'login' : '');
 
 $idps = authflow::identity_providers();
 $data = [
@@ -55,7 +61,7 @@ $data = [
     'logintoken' => \core\session\manager::get_login_token(),
     'sesskey' => sesskey(),
     'stamp' => authflow::form_stamp(),
-    'loginerror' => authflow::login_error($errorcode),
+    'loginerror' => $oautherror !== '' ? $oautherror : authflow::login_error($errorcode),
     'lastusername' => s(get_moodle_cookie()),
     'errors' => $errors,
     'formerror' => $errors['form'] ?? '',

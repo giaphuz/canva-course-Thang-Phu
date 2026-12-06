@@ -182,13 +182,16 @@ class dashboard {
             if ($code === '' && (int) $section->section === 0) {
                 $code = 'Khởi động';
             }
+            $ms = modstyle::resolve((int) $section->id, $tones[$mi % count($tones)]);
             $percent = $mtotal ? (int) round(100 * $mdone / $mtotal) : 0;
             $current = (bool) array_filter($items, fn($i) => !empty($i['current']));
             $modules[] = [
                 'num' => $section->section,
                 'code' => $code,
                 'title' => $title,
-                'tone' => $tones[$mi % count($tones)],
+                'tone' => $ms['tone'],
+                'style' => $ms['style'],
+                'sectionid' => (int) $section->id,
                 'done' => $mdone,
                 'total' => $mtotal,
                 'percent' => $percent,
@@ -301,6 +304,7 @@ class dashboard {
             'hasrank' => $hero['rank'] > 0,
             'modules' => $modules,
             'hasmodules' => !empty($modules),
+            'customizeurl' => (new \moodle_url('/local/edtech/customize.php'))->out(false),
             'upcoming' => $upcoming,
             'hasupcoming' => !empty($upcoming),
             'week' => $week,

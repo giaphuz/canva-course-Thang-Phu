@@ -50,12 +50,12 @@
         <section class="ea-sec" aria-labelledby="ea-h-mod">
             <header class="ea-sec__head">
                 <h2 id="ea-h-mod">Lộ trình của bạn</h2>
-                <a class="ea-link" href="{{pathurl}}">Xem tất cả</a>
+                <a class="ea-link" href="{{pathurl}}">Xem tất cả</a>{{#canedit}} <a class="ea-link" href="{{customizeurl}}">Tuỳ biến màu</a>{{/canedit}}
             </header>
             {{#hasmodules}}
             <div class="ea-cards">
                 {{#modules}}
-                <a class="ea-card ea-tone-{{tone}} {{#locked}}is-locked{{/locked}} {{#current}}is-current{{/current}}" href="{{pathurl}}#mod-{{num}}">
+                <a class="ea-card ea-tone-{{tone}} {{#locked}}is-locked{{/locked}} {{#current}}is-current{{/current}}" style="{{style}}" href="{{pathurl}}#mod-{{num}}">
                     {{#code}}<span class="ea-card__code">{{code}}</span>{{/code}}
                     <strong class="ea-card__title">{{title}}</strong>
                     <span class="ea-card__meta">{{#locked}}Sắp mở{{/locked}}{{^locked}}{{#hasprogress}}{{done}}/{{total}} hoạt động{{/hasprogress}}{{^hasprogress}}{{itemcount}} tài liệu{{/hasprogress}}{{/locked}}</span>
@@ -101,7 +101,7 @@
         </header>
 
         {{#modules}}
-        <details class="ea-mod ea-tone-{{tone}} {{#locked}}is-locked{{/locked}}" id="mod-{{num}}" {{#open}}open{{/open}}>
+        <details class="ea-mod ea-tone-{{tone}} {{#locked}}is-locked{{/locked}}" style="{{style}}" id="mod-{{num}}" {{#open}}open{{/open}}>
             <summary class="ea-mod__head">
                 <span class="ea-ring" role="img" aria-label="Hoàn thành {{percent}}%">
                     <svg viewBox="0 0 52 52" aria-hidden="true"><circle class="ea-ring__bg" cx="26" cy="26" r="22"/><circle class="ea-ring__fg" cx="26" cy="26" r="22" stroke-dasharray="138.23" stroke-dashoffset="{{ring}}"/></svg>

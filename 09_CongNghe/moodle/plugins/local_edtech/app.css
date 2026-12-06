@@ -394,6 +394,7 @@ body.edtech-app-page .edtech-footer {
 [data-bs-theme="dark"] .ea-tone-pink,
 [data-bs-theme="dark"] .ea-tone-violet,
 [data-bs-theme="dark"] .ea-tone-orange,
+[data-bs-theme="dark"] .ea-tone-custom,
 [data-bs-theme="dark"] .ea-tone-green {
     --tint: color-mix(in srgb, var(--t1) 28%, #17164f);
     --fg: color-mix(in srgb, var(--t2) 90%, #fff);

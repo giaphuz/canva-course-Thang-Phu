@@ -113,6 +113,10 @@ class hook_callbacks {
             // Trang chủ và trang khoá chỉ chuyển khi chưa vào chế độ xem kiểu Moodle gốc.
             $classic = !empty($SESSION->edtech_classic);
             $student = $pagetype === 'my-index' && util::is_student((int) $USER->id);
+            // Giáo viên và quản trị viên: "Bảng điều khiển" gốc trống (chưa ghi danh khoá nào), đưa thẳng về trang Quản lý.
+            if ($pagetype === 'my-index' && !$student && !$classic && has_capability('moodle/course:update', \context_course::instance(util::courseid()))) {
+                redirect(new \moodle_url('/local/edtech/manage.php'));
+            }
             if ($student || (!$classic && ($pagetype === 'site-index' || $coursehome))) {
                 redirect(new \moodle_url('/local/edtech/home.php'));
             }
@@ -131,6 +135,15 @@ class hook_callbacks {
             if ($pagecm && $pagecm->modname === 'interactivevideo') {
                 $PAGE->requires->js(new \moodle_url('/local/edtech/video.js', ['v' => @filemtime(__DIR__ . '/../video.js')]));
             }
+        }
+        if (!self::use_skin()) {
+            // Các trang còn lại (quản trị, biên soạn, điểm, báo cáo...): phủ màu, phông, nút, biểu mẫu Edtech, không đổi bố cục.
+            $PAGE->add_body_class('edtech-admin');
+            $cid0 = util::courseid();
+            if (isloggedin() && !isguestuser() && $cid0 && has_capability('moodle/course:update', \context_course::instance($cid0))) {
+                $PAGE->add_body_class('edtech-staff');
+            }
+            $PAGE->requires->css(new \moodle_url('/local/edtech/admin.css', ['v' => @filemtime(__DIR__ . '/../admin.css')]));
         }
         if (!isloggedin() || isguestuser() || is_siteadmin() || \core\session\manager::is_loggedinas()) {
             return;
@@ -271,7 +284,16 @@ class hook_callbacks {
     /** Đầu thân trang: thanh bên (máy tính), thanh tab dưới (điện thoại) và nút quay lại. */
     public static function before_standard_top_of_body_html_generation(\core\hook\output\before_standard_top_of_body_html_generation $hook): void {
         global $PAGE, $USER, $OUTPUT;
-        if (self::skip() || !self::use_skin()) {
+        if (self::skip()) {
+            return;
+        }
+        if (!self::use_skin()) {
+            // Trang quản lý: thanh nhỏ quay về Trung tâm quản lý (thay cho các tab phụ của Moodle).
+            $cid0 = util::courseid();
+            if (isloggedin() && !isguestuser() && $cid0 && has_capability('moodle/course:update', \context_course::instance($cid0))
+                    && strpos((string) $PAGE->url->get_path(false), '/local/edtech/manage.php') === false) {
+                $hook->add_html('<a class="edt-back" href="' . (new \moodle_url('/local/edtech/manage.php'))->out(false) . '">&larr; Quản lý</a>');
+            }
             return;
         }
         try {
@@ -325,6 +347,36 @@ class hook_callbacks {
         }
     }
 
+    /** Màu chủ đạo do giáo viên chọn ở trang Tuỳ biến (chỉ bản sáng). */
+    protected static function brand_css(): string {
+        $c = (string) get_config('local_edtech', 'brandcolor');
+        if (!preg_match('/^#[0-9a-f]{6}$/i', $c)) {
+            return '';
+        }
+        return '<style>html:not([data-bs-theme="dark"]) body,html:not([data-bs-theme="dark"]) body.edtech-skin{--a-blue:' . $c . '}'
+            . 'html:not([data-bs-theme="dark"]) body.edtech-skin .btn-primary{background-color:' . $c . ';border-color:' . $c . '}</style>';
+    }
+
+    /** Thêm mục "Quản lý" lên đầu thanh trên cho giáo viên và quản trị viên: một cửa vào mọi việc hay làm. */
+    public static function primary_extend(\core\hook\navigation\primary_extend $hook): void {
+        global $USER;
+        if (!isloggedin() || isguestuser()) {
+            return;
+        }
+        $cid = util::courseid();
+        if (!$cid || !has_capability('moodle/course:update', \context_course::instance($cid))) {
+            return;
+        }
+        foreach (['myhome', 'home', 'siteadminnode', 'courses'] as $k) {
+            $n = $hook->get_primaryview()->find($k, null);
+            if ($n) {
+                $n->remove();
+            }
+        }
+        $hook->get_primaryview()->add('Quản lý', new \moodle_url('/local/edtech/manage.php'),
+            \navigation_node::TYPE_CUSTOM, null, 'edtechmanage', new \pix_icon('i/settings', ''));
+    }
+
     /** Phông Nunito (phông duy nhất của khoá, giống trang landing), màu thanh trình duyệt và logo thanh trên. */
     public static function before_standard_head_html_generation(\core\hook\output\before_standard_head_html_generation $hook): void {
         if (during_initial_install()) {
@@ -337,6 +389,7 @@ class hook_callbacks {
             // Logo CLB thay chữ tên site ở thanh trên (URL theo wwwroot nên đổi tên miền vẫn chạy).
             . '<style>.navbar .navbar-brand{display:block;width:96px;height:44px;margin-right:12px;font-size:0;color:transparent;'
             . 'background:url("' . (new \moodle_url('/local/edtech/pix/logo-full.png'))->out(false) . '") left center/contain no-repeat}</style>'
+            . self::brand_css()
             . self::subpath_fixer());
     }
 

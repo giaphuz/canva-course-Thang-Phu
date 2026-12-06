@@ -46,6 +46,12 @@ function local_edtech_extend_navigation_course($navigation, $course, $context) {
     }
     $navigation->add('Bảng xếp hạng', new moodle_url('/local/edtech/leaderboard.php'), navigation_node::TYPE_CUSTOM, null, 'edtechboard',
         new pix_icon('i/report', ''));
+    if (has_capability('moodle/course:update', $context)) {
+        $navigation->add('Quản lý', new moodle_url('/local/edtech/manage.php'), navigation_node::TYPE_CUSTOM, null,
+            'edtechmanage2', new pix_icon('i/settings', ''));
+        $navigation->add('Tuỳ biến giao diện', new moodle_url('/local/edtech/customize.php'), navigation_node::TYPE_CUSTOM, null,
+            'edtechcustomize', new pix_icon('i/settings', ''));
+    }
     if (has_capability('local/edtech:viewallboards', $context)) {
         $navigation->add('Lời thoại video', new moodle_url('/local/edtech/transcripts.php'), navigation_node::TYPE_CUSTOM, null,
             'edtechtranscripts', new pix_icon('i/edit', ''));
