@@ -715,10 +715,12 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
         var ccOn = true;
         try { ccOn = localStorage.getItem('edtech-cc') !== '0'; } catch (e) { ccOn = true; }
         var ccBtns = [panel.querySelector('[data-action="edtech-cc"]')];
+        // Nút trong thanh điều khiển của video (cạnh tốc độ), cùng kiểu với các nút có sẵn; còn hiện khi toàn màn hình.
         var ccFloat = document.createElement('button');
-        ccFloat.type = 'button'; ccFloat.className = 'edtech-cc-float'; ccFloat.setAttribute('data-action', 'edtech-cc');
-        ccFloat.title = 'Bật/tắt phụ đề';
-        ccFloat.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm-8 7H9.5v-.5h-2v3h2V13H11v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1Zm7 0h-1.5v-.5h-2v3h2V13H18v1a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1Z"/></svg><span>Phụ đề</span>';
+        ccFloat.type = 'button'; ccFloat.className = 'btn border-0 btn-sm btn-control text-white edtech-cc-ctl';
+        ccFloat.setAttribute('data-action', 'edtech-cc');
+        ccFloat.title = 'Phụ đề tiếng Việt';
+        ccFloat.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm-8 7H9.5v-.5h-2v3h2V13H11v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1Zm7 0h-1.5v-.5h-2v3h2V13H18v1a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1Z"/></svg>';
         ccBtns.push(ccFloat);
         var paintCC = function() {
             cc.hidden = !ccOn;
@@ -782,7 +784,21 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
             var host = video.parentElement;
             if (getComputedStyle(host).position === 'static') { host.style.position = 'relative'; }
             host.appendChild(cc);
-            host.appendChild(ccFloat);
+            var rate = document.getElementById('changerate');
+            if (rate && rate.parentElement) {
+                rate.parentElement.insertBefore(ccFloat, rate);
+            } else {
+                host.appendChild(ccFloat);
+                ccFloat.classList.add('is-loose');
+            }
+            // Cỡ chữ phụ đề theo bề rộng khung video (khung nhỏ hay toàn màn hình đều cân), không theo cửa sổ.
+            var fit = function() {
+                var w = video.getBoundingClientRect().width || host.getBoundingClientRect().width;
+                cc.style.fontSize = Math.max(13, Math.min(40, Math.round(w * 0.019))) + 'px';
+            };
+            fit();
+            if (window.ResizeObserver) { new ResizeObserver(fit).observe(video); } else { window.addEventListener('resize', fit); }
+            document.addEventListener('fullscreenchange', function() { setTimeout(fit, 150); });
             video.addEventListener('play', function() { if (!raf) { raf = requestAnimationFrame(loop); } });
             video.addEventListener('timeupdate', tick);
             video.addEventListener('seeked', tick);
