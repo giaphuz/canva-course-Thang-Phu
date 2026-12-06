@@ -1319,6 +1319,18 @@ a.edt-row__link:hover {
     font-weight: 800;
 }
 
+.edtech-lb__pts {
+    color: var(--edt-muted);
+    font-size: .8rem;
+    white-space: nowrap;
+}
+
+.edtech-lb__pts b {
+    color: var(--edt-ink);
+    font-size: .95rem;
+    font-weight: 800;
+}
+
 .edtech-lb--me {
     margin-top: 6px;
     padding-top: 6px;
@@ -4314,6 +4326,52 @@ a.edt-badge__link:hover {
 }
 .edt-lbp__stat b {
     color: var(--edt-ink);
+}
+.edt-lbp__path {
+    margin-left: 6px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--edt-teal-50);
+    color: var(--edt-teal-800);
+    font-size: .72rem;
+    font-weight: 700;
+    vertical-align: 1px;
+}
+.edt-lbp__rank--gold { color: #b8920f; }
+.edt-lbp__rank--silver { color: #7c8794; }
+.edt-lbp__rank--bronze { color: #a8662f; }
+.edt-lbp__note {
+    margin: 0 0 14px;
+    color: var(--edt-muted);
+    font-size: .9rem;
+}
+/* Điểm tháng này theo từng loại, ngay dưới thẻ "bạn đang ở đâu" */
+.edt-lbp__mine {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: -12px 0 22px;
+    padding: 0;
+    list-style: none;
+}
+.edt-lbp__mine li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px 4px 8px;
+    border: 2px solid var(--edt-line);
+    border-radius: 999px;
+    background: var(--edt-card);
+    color: var(--edt-muted);
+    font-size: .82rem;
+    font-weight: 700;
+}
+.edt-lbp__mine b {
+    color: var(--edt-ink);
+}
+.edt-lbp__mine .edt-i3d {
+    width: 20px;
+    height: 20px;
 }
 @media (max-width: 575.98px) {
     .edt-lbp__stat--more {

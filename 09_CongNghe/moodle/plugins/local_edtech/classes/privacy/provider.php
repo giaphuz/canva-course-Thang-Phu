@@ -26,7 +26,7 @@ class provider implements \core_privacy\local\metadata\provider {
      * @return collection
      */
     public static function get_metadata(collection $collection): collection {
-        foreach (['local_edtech_state', 'local_edtech_day', 'local_edtech_srs', 'local_edtech_stars', 'local_edtech_feedback',
+        foreach (['local_edtech_state', 'local_edtech_day', 'local_edtech_srs', 'local_edtech_stars', 'local_edtech_points', 'local_edtech_feedback',
                 'local_edtech_request'] as $table) {
             $collection->add_database_table($table, ['userid' => 'privacy:metadata:userid'], 'privacy:metadata:' . $table);
         }

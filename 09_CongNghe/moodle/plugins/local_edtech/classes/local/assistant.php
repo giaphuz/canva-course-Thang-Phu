@@ -127,7 +127,7 @@ class assistant {
         $st = state::get($user->id);
         $summary = state::summary($st);
         $due = srs::due_count($user->id);
-        $rank = $st->path ? leaderboard::rank_of($user->id, $st->path, $course->id) : 0;
+        $rank = leaderboard::rank_of($user->id, $course->id);
         $name = $user->firstname;
 
         $lines = [];
@@ -141,9 +141,9 @@ class assistant {
             $lines[] = ['pose' => 'cheer', 'pointer' => false,
                 'text' => "Xong hết phần đang mở rồi, <b>{$name}</b>! Ghé <b>Phòng tranh</b> khoe sản phẩm nhé."];
         }
-        if ($rank > 0 && $rank <= 3 && $summary['streak'] > 0) {
+        if ($rank > 0 && $rank <= 3) {
             $lines[] = ['pose' => 'cheer', 'pointer' => false,
-                'text' => "Bạn đang <b>hạng {$rank}</b>. Giữ chuỗi nhé!"];
+                'text' => "Bạn đang <b>hạng {$rank}</b> bảng tháng này. Học đều để giữ chỗ nhé!"];
         }
         if ($due > 0) {
             $lines[] = ['pose' => 'magnifier', 'pointer' => false,

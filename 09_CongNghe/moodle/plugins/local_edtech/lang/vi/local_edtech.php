@@ -33,6 +33,7 @@ $string['privacy:metadata:local_edtech_state'] = 'Lộ trình, chuỗi ngày h�
 $string['privacy:metadata:local_edtech_day'] = 'Số giây học mỗi ngày để tính chuỗi.';
 $string['privacy:metadata:local_edtech_srs'] = 'Lịch ôn tập của từng câu hỏi.';
 $string['privacy:metadata:local_edtech_stars'] = 'Sổ cộng/trừ sao.';
+$string['privacy:metadata:local_edtech_points'] = 'Sổ điểm bảng xếp hạng tháng.';
 $string['privacy:metadata:local_edtech_feedback'] = 'Thư góp ý người dùng gửi.';
 $string['privacy:metadata:local_edtech_request'] = 'Đơn xin vào khoá: khoá, nguồn biết khoá, ghi chú, trạng thái duyệt.';
 $string['privacy:metadata:userid'] = 'Mã người dùng';

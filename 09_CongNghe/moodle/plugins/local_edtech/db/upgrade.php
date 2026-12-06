@@ -95,5 +95,24 @@ function xmldb_local_edtech_upgrade($oldversion) {
         }
         upgrade_plugin_savepoint(true, 2026120514, 'local', 'edtech');
     }
+
+    if ($oldversion < 2026120600) {
+        // Sổ điểm cho bảng xếp hạng tháng (một bảng chung thay cho bảng theo lộ trình).
+        $table = new xmldb_table('local_edtech_points');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+        $table->add_field('userid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('reason', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('refid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('points', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_index('userreasonref', XMLDB_INDEX_UNIQUE, ['userid', 'reason', 'refid']);
+        $table->add_index('timecreated', XMLDB_INDEX_NOTUNIQUE, ['timecreated']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+        \local_edtech\local\points::backfill();
+        upgrade_plugin_savepoint(true, 2026120600, 'local', 'edtech');
+    }
     return true;
 }
