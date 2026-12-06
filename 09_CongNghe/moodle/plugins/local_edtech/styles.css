@@ -1811,6 +1811,93 @@ html.edtech-tx-open #page {
     box-shadow: inset 3px 0 0 var(--edt-teal);
 }
 
+/* Tô sáng từng chữ (câu đang đọc): chữ chưa đọc nhạt, chữ đã đọc rõ, chữ đang đọc có nền teal nhẹ. */
+.edtech-tx__list button.is-now .edtech-tx__w {
+    opacity: .55;
+    transition: opacity .12s ease;
+}
+.edtech-tx__list button.is-now .edtech-tx__w.is-said {
+    opacity: 1;
+}
+.edtech-tx__w.is-word {
+    border-radius: 4px;
+    background: rgba(0, 196, 204, .22);
+    box-shadow: 0 0 0 2px rgba(0, 196, 204, .22);
+}
+
+.edtech-cc-btn {
+    margin-left: auto;
+    padding: 3px 10px;
+    border: 1.5px solid var(--edt-line);
+    border-radius: 999px;
+    background: var(--edt-card);
+    color: var(--edt-ink-2);
+    font-size: .75rem;
+    font-weight: 800;
+}
+.edtech-cc-btn.is-on {
+    border-color: var(--edt-teal);
+    background: var(--edt-teal-50);
+    color: var(--edt-teal-800);
+}
+
+/* Phụ đề tiếng Việt đè lên video: sát cạnh dưới khung video, cách thanh thời gian một chút; cỡ chữ do JS đặt theo bề rộng video. */
+.edtech-cc {
+    position: absolute;
+    right: 8%;
+    bottom: 1.6%;
+    left: 8%;
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    font-size: 18px;
+    pointer-events: none;
+}
+.edtech-cc[hidden] {
+    display: none;
+}
+.edtech-cc__line {
+    max-width: 100%;
+    padding: .2em .55em .25em;
+    border-radius: .35em;
+    background: rgba(10, 10, 30, .68);
+    color: #fff;
+    font-size: 1em;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+}
+.edtech-cc__line .edtech-tx__w.is-word {
+    background: transparent;
+    box-shadow: none;
+    color: #7fe9ee;
+}
+/* Nút Phụ đề trong thanh điều khiển video: mờ khi tắt, sáng teal khi bật. */
+.edtech-cc-ctl {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 6px;
+    opacity: .6;
+}
+.edtech-cc-ctl.is-on {
+    color: #7fe9ee !important;
+    opacity: 1;
+}
+.edtech-cc-ctl.is-loose {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 6;
+    border-radius: 8px;
+    background: rgba(10, 10, 30, .55);
+}
+
+/* Ẩn chấm vị trí câu hỏi trên thanh thời gian (không lộ trước lúc câu hỏi hiện); mục lục chương vẫn giữ. */
+li.contentbank.annotation.li-draggable {
+    display: none !important;
+}
+
 .edtech-tx__time {
     padding-top: 2px;
     color: var(--edt-teal-800);

@@ -666,14 +666,21 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
         var cues = [];
         try { cues = JSON.parse(data.textContent); } catch (e) { return; }
         if (!cues.length) { return; }
+        var textOf = function(c) {
+            if (!c.w) { return '<span class="edtech-tx__text">' + esc(c.t) + '</span>'; }
+            return '<span class="edtech-tx__text">' + c.w.map(function(w, j) {
+                return '<span class="edtech-tx__w" data-j="' + j + '">' + esc(w[1]) + '</span>';
+            }).join(' ') + '</span>';
+        };
         var panel = document.createElement('aside');
         panel.className = 'edtech-tx';
         panel.setAttribute('aria-label', 'Lời thoại video');
         panel.innerHTML = '<header class="edtech-tx__head"><h2>Lời thoại</h2>'
+            + '<button type="button" class="edtech-cc-btn" data-action="edtech-cc" aria-pressed="false" title="Bật/tắt phụ đề trên video">Phụ đề</button>'
             + '<button type="button" class="edtech-x" data-action="edtech-tx-toggle" aria-label="Ẩn lời thoại"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"/></svg></button></header>'
             + '<label class="edtech-tx__search"><span class="visually-hidden">Tìm trong lời thoại</span><input type="search" placeholder="Tìm trong lời thoại…"></label>'
             + '<ol class="edtech-tx__list">' + cues.map(function(c, i) {
-                return '<li><button type="button" data-i="' + i + '" data-t="' + c.s + '"><span class="edtech-tx__time">' + fmt(c.s) + '</span><span class="edtech-tx__text">' + esc(c.t) + '</span></button></li>';
+                return '<li><button type="button" data-i="' + i + '" data-t="' + c.s + '"><span class="edtech-tx__time">' + fmt(c.s) + '</span>' + textOf(c) + '</button></li>';
             }).join('') + '</ol>'
             + '<p class="edtech-note">Bấm một câu để tua tới đoạn đó.</p>';
         document.body.appendChild(panel);
@@ -700,24 +707,102 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
             var q = e.target.value.trim().toLowerCase();
             items.forEach(function(b, i) { b.parentNode.hidden = q && cues[i].t.toLowerCase().indexOf(q) === -1; });
         });
-        var video = null, current = -1, tries = 0;
+
+        // Phụ đề trên video: một lớp chữ đặt đè lên khung video, bật/tắt bằng nút "Phụ đề" (nhớ lựa chọn trên máy).
+        var cc = document.createElement('div');
+        cc.className = 'edtech-cc';
+        cc.setAttribute('aria-hidden', 'true');
+        var ccOn = true;
+        try { ccOn = localStorage.getItem('edtech-cc') !== '0'; } catch (e) { ccOn = true; }
+        var ccBtns = [panel.querySelector('[data-action="edtech-cc"]')];
+        // Nút trong thanh điều khiển của video (cạnh tốc độ), cùng kiểu với các nút có sẵn; còn hiện khi toàn màn hình.
+        var ccFloat = document.createElement('button');
+        ccFloat.type = 'button'; ccFloat.className = 'btn border-0 btn-sm btn-control text-white edtech-cc-ctl';
+        ccFloat.setAttribute('data-action', 'edtech-cc');
+        ccFloat.title = 'Phụ đề tiếng Việt';
+        ccFloat.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm-8 7H9.5v-.5h-2v3h2V13H11v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1Zm7 0h-1.5v-.5h-2v3h2V13H18v1a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1Z"/></svg>';
+        ccBtns.push(ccFloat);
+        var paintCC = function() {
+            cc.hidden = !ccOn;
+            ccBtns.forEach(function(b) {
+                b.setAttribute('aria-pressed', ccOn ? 'true' : 'false');
+                b.setAttribute('aria-label', ccOn ? 'Tắt phụ đề tiếng Việt' : 'Bật phụ đề tiếng Việt');
+                b.classList.toggle('is-on', ccOn);
+            });
+        };
+        ccBtns.forEach(function(b) {
+            b.addEventListener('click', function() {
+                ccOn = !ccOn;
+                try { localStorage.setItem('edtech-cc', ccOn ? '1' : '0'); } catch (e) { /* trình duyệt chặn */ }
+                paintCC();
+            });
+        });
+        paintCC();
+
+        var video = null, current = -1, word = -1, tries = 0, raf = 0;
+        var tick = function() {
+            var t = video.currentTime, i = -1;
+            for (var k = 0; k < cues.length; k++) { if (t >= cues[k].s && t < cues[k].e) { i = k; break; } }
+            if (i !== current) {
+                if (current >= 0 && items[current]) {
+                    items[current].classList.remove('is-now');
+                    $$('.edtech-tx__w', items[current]).forEach(function(w) { w.classList.remove('is-said', 'is-word'); });
+                }
+                current = i; word = -1;
+                cc.innerHTML = i >= 0 ? '<span class="edtech-cc__line">' + textOf(cues[i]) + '</span>' : '';
+                if (i >= 0 && items[i]) {
+                    items[i].classList.add('is-now');
+                    if (Date.now() - userScroll > 4000) {
+                        var off = items[i].getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+                        list.scrollTo({top: off - list.clientHeight / 3, behavior: reduce ? 'auto' : 'smooth'});
+                    }
+                }
+            }
+            var c = cues[current];
+            if (c && c.w) {
+                var j = -1;
+                for (var m = 0; m < c.w.length; m++) { if (t >= c.w[m][0]) { j = m; } else { break; } }
+                if (j !== word) {
+                    word = j;
+                    [items[current], cc].forEach(function(box) {
+                        $$('.edtech-tx__w', box).forEach(function(w, n) {
+                            w.classList.toggle('is-said', n <= j);
+                            w.classList.toggle('is-word', n === j);
+                        });
+                    });
+                }
+            }
+        };
+        var loop = function() {
+            tick();
+            raf = video && !video.paused ? requestAnimationFrame(loop) : 0;
+        };
         var find = function() {
             video = $('video');
             if (!video && tries++ < 60) { setTimeout(find, 500); return; }
             if (!video) { return; }
-            video.addEventListener('timeupdate', function() {
-                var t = video.currentTime, i = -1;
-                for (var k = 0; k < cues.length; k++) { if (t >= cues[k].s && t < cues[k].e) { i = k; break; } }
-                if (i === current) { return; }
-                if (current >= 0 && items[current]) { items[current].classList.remove('is-now'); }
-                current = i;
-                if (i >= 0 && items[i]) {
-                    items[i].classList.add('is-now');
-                    if (Date.now() - userScroll > 4000) {
-                        list.scrollTo({top: items[i].offsetTop - list.clientHeight / 3, behavior: reduce ? 'auto' : 'smooth'});
-                    }
-                }
-            });
+            var host = video.parentElement;
+            if (getComputedStyle(host).position === 'static') { host.style.position = 'relative'; }
+            host.appendChild(cc);
+            var rate = document.getElementById('changerate');
+            if (rate && rate.parentElement) {
+                rate.parentElement.insertBefore(ccFloat, rate);
+            } else {
+                host.appendChild(ccFloat);
+                ccFloat.classList.add('is-loose');
+            }
+            // Cỡ chữ phụ đề theo bề rộng khung video (khung nhỏ hay toàn màn hình đều cân), không theo cửa sổ.
+            var fit = function() {
+                var w = video.getBoundingClientRect().width || host.getBoundingClientRect().width;
+                cc.style.fontSize = Math.max(11, Math.min(34, Math.round(w * 0.0162))) + 'px';
+            };
+            fit();
+            if (window.ResizeObserver) { new ResizeObserver(fit).observe(video); } else { window.addEventListener('resize', fit); }
+            document.addEventListener('fullscreenchange', function() { setTimeout(fit, 150); });
+            video.addEventListener('play', function() { if (!raf) { raf = requestAnimationFrame(loop); } });
+            video.addEventListener('timeupdate', tick);
+            video.addEventListener('seeked', tick);
+            tick();
         };
         find();
         list.addEventListener('click', function(e) {

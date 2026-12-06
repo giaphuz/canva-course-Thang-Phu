@@ -14,7 +14,8 @@
 //  4. Module 1–3 và thử thách: hiện tên bài, khoá bằng ngày mở (bản demo).
 //  5. Huy hiệu: sao bạc mỗi bài, vàng mỗi module. Nhóm theo lộ trình. Khối cột phải.
 //
-// Sau đó chạy cau_hoi_video_on_tap.php để câu hỏi trong video vào được Ôn tập nhanh.
+// Sau đó chạy cau_hoi_video_on_tap.php để câu hỏi trong video vào được Ôn tập nhanh, rồi video_bai.php 01 để thay
+// video DEMO bài 0.1 bằng video thật (mục lục, câu hỏi, lời thoại theo bài soạn).
 //
 // Bản sao lưu trước khi chạy: 07_SaoLuu/Moodle/*.mbz
 
@@ -147,42 +148,7 @@ function set_completion(int $cmid, array $fields): void {
     $DB->update_record('course_modules', (object) (['id' => $cmid, 'completion' => COMPLETION_TRACKING_AUTOMATIC] + $fields));
 }
 
-/** Gói H5P chỉ chứa nội dung (thư viện đã cài trên site). */
-function make_h5p(string $out, string $title, string $lib, int $maj, int $min, array $params): string {
-    $zip = new ZipArchive();
-    $zip->open($out, ZipArchive::CREATE | ZipArchive::OVERWRITE);
-    $zip->addFromString('h5p.json', json_encode([
-        'title' => $title, 'language' => 'vi', 'mainLibrary' => $lib, 'embedTypes' => ['iframe'], 'license' => 'U',
-        'defaultLanguage' => 'vi', 'preloadedDependencies' => [['machineName' => $lib, 'majorVersion' => $maj, 'minorVersion' => $min]],
-    ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
-    $zip->addFromString('content/content.json', json_encode($params, JSON_UNESCAPED_UNICODE));
-    $zip->close();
-    return $out;
-}
-
-/** Câu hỏi trắc nghiệm H5P (MultiChoice). $answers = [[text, correct, feedback], ...] */
-function mc_params(string $question, array $answers): array {
-    return [
-        'media' => ['disableImageZooming' => false],
-        'question' => '<p>' . s($question) . '</p>',
-        'answers' => array_map(fn($a) => [
-            'correct' => (bool) $a[1], 'text' => '<div>' . s($a[0]) . '</div>',
-            'tipsAndFeedback' => ['tip' => '', 'chosenFeedback' => !empty($a[2]) ? '<div>' . s($a[2]) . '</div>' : '', 'notChosenFeedback' => ''],
-        ], $answers),
-        'overallFeedback' => [['from' => 0, 'to' => 100]],
-        'behaviour' => ['enableRetry' => true, 'enableSolutionsButton' => true, 'enableCheckButton' => true, 'type' => 'auto',
-            'singlePoint' => false, 'randomAnswers' => true, 'showSolutionsRequiresInput' => true, 'confirmCheckDialog' => false,
-            'confirmRetryDialog' => false, 'autoCheck' => false, 'passPercentage' => 100, 'showScorePoints' => true],
-        'UI' => ['checkAnswerButton' => 'Kiểm tra', 'submitAnswerButton' => 'Nộp', 'showSolutionButton' => 'Xem đáp án',
-            'tryAgainButton' => 'Thử lại', 'tipsLabel' => 'Gợi ý', 'scoreBarLabel' => 'Bạn được :num/:total điểm',
-            'tipAvailable' => 'Có gợi ý', 'feedbackAvailable' => 'Có nhận xét', 'readFeedback' => 'Đọc nhận xét',
-            'wrongAnswer' => 'Chưa đúng', 'correctAnswer' => 'Đúng', 'shouldCheck' => 'Nên chọn', 'shouldNotCheck' => 'Không nên chọn',
-            'noInput' => 'Chọn một đáp án trước khi kiểm tra nhé', 'a11yCheck' => 'Kiểm tra đáp án', 'a11yShowSolution' => 'Xem đáp án đúng',
-            'a11yRetry' => 'Làm lại câu này'],
-        'confirmCheck' => ['header' => 'Kết thúc?', 'body' => 'Bạn chắc chứ?', 'cancelLabel' => 'Huỷ', 'confirmLabel' => 'Kết thúc'],
-        'confirmRetry' => ['header' => 'Làm lại?', 'body' => 'Bạn chắc chứ?', 'cancelLabel' => 'Huỷ', 'confirmLabel' => 'Làm lại'],
-    ];
-}
+require_once(__DIR__ . '/h5p_mc.php'); // make_h5p(), mc_params()
 
 /** Đưa gói H5P vào ngân hàng nội dung của khoá (dùng lại nếu đã có cùng tên). */
 function contentbank_h5p(string $name, string $path): int {
