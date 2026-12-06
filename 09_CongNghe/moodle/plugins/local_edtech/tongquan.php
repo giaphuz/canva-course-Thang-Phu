@@ -261,8 +261,12 @@ function local_edtech_overview_catalog(): string {
             'reason' => $req && $st['state'] === 'rejected' ? (string) $req->reason : '',
             'canform' => $canform,
             'formlabel' => in_array($st['state'], ['pending', 'waitlist'], true) ? 'Sửa ghi chú'
-                : ($st['state'] === 'rejected' ? 'Gửi lại đơn' : ($full ? 'Vào danh sách chờ' : 'Gửi đơn vào khoá')),
+                : ($st['state'] === 'rejected' ? 'Gửi lại đơn' : ($full ? 'Vào danh sách chờ'
+                    : (($cfg->approvalmode ?? 'manual') === 'auto' ? 'Vào học ngay' : 'Gửi đơn vào khoá'))),
             'note' => $req && in_array($st['state'], ['pending', 'waitlist'], true) ? (string) $req->note : '',
+            'showcode' => ($cfg->approvalmode ?? 'manual') !== 'auto',
+            'code' => $req && in_array($st['state'], ['pending', 'waitlist'], true) ? (string) $req->code : '',
+            'codehint' => ($cfg->approvalmode ?? 'manual') === 'code' ? 'Có mã thì vào học ngay, không có thì chờ duyệt.' : 'Thầy cô hoặc CLB gửi mã thì nhập để được duyệt nhanh.',
             'sources' => array_map(fn($k, $v) => ['value' => $k, 'label' => $v,
                 'selected' => $req && in_array($st['state'], ['pending', 'waitlist'], true) && $req->source === $k],
                 array_keys(requests::SOURCES), requests::SOURCES),

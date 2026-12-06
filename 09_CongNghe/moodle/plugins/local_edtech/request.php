@@ -34,5 +34,6 @@ if ($action === 'cancel') {
 }
 
 $res = requests::submit((int) $USER->id, required_param('courseid', PARAM_INT),
-    optional_param('source', '', PARAM_ALPHA), optional_param('note', '', PARAM_TEXT));
+    optional_param('source', '', PARAM_ALPHA), optional_param('note', '', PARAM_TEXT), true,
+    optional_param('code', '', PARAM_TEXT));
 redirect($back, $res['message'], null, $res['ok'] ? \core\output\notification::NOTIFY_SUCCESS : \core\output\notification::NOTIFY_WARNING);

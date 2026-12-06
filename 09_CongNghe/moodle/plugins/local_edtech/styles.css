@@ -3252,7 +3252,7 @@ html[data-bs-theme="dark"] .edt-req__chip--ok { background: rgba(0, 196, 204, .1
 html[data-bs-theme="dark"] .edt-req__chip--no { background: rgba(255, 75, 75, .18); color: #ff9a9a; border-color: transparent; }
 html[data-bs-theme="dark"] .edt-req__chip--demo { background: rgba(255, 150, 0, .16); color: #ffb54d; border-color: transparent; }
 
-.edt-req__filters { display: grid; grid-template-columns: repeat(3, minmax(150px, 1fr)) minmax(200px, 2fr) auto; gap: 12px; align-items: end;
+.edt-req__filters { display: grid; grid-template-columns: repeat(4, minmax(130px, 1fr)) minmax(180px, 2fr) auto; gap: 12px; align-items: end;
     padding: 16px; border-radius: var(--edt-radius); background: var(--edt-card); border: 2px solid var(--edt-line); }
 .edt-req__filters label { display: grid; gap: 4px; margin: 0; }
 .edt-req__filters label > span, .edt-cfg__field > span { font-size: .8rem; font-weight: 800; color: var(--edt-muted); }
@@ -5235,3 +5235,22 @@ html[data-edtech-motion="reduce"] .edtech-review.is-due .edtech-review__sum > .e
         font-size: 1rem;
     }
 }
+
+/* ---------- Cài đặt nhận đơn: cách duyệt và mã lớp ---------- */
+.edt-cfg__modes { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+html body .edt-cfg__modes legend { float: none; width: auto; margin: 0 0 4px; font-size: .8rem; font-weight: 800; color: var(--edt-muted); }
+.edt-cfg__modes[disabled] .edt-cfg__check { cursor: not-allowed; opacity: .75; }
+.edt-cfg__check:has(input:checked) { box-shadow: inset 0 0 0 2px var(--edt-teal-600); }
+.edt-cfg__codes { max-width: 900px; margin-top: 28px; }
+.edt-cfg__codes h3 { margin: 0 0 6px; font-size: 1.15rem; font-weight: 900; }
+.edt-cfg__addcode { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-top: 14px; }
+.edt-cfg__addcode .edt-cfg__field { flex: 1 1 160px; }
+.edt-cfg__inline { display: inline-block; margin: 0 6px 0 0; }
+.edt-cfg__rowact { white-space: nowrap; }
+.edt-req__bycode { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0; padding: 12px 14px; border-radius: 12px; background: var(--edt-paper); }
+.edt-req__bycode span { flex: 1 1 240px; }
+.edt-req__bycode select { width: auto; min-width: 180px; }
+.edt-req__filters > label, .edt-req__filters select, .edt-req__filters input { min-width: 0; max-width: 100%; }
+.edt-req__bycode select { max-width: 100%; }
+.edt-req { min-width: 0; }
+.edt-req > * { min-width: 0; max-width: 100%; }

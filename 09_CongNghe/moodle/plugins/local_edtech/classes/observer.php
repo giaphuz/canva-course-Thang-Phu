@@ -80,8 +80,9 @@ class observer {
             global $SESSION;
             $source = (string) ($SESSION->edtech_presource ?? '');
             $note = (string) ($SESSION->edtech_prenote ?? '');
-            unset($SESSION->edtech_presource, $SESSION->edtech_prenote);
-            \local_edtech\local\requests::submit($userid, util::courseid(), $source, $note);
+            $code = (string) ($SESSION->edtech_precode ?? '');
+            unset($SESSION->edtech_presource, $SESSION->edtech_prenote, $SESSION->edtech_precode);
+            \local_edtech\local\requests::submit($userid, util::courseid(), $source, $note, true, $code);
         }
     }
 

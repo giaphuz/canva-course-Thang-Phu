@@ -70,6 +70,7 @@ $data = [
     'oldemail' => s($old['email'] ?? ''),
     'roleteacher' => ($old['role'] ?? '') === 'teacher',
     'oldnote' => s($old['note'] ?? ''),
+    'oldcode' => s($old['code'] ?? ''),
     'sources' => array_map(fn($k, $v) => ['value' => $k, 'label' => $v, 'selected' => ($old['source'] ?? '') === $k],
         array_keys(\local_edtech\local\requests::SOURCES), \local_edtech\local\requests::SOURCES),
     'idps' => $idps,
