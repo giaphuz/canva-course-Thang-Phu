@@ -12,6 +12,8 @@ const a = process.argv.slice(2);
 const WORK = path.resolve(a[0]), SHOTS = path.resolve(a[1]);
 const only = (a.includes("--only") ? a[a.indexOf("--only") + 1] : "").split(",").filter(Boolean);
 const force = a.includes("--force");
+const SPEED = cfg_speed();
+function cfg_speed() { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "video_muc2.json"), "utf8")).speed || 1; } catch { return 1; } }
 const cfg = JSON.parse(fs.readFileSync(path.join(HERE, "video_muc2.json"), "utf8"));
 const audioIdx = JSON.parse(fs.readFileSync(path.join(WORK, "audio.json"), "utf8"));
 // Mốc từng chữ của giọng đọc (video_muc2_kiemtra_giong.py ghi ra words/<mã>.json) để đổi hình đúng lúc người đọc nhắc tới.
@@ -24,7 +26,7 @@ function cueTime(id, phrase) {
   for (let i = 0; i + want.length <= words.length; i++) {
     let hit = 0;
     for (let k = 0; k < want.length; k++) if (words[i + k].n === want[k]) hit++;
-    if (hit >= Math.max(1, want.length - 1) && hit >= Math.ceil(want.length * 0.6)) return words[i].s;
+    if (hit >= Math.max(1, want.length - 1) && hit >= Math.ceil(want.length * 0.6)) return words[i].s / SPEED;
   }
   return null;
 }
@@ -88,7 +90,7 @@ async function cdp() {
     // 2. Từng cảnh
     for (const sc of scenes) {
       const sceneFile = path.join(WORK, "seg", `${sc.id}.mp4`);
-      const audioSec = sc.say ? audioIdx[sc.id].sec : 0;
+      const audioSec = sc.say ? audioIdx[sc.id].sec / SPEED : 0;
       const dur = sc.hold || (audioSec + 0.7);
       const wsum = sc.shots.reduce((s, x) => s + (x.w || 1), 0);
       // Mốc bắt đầu từng hình: theo "cue" (chữ được đọc) nếu tìm thấy, không thì chia theo trọng số "w".
@@ -124,7 +126,7 @@ async function cdp() {
       const vOnly = path.join(WORK, "seg", `${sc.id}_v.mp4`);
       ff(["-f", "concat", "-safe", "0", "-i", list, "-c", "copy", vOnly]);
       if (sc.say) {
-        ff(["-i", vOnly, "-i", path.join(WORK, "audio", `${sc.id}.mp3`), "-filter_complex", `[1:a]aresample=48000,loudnorm=I=-15.5:TP=-1.0:LRA=9,aresample=48000,apad[a]`, "-map", "0:v", "-map", "[a]",
+        ff(["-i", vOnly, "-i", path.join(WORK, "audio", `${sc.id}.mp3`), "-filter_complex", `[1:a]aresample=48000,atempo=${SPEED},loudnorm=I=-15.5:TP=-1.0:LRA=9,aresample=48000,apad[a]`, "-map", "0:v", "-map", "[a]",
           "-t", dur.toFixed(3), "-c:v", "copy", ...ENC_A, sceneFile]);
       } else {
         ff(["-i", vOnly, "-f", "lavfi", "-t", dur.toFixed(3), "-i", "anullsrc=r=48000:cl=stereo", "-map", "0:v", "-map", "1:a", "-t", dur.toFixed(3), "-c:v", "copy", ...ENC_A, sceneFile]);
@@ -133,6 +135,16 @@ async function cdp() {
       console.log("xong cảnh", sc.id, dur.toFixed(1) + "s", "| mốc hình:", starts.map(t => t.toFixed(1)).join(", "));
     }
 
+    // Mốc bắt đầu từng cảnh trong video hoàn chỉnh (dùng làm mục lục chương, câu hỏi và phụ đề).
+    const probe = f => parseFloat(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString().trim());
+    const starts = {}, gwords = []; let t0 = 0;
+    for (let i = 0; i < parts.length; i++) {
+      const id = i === 0 ? "MONTAGE" : path.basename(parts[i], ".mp4");
+      starts[id] = +t0.toFixed(2);
+      const wf = path.join(WORK, "words", id + ".json");
+      if (fs.existsSync(wf)) JSON.parse(fs.readFileSync(wf, "utf8")).forEach(w => gwords.push({ w: w.w, s: +(t0 + w.s / SPEED).toFixed(2), sc: id }));
+      t0 += probe(parts[i]);
+    }
     // 3. Ghép tất cả
     const all = path.join(WORK, "seg", "all.txt");
     fs.writeFileSync(all, parts.map(p => `file '${p.replace(/\\/g, "/")}'`).join("\n"));
@@ -141,6 +153,10 @@ async function cdp() {
     const out = path.join(outDir, only.length ? "xem_thu.mp4" : `${cfg.file.replace("MuC2", "V0").replace(/^M00_/, "")}_v1.mp4`);
     ff(["-f", "concat", "-safe", "0", "-i", all, "-c", "copy", "-movflags", "+faststart", out]);
     const dur = execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out]).toString().trim();
+    if (!only.length) {
+      fs.writeFileSync(out.replace(/\.mp4$/, ".json"), JSON.stringify({ duration: +(+dur).toFixed(2), scenes: starts }, null, 1));
+      fs.writeFileSync(path.join(WORK, "words_all.json"), JSON.stringify(gwords));
+    }
     console.log("Xong:", out, Math.round(+dur) + " giây");
   } catch (e) { console.error("LỖI:", e.message); process.exitCode = 1; }
   c.close();
