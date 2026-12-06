@@ -55,5 +55,10 @@ if ($guide) {
         \core_courseformat\formatactions::cm($courseid)->move_before((int) $mi->coursemodule, $next);
     }
 }
+// Khoá giống các bài khác: mở khi đã xong trang ② (video chỉ để xem thêm, không chặn mục ③).
+if ($guide) {
+    $DB->set_field('course_modules', 'availability', json_encode(['op' => '&',
+        'c' => [['type' => 'completion', 'cm' => (int) $guide->id, 'e' => 1]], 'showc' => [true]]), ['id' => (int) $mi->coursemodule]);
+}
 rebuild_course_cache($courseid, true);
 mtrace('Đã tạo hoạt động cm' . $mi->coursemodule . ' sau trang ②.');
