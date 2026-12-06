@@ -1811,6 +1811,97 @@ html.edtech-tx-open #page {
     box-shadow: inset 3px 0 0 var(--edt-teal);
 }
 
+/* Tô sáng từng chữ (câu đang đọc): chữ chưa đọc nhạt, chữ đã đọc rõ, chữ đang đọc có nền teal nhẹ. */
+.edtech-tx__list button.is-now .edtech-tx__w {
+    opacity: .55;
+    transition: opacity .12s ease;
+}
+.edtech-tx__list button.is-now .edtech-tx__w.is-said {
+    opacity: 1;
+}
+.edtech-tx__w.is-word {
+    border-radius: 4px;
+    background: rgba(0, 196, 204, .22);
+    box-shadow: 0 0 0 2px rgba(0, 196, 204, .22);
+}
+
+.edtech-cc-btn {
+    margin-left: auto;
+    padding: 3px 10px;
+    border: 1.5px solid var(--edt-line);
+    border-radius: 999px;
+    background: var(--edt-card);
+    color: var(--edt-ink-2);
+    font-size: .75rem;
+    font-weight: 800;
+}
+.edtech-cc-btn.is-on {
+    border-color: var(--edt-teal);
+    background: var(--edt-teal-50);
+    color: var(--edt-teal-800);
+}
+
+/* Phụ đề tiếng Việt đè lên video. */
+.edtech-cc {
+    position: absolute;
+    right: 6%;
+    bottom: 12%;
+    left: 6%;
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+.edtech-cc[hidden] {
+    display: none;
+}
+.edtech-cc__line:empty {
+    display: none;
+}
+.edtech-cc__line {
+    max-width: 920px;
+    padding: .25em .6em;
+    border-radius: 8px;
+    background: rgba(10, 10, 30, .72);
+    color: #fff;
+    font-size: clamp(14px, 2.1vw, 24px);
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+}
+.edtech-cc__line .edtech-tx__w.is-word {
+    background: transparent;
+    box-shadow: none;
+    color: #7fe9ee;
+}
+.edtech-cc-float {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(10, 10, 30, .55);
+    color: rgba(255, 255, 255, .75);
+    font-size: .75rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+.edtech-cc-float.is-on {
+    background: rgba(0, 196, 204, .9);
+    color: #062c2e;
+}
+@media (max-width: 575.98px) {
+    .edtech-cc-float span {
+        display: none;
+    }
+}
+
 .edtech-tx__time {
     padding-top: 2px;
     color: var(--edt-teal-800);
