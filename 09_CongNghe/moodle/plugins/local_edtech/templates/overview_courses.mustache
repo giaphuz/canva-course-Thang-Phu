@@ -52,7 +52,10 @@
                     </select></label>
                   <label><span>Ghi chú cho người duyệt <small>(không bắt buộc)</small></span>
                     <input type="text" name="note" class="form-control" maxlength="200" value="{{note}}" placeholder="Ví dụ: học sinh cô Lan, lớp 11A2"></label>
-                  <button class="edtech-btn edtech-btn--primary" type="submit">{{#haspending}}Lưu ghi chú{{/haspending}}{{^haspending}}Gửi đơn{{/haspending}}</button>
+                  {{#showcode}}<label><span>Mã lớp <small>(nếu có)</small></span>
+                    <input type="text" name="code" class="form-control" maxlength="40" autocomplete="off" value="{{code}}" placeholder="Ví dụ: COABC">
+                    <small>{{codehint}}</small></label>{{/showcode}}
+                  <button class="edtech-btn edtech-btn--primary" type="submit">{{#haspending}}Lưu ghi chú{{/haspending}}{{^haspending}}{{#showcode}}Gửi đơn{{/showcode}}{{^showcode}}Vào học ngay{{/showcode}}{{/haspending}}</button>
                 </form>
               </details>
               {{/canform}}

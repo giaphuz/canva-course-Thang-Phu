@@ -80,8 +80,9 @@ class observer {
             global $SESSION;
             $source = (string) ($SESSION->edtech_presource ?? '');
             $note = (string) ($SESSION->edtech_prenote ?? '');
-            unset($SESSION->edtech_presource, $SESSION->edtech_prenote);
-            \local_edtech\local\requests::submit($userid, util::courseid(), $source, $note);
+            $code = (string) ($SESSION->edtech_precode ?? '');
+            unset($SESSION->edtech_presource, $SESSION->edtech_prenote, $SESSION->edtech_precode);
+            \local_edtech\local\requests::submit($userid, util::courseid(), $source, $note, true, $code);
         }
     }
 
@@ -231,7 +232,7 @@ class observer {
         }
         // Hàm chạy ở cả lúc nộp và lúc chấm xong: lời nhắc làm lại chỉ gửi một lần, khi đã chấm đủ.
         if ($earned > 0) {
-            self::queue_toast($userid, "+{$earned} ⭐ từ " . format_string($quiz->name) . ($correct === $total ? ' · đúng hết, giỏi quá!' : ''));
+            self::queue_toast($userid, "+{$earned} sao từ " . format_string($quiz->name) . ($correct === $total ? ' · đúng hết, giỏi quá!' : ''));
         } else if ($retrypts > 0) {
             self::queue_toast($userid, "+{$retrypts} XP vì làm lại đúng câu từng sai. Sao chỉ tính ở lần làm đầu.");
         } else if (!$first && !$retryany && $graded && $event instanceof \mod_quiz\event\attempt_graded) {

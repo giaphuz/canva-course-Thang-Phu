@@ -173,7 +173,7 @@ function local_edtech_overview_status(): string {
     if ($byState['pending']) {
         $data = ['kind' => 'pending', 'step' => 3, 'title' => 'Đơn của bạn đang chờ giáo viên duyệt',
             'text' => 'Bạn chưa vào học được ngay: giáo viên hoặc ban quản trị của khoá sẽ xem đơn rồi duyệt. '
-                . 'Khi được duyệt, bạn nhận thông báo ở chuông 🔔 trên web và email gửi về <b>' . $mail . '</b>, rồi vào học luôn.',
+                . 'Khi được duyệt, bạn nhận thông báo ở chuông thông báo trên web và email gửi về <b>' . $mail . '</b>, rồi vào học luôn.',
             'frog' => util::frog_url('letter'), 'primarylabel' => 'Xem hoặc sửa đơn', 'primaryurl' => '#cac-khoa'];
     } else if ($byState['waitlist']) {
         $data = ['kind' => 'waitlist', 'step' => 3, 'title' => 'Khoá đã đủ chỗ, bạn đang ở danh sách chờ',
@@ -261,8 +261,12 @@ function local_edtech_overview_catalog(): string {
             'reason' => $req && $st['state'] === 'rejected' ? (string) $req->reason : '',
             'canform' => $canform,
             'formlabel' => in_array($st['state'], ['pending', 'waitlist'], true) ? 'Sửa ghi chú'
-                : ($st['state'] === 'rejected' ? 'Gửi lại đơn' : ($full ? 'Vào danh sách chờ' : 'Gửi đơn vào khoá')),
+                : ($st['state'] === 'rejected' ? 'Gửi lại đơn' : ($full ? 'Vào danh sách chờ'
+                    : (($cfg->approvalmode ?? 'manual') === 'auto' ? 'Vào học ngay' : 'Gửi đơn vào khoá'))),
             'note' => $req && in_array($st['state'], ['pending', 'waitlist'], true) ? (string) $req->note : '',
+            'showcode' => ($cfg->approvalmode ?? 'manual') !== 'auto',
+            'code' => $req && in_array($st['state'], ['pending', 'waitlist'], true) ? (string) $req->code : '',
+            'codehint' => ($cfg->approvalmode ?? 'manual') === 'code' ? 'Có mã thì vào học ngay, không có thì chờ duyệt.' : 'Thầy cô hoặc CLB gửi mã thì nhập để được duyệt nhanh.',
             'sources' => array_map(fn($k, $v) => ['value' => $k, 'label' => $v,
                 'selected' => $req && in_array($st['state'], ['pending', 'waitlist'], true) && $req->source === $k],
                 array_keys(requests::SOURCES), requests::SOURCES),

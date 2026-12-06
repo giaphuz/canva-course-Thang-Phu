@@ -156,5 +156,36 @@ function xmldb_local_edtech_upgrade($oldversion) {
             $DB->sql_like('text', '?'), ['Không giới hạn%']);
         upgrade_plugin_savepoint(true, 2026120605, 'local', 'edtech');
     }
+    if ($oldversion < 2026120606) {
+        // Cách duyệt đơn vào khoá: duyệt tay / tự duyệt / tự duyệt theo mã lớp; bảng mã lớp; cột mã trong đơn.
+        $table = new xmldb_table('local_edtech_coursecfg');
+        $field = new xmldb_field('approvalmode', XMLDB_TYPE_CHAR, '10', null, XMLDB_NOTNULL, null, 'manual', 'isdemo');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $table = new xmldb_table('local_edtech_request');
+        $field = new xmldb_field('code', XMLDB_TYPE_CHAR, '40', null, XMLDB_NOTNULL, null, '', 'note');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $field = new xmldb_field('auto', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0', 'decidedby');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $table = new xmldb_table('local_edtech_regcode');
+        if (!$dbman->table_exists($table)) {
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+            $table->add_field('courseid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('code', XMLDB_TYPE_CHAR, '40', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('label', XMLDB_TYPE_CHAR, '100', null, XMLDB_NOTNULL, null, '');
+            $table->add_field('maxuses', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+            $table->add_field('disabled', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0');
+            $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+            $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+            $table->add_index('coursecode', XMLDB_INDEX_UNIQUE, ['courseid', 'code']);
+            $dbman->create_table($table);
+        }
+        upgrade_plugin_savepoint(true, 2026120606, 'local', 'edtech');
+    }
     return true;
 }

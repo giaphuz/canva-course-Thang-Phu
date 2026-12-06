@@ -34,6 +34,7 @@ $filters = [
     'courseid' => optional_param('courseid', 0, PARAM_INT),
     'status' => optional_param('status', requests::PENDING, PARAM_INT),
     'source' => optional_param('source', '', PARAM_ALPHA),
+    'code' => requests::normalize_code(optional_param('code', '', PARAM_TEXT)),
     'q' => trim(optional_param('q', '', PARAM_TEXT)),
 ];
 if ($filters['courseid'] && !isset($courses[$filters['courseid']])) {
@@ -109,6 +110,21 @@ if ($action === 'approveall') {
         fn($r) => in_array((int) $r->status, [requests::PENDING, requests::WAITLIST], true)));
     $msg = local_edtech_requests_summary(requests::approve($ids, (int) $USER->id));
     redirect($baseurl, $msg, null, \core\output\notification::NOTIFY_SUCCESS);
+}
+
+if ($action === 'approvecode') {
+    // Duyệt cả loạt các đơn chờ có cùng mã lớp (ví dụ: học sinh cô ABC).
+    $reg = $DB->get_record('local_edtech_regcode', ['id' => required_param('codeid', PARAM_INT)]);
+    if (!$reg || !requests::can_approve((int) $reg->courseid)) {
+        redirect($baseurl, 'Không tìm thấy mã này trong các khoá của bạn.', null, \core\output\notification::NOTIFY_WARNING);
+    }
+    $found = requests::search(['courseid' => (int) $reg->courseid, 'code' => $reg->code, 'status' => -1], [(int) $reg->courseid]);
+    $ids = array_keys(array_filter($found, fn($r) => in_array((int) $r->status, [requests::PENDING, requests::WAITLIST], true)));
+    if (!$ids) {
+        redirect($baseurl, 'Mã ' . $reg->code . ' chưa có đơn nào đang chờ.', null, \core\output\notification::NOTIFY_INFO);
+    }
+    redirect($baseurl, 'Mã ' . $reg->code . ': ' . local_edtech_requests_summary(requests::approve($ids, (int) $USER->id)), null,
+        \core\output\notification::NOTIFY_SUCCESS);
 }
 
 if ($action === 'upload') {
@@ -257,6 +273,8 @@ foreach ($courses as $cid => $name) {
         . '<a class="edt-req__cname" href="' . $filterurl->out() . '">' . $name . '</a>'
         . ($cfg->isdemo ? '<span class="edt-req__chip edt-req__chip--demo">Khoá thử</span>' : '')
         . '<div class="edt-req__cmeta"><span class="edt-req__chip edt-req__chip--' . ($w === 'open' ? 'ok' : 'off') . '">' . $windowlabel[$w] . '</span>'
+        . '<span class="edt-req__chip edt-req__chip--' . (($cfg->approvalmode ?? 'manual') === 'manual' ? 'pending' : 'ok') . '">'
+        . requests::MODES[$cfg->approvalmode ?? 'manual'] . '</span>'
         . '<span>' . $seat . '</span>' . ($when ? '<span>' . implode(' ', $when) . '</span>' : '') . '</div>'
         . '<div class="edt-req__cfoot"><a href="' . $filterurl->out() . '"><b>' . $pending . '</b> đơn chờ</a>'
         . '<a href="' . (new moodle_url('/local/edtech/coursecfg.php', ['id' => $cid]))->out() . '">Cài đặt nhận đơn</a></div></div>';
@@ -264,6 +282,17 @@ foreach ($courses as $cid => $name) {
 echo '</div>';
 
 // Bộ lọc.
+$codeoptions = ['' => 'Mọi mã'];
+$codesbycourse = [];
+foreach ($filters['courseid'] ? [$filters['courseid'] => $courses[$filters['courseid']]] : $courses as $cid => $cname) {
+    foreach (requests::codes((int) $cid) as $c) {
+        $codesbycourse[] = $c;
+        $codeoptions[$c->code] = $c->code . ($c->label !== '' ? ' · ' . $c->label : '') . (count($courses) > 1 && !$filters['courseid'] ? ' (' . $cname . ')' : '');
+    }
+}
+if ($filters['code'] !== '' && !isset($codeoptions[$filters['code']])) {
+    $codeoptions[$filters['code']] = $filters['code'];
+}
 $sel = function(string $name, array $opts, $cur): string {
     $o = '';
     foreach ($opts as $k => $v) {
@@ -275,12 +304,28 @@ echo '<form method="get" action="' . (new moodle_url('/local/edtech/requests.php
     . '<label><span>Khoá</span>' . $sel('courseid', [0 => 'Mọi khoá của bạn'] + $courses, $filters['courseid']) . '</label>'
     . '<label><span>Trạng thái</span>' . $sel('status', $statusoptions, $filters['status']) . '</label>'
     . '<label><span>Biết khoá qua</span>' . $sel('source', $sourceoptions, $filters['source']) . '</label>'
+    . '<label><span>Mã lớp</span>' . $sel('code', $codeoptions, $filters['code']) . '</label>'
     . '<label class="edt-req__q"><span>Tìm tên, Gmail hoặc ghi chú</span><input type="search" name="q" class="form-control" value="'
     . s($filters['q']) . '" placeholder="Ví dụ: cô Lan"></label>'
     . '<button class="edtech-btn edtech-btn--primary" type="submit">Lọc</button></form>';
 
 $rows = requests::search($filters, $courseids);
 $open = array_filter($rows, fn($r) => in_array((int) $r->status, [requests::PENDING, requests::WAITLIST], true));
+
+// Duyệt hàng loạt theo mã lớp.
+$pendingcodes = array_filter($codesbycourse, fn($c) => $c->pending > 0);
+if ($pendingcodes) {
+    $opts = '';
+    foreach ($pendingcodes as $c) {
+        $opts .= '<option value="' . (int) $c->id . '">' . s($c->code . ($c->label !== '' ? ' · ' . $c->label : '') . ' (' . $c->pending . ' đơn chờ)') . '</option>';
+    }
+    echo '<form method="post" action="' . $baseurl->out(false) . '" class="edt-req__bycode" '
+        . 'onsubmit="return confirm(\'Duyệt tất cả đơn đang chờ của mã này?\')">'
+        . '<input type="hidden" name="sesskey" value="' . sesskey() . '"><input type="hidden" name="action" value="approvecode">'
+        . '<span><b>Duyệt hàng loạt theo mã lớp</b><br><small>Chọn mã, mọi đơn đang chờ có mã đó được duyệt cùng lúc (ví dụ: học sinh cô ABC).</small></span>'
+        . '<select name="codeid" class="form-select">' . $opts . '</select>'
+        . '<button class="edtech-btn edtech-btn--primary" type="submit">Duyệt theo mã</button></form>';
+}
 
 // Excel: tải về theo bộ lọc, điền cột Duyệt, tải lên.
 $exporturl = new moodle_url($baseurl, ['action' => 'export']);
@@ -291,7 +336,7 @@ echo '<div class="edt-req__excel">'
     . '<form method="post" enctype="multipart/form-data" action="' . $baseurl->out(false) . '" class="edt-req__upload">'
     . '<input type="hidden" name="sesskey" value="' . sesskey() . '"><input type="hidden" name="action" value="upload">'
     . '<input type="file" name="decisions" accept=".xlsx,.csv,.ods" required class="form-control">'
-    . '<button class="edtech-btn edtech-btn--primary" type="submit">⬆ Tải lên và xem trước</button></form></div>';
+    . '<button class="edtech-btn edtech-btn--primary" type="submit">Tải lên và xem trước</button></form></div>';
 
 if (!$rows) {
     echo '<div class="edt-req__empty">Không có đơn nào khớp bộ lọc.</div>';
@@ -300,7 +345,7 @@ if (!$rows) {
         . '<input type="hidden" name="sesskey" value="' . sesskey() . '">';
     echo '<div class="edt-req__tablewrap"><table class="generaltable edt-req__table"><thead><tr>'
         . '<th><input type="checkbox" id="edt-req-all" aria-label="Chọn tất cả"></th><th>Học viên</th><th>Khoá</th><th>Biết khoá qua</th>'
-        . '<th>Ghi chú</th><th>Ngày gửi</th><th>Trạng thái</th></tr></thead><tbody>';
+        . '<th>Mã lớp</th><th>Ghi chú</th><th>Ngày gửi</th><th>Trạng thái</th></tr></thead><tbody>';
     foreach ($rows as $r) {
         $st = (int) $r->status;
         $canact = in_array($st, [requests::PENDING, requests::WAITLIST, requests::REJECTED], true);
@@ -308,9 +353,11 @@ if (!$rows) {
             . '</td><td><b>' . s(trim($r->lastname . ' ' . $r->firstname)) . '</b><small>' . s($r->email) . '</small></td>'
             . '<td>' . format_string($r->coursename) . '</td>'
             . '<td>' . s(requests::SOURCES[$r->source] ?? '—') . '</td>'
+            . '<td>' . ($r->code !== '' ? '<b>' . s($r->code) . '</b>' : '<span class="text-muted">—</span>') . '</td>'
             . '<td class="edt-req__note">' . ($r->note !== null && $r->note !== '' ? s($r->note) : '<span class="text-muted">—</span>') . '</td>'
             . '<td>' . userdate((int) $r->timecreated, '%d/%m/%Y<br>%H:%M') . '</td>'
             . '<td><span class="edt-req__chip edt-req__chip--' . $statusclass[$st] . '">' . requests::STATUS[$st] . '</span>'
+            . ($r->auto ? '<small>Tự duyệt</small>' : '')
             . ($st === requests::REJECTED && $r->reason !== '' ? '<small>' . s($r->reason) . '</small>' : '') . '</td></tr>';
     }
     echo '</tbody></table></div>';

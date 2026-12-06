@@ -74,7 +74,7 @@ if (!$rows) {
 } else {
     $table = new html_table();
     $table->head = ['Người đăng ký', 'Email', 'Ngày gửi', 'Trạng thái', ''];
-    $labels = ['pending' => '⏳ Chờ duyệt', 'approved' => '✅ Đã duyệt', 'rejected' => '↩️ Chuyển thành học viên'];
+    $labels = ['pending' => 'Chờ duyệt', 'approved' => 'Đã duyệt', 'rejected' => 'Chuyển thành học viên'];
     foreach ($rows as $r) {
         $buttons = '';
         if ($r->rolestatus === 'pending') {

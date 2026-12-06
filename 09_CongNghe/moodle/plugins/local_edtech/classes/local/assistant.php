@@ -108,7 +108,7 @@ class assistant {
             $map[] = [
                 'kicker' => $kicker ?: ($s['num'] == 0 ? 'Bắt đầu' : 'Phần ' . $s['num']),
                 'title' => $title,
-                'badge' => preg_match('/(\d+)$/u', $kicker, $mm) ? $mm[1] : ($s['num'] == 0 ? '★' : '🏁'),
+                'badge' => preg_match('/(\d+)$/u', $kicker, $mm) ? $mm[1] : ($s['num'] == 0 ? '★' : '<i class="edt-i3d edt-i3d--co-dich" aria-hidden="true"></i>'),
                 'groups' => self::groups($modinfo, $completion, $s['rows'], $user->id, $next),
                 'expanded' => $nexttop ? $s['id'] == $nexttop : $i === 0,
                 'name' => $s['name'],
@@ -156,16 +156,16 @@ class assistant {
         if (!$isnew && $summary['needseconds'] > 0) {
             if ($summary['earnedtoday']) {
                 $lines[] = ['pose' => 'cheer', 'pointer' => false,
-                    'text' => "Đã giữ chuỗi 🔥 <b>{$summary['streak']} ngày</b>!"];
+                    'text' => "Đã giữ chuỗi <i class=\"edt-i3d edt-i3d--lua\" aria-hidden=\"true\"></i> <b>{$summary['streak']} ngày</b>!"];
             } else {
                 $left = max(1, $summary['needminutes'] - $summary['todayminutes']);
                 $lines[] = ['pose' => 'book', 'pointer' => false,
-                    'text' => "Thêm <b>{$left} phút</b> nữa để giữ chuỗi 🔥."];
+                    'text' => "Thêm <b>{$left} phút</b> nữa để giữ chuỗi <i class=\"edt-i3d edt-i3d--lua\" aria-hidden=\"true\"></i>."];
             }
         }
         if ($next && $next->modname === 'quiz') {
             $lines[] = ['pose' => 'letter', 'pointer' => false,
-                'text' => 'Đúng ngay lần đầu được cộng sao ⭐.'];
+                'text' => 'Đúng ngay lần đầu được cộng sao <i class="edt-i3d edt-i3d--sao" aria-hidden="true"></i>.'];
         }
 
         $modules = count(array_filter($map, fn($m) => strpos($m['kicker'], 'Module') === 0));
@@ -192,6 +192,8 @@ class assistant {
             'pose' => util::frog_url($lines[0]['pose']),
             'frogs' => array_map(fn($l) => util::frog_url($l['pose']), $lines),
             'hasnext' => (bool) $next,
+            // Đã học hết phần đang mở: vẫn có nút để đi tiếp (Phòng tranh), không để banner cụt.
+            'doneurl' => $next ? '' : self::gallery_url($modinfo),
             'nexturl' => $next ? $next->url?->out(false) ?? (new \moodle_url('/course/view.php', ['id' => $course->id]))->out(false) : '',
             'nextname' => $next ? format_string($next->name) : '',
             'nextsection' => $next ? get_section_name($course, self::top_of($items, $next)) : '',
@@ -207,6 +209,16 @@ class assistant {
             'linesjson' => json_encode(array_map(fn($l) => ['text' => $l['text'], 'pose' => util::frog_url($l['pose']),
                 'pointer' => $l['pointer']], $lines), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT),
         ];
+    }
+
+    /** Địa chỉ diễn đàn "Phòng tranh" (nơi khoe sản phẩm sau khi học xong phần đang mở), rỗng nếu không có. */
+    protected static function gallery_url(\course_modinfo $modinfo): string {
+        foreach ($modinfo->get_instances_of('forum') as $cm) {
+            if ($cm->uservisible && $cm->url && stripos(format_string($cm->name), 'Phòng tranh') !== false) {
+                return $cm->url->out(false);
+            }
+        }
+        return '';
     }
 
     /** Loại hoạt động: nhãn ngắn và nhóm màu. */

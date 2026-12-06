@@ -39,6 +39,13 @@ class requests {
         self::CANCELLED => 'Đã huỷ',
     ];
 
+    /** Cách duyệt đơn của khoá. */
+    const MODES = [
+        'manual' => 'Duyệt tay',
+        'auto' => 'Tự duyệt tất cả',
+        'code' => 'Tự duyệt theo mã',
+    ];
+
     /** "Bạn biết khoá qua đâu?" */
     const SOURCES = [
         'teacher' => 'Giáo viên giới thiệu',
@@ -60,7 +67,7 @@ class requests {
         global $DB;
         $rec = $DB->get_record('local_edtech_coursecfg', ['courseid' => $courseid]);
         return $rec ?: (object) ['id' => 0, 'courseid' => $courseid, 'incatalog' => 0, 'acceptrequests' => 0,
-            'timeopen' => 0, 'timeclose' => 0, 'maxstudents' => 0, 'isdemo' => 0, 'timemodified' => 0];
+            'timeopen' => 0, 'timeclose' => 0, 'maxstudents' => 0, 'isdemo' => 0, 'approvalmode' => 'manual', 'timemodified' => 0];
     }
 
     /**
@@ -79,6 +86,11 @@ class requests {
             if (array_key_exists($f, $values)) {
                 $data->$f = max(0, (int) $values[$f]);
             }
+        }
+        if (array_key_exists('approvalmode', $values)) {
+            $data->approvalmode = array_key_exists((string) $values['approvalmode'], self::MODES) ? (string) $values['approvalmode'] : 'manual';
+        } else if (empty($data->approvalmode)) {
+            $data->approvalmode = 'manual';
         }
         $data->timemodified = time();
         if ($rec) {
@@ -180,6 +192,131 @@ class requests {
         return $recs ? reset($recs) : null;
     }
 
+    // ------------------------------------------------------------------ mã lớp
+
+    /** Chuẩn hoá mã: viết hoa, bỏ dấu cách và ký tự lạ (giữ chữ, số, gạch). */
+    public static function normalize_code(string $code): string {
+        $code = \core_text::strtoupper(trim($code));
+        $code = preg_replace('/[^\p{L}\p{N}_-]+/u', '', $code);
+        return \core_text::substr((string) $code, 0, 40);
+    }
+
+    /** Số đơn đã dùng mã này (chờ, danh sách chờ, đã duyệt). */
+    public static function code_uses(\stdClass $rec): int {
+        global $DB;
+        [$in, $params] = $DB->get_in_or_equal([self::PENDING, self::WAITLIST, self::APPROVED], SQL_PARAMS_NAMED);
+        return (int) $DB->count_records_select('local_edtech_request', "courseid = :cid AND code = :code AND status $in",
+            ['cid' => $rec->courseid, 'code' => $rec->code] + $params);
+    }
+
+    /**
+     * Mã đang dùng được của khoá (đúng mã, chưa tắt); null nếu không có.
+     *
+     * @return \stdClass|null
+     */
+    public static function find_code(int $courseid, string $code): ?\stdClass {
+        global $DB;
+        $code = self::normalize_code($code);
+        if ($code === '') {
+            return null;
+        }
+        $rec = $DB->get_record('local_edtech_regcode', ['courseid' => $courseid, 'code' => $code, 'disabled' => 0]);
+        return $rec ?: null;
+    }
+
+    /** Mã còn lượt dùng không. */
+    public static function code_usable(\stdClass $rec): bool {
+        return empty($rec->maxuses) || self::code_uses($rec) < (int) $rec->maxuses;
+    }
+
+    /**
+     * Mọi mã của khoá, kèm số lượt dùng và số đơn đang chờ.
+     *
+     * @return array of \stdClass (id, code, label, maxuses, disabled, uses, pending)
+     */
+    public static function codes(int $courseid): array {
+        global $DB;
+        $out = [];
+        foreach ($DB->get_records('local_edtech_regcode', ['courseid' => $courseid], 'timecreated ASC, id ASC') as $r) {
+            $r->uses = self::code_uses($r);
+            $r->pending = (int) $DB->count_records_select('local_edtech_request', 'courseid = ? AND code = ? AND status IN (?, ?)',
+                [$courseid, $r->code, self::PENDING, self::WAITLIST]);
+            $out[(int) $r->id] = $r;
+        }
+        return $out;
+    }
+
+    /**
+     * Thêm mã lớp (để trống mã thì tự sinh).
+     *
+     * @return array{ok: bool, message: string}
+     */
+    public static function add_code(int $courseid, string $code, string $label, int $maxuses): array {
+        global $DB;
+        $code = self::normalize_code($code);
+        if ($code === '') {
+            do {
+                $code = \core_text::strtoupper(random_string(3)) . random_int(100, 999);
+            } while ($DB->record_exists('local_edtech_regcode', ['courseid' => $courseid, 'code' => $code]));
+        }
+        if ($DB->record_exists('local_edtech_regcode', ['courseid' => $courseid, 'code' => $code])) {
+            return ['ok' => false, 'message' => "Mã {$code} đã có trong khoá này."];
+        }
+        $DB->insert_record('local_edtech_regcode', (object) ['courseid' => $courseid, 'code' => $code,
+            'label' => \core_text::substr(trim($label), 0, 100), 'maxuses' => max(0, $maxuses), 'disabled' => 0, 'timecreated' => time()]);
+        return ['ok' => true, 'message' => "Đã tạo mã {$code}."];
+    }
+
+    /** Bật / tắt một mã. */
+    public static function toggle_code(int $courseid, int $id): void {
+        global $DB;
+        $rec = $DB->get_record('local_edtech_regcode', ['id' => $id, 'courseid' => $courseid]);
+        if ($rec) {
+            $DB->set_field('local_edtech_regcode', 'disabled', $rec->disabled ? 0 : 1, ['id' => $id]);
+        }
+    }
+
+    /** Xoá một mã (đơn đã dùng mã vẫn giữ chữ mã để lọc). */
+    public static function delete_code(int $courseid, int $id): void {
+        global $DB;
+        $DB->delete_records('local_edtech_regcode', ['id' => $id, 'courseid' => $courseid]);
+    }
+
+    /**
+     * Ghi danh học viên của một đơn rồi báo đã duyệt.
+     *
+     * @param \stdClass $req
+     * @param int $byuserid người duyệt (0 nếu hệ thống tự duyệt)
+     * @param bool $auto
+     * @return bool false nếu khoá không ghi danh được
+     */
+    protected static function enrol_request(\stdClass $req, int $byuserid, bool $auto = false): bool {
+        global $DB;
+        $instance = self::manual_instance((int) $req->courseid);
+        $plugin = enrol_get_plugin('manual');
+        $role = $DB->get_field('role', 'id', ['shortname' => 'student']);
+        if (!$instance || !$plugin || !$role) {
+            return false;
+        }
+        $plugin->enrol_user($instance, (int) $req->userid, $role);
+        $DB->update_record('local_edtech_request', (object) ['id' => $req->id, 'status' => self::APPROVED,
+            'decidedby' => $byuserid, 'auto' => $auto ? 1 : 0, 'reason' => '', 'timemodified' => time()]);
+        self::notify_student($req, true, '');
+        return true;
+    }
+
+    /**
+     * Đơn này có được hệ thống tự duyệt không (theo cách duyệt của khoá, mã lớp, thời hạn và số chỗ).
+     */
+    protected static function try_auto(\stdClass $req, \stdClass $cfg, ?\stdClass $code): bool {
+        $mode = $cfg->approvalmode ?? 'manual';
+        $ok = $mode === 'auto' || ($mode === 'code' && $code && self::code_usable($code));
+        if (!$ok || self::window($cfg) !== 'open' || !self::has_seat($cfg)) {
+            return false;
+        }
+        return self::enrol_request($req, 0, true);
+    }
+
     /**
      * Tình trạng của người này với khoá: enrolled, pending, waitlist, rejected, none.
      *
@@ -207,7 +344,7 @@ class requests {
      * @param bool $notify báo người duyệt
      * @return array{ok: bool, message: string}
      */
-    public static function submit(int $userid, int $courseid, string $source, string $note, bool $notify = true): array {
+    public static function submit(int $userid, int $courseid, string $source, string $note, bool $notify = true, string $code = ''): array {
         global $DB;
         $source = array_key_exists($source, self::SOURCES) ? $source : '';
         $note = \core_text::substr(trim(preg_replace('/\s+/u', ' ', $note)), 0, 500);
@@ -219,12 +356,27 @@ class requests {
         if ($state['state'] === 'enrolled') {
             return ['ok' => false, 'message' => 'Bạn đã ở trong khoá này rồi.'];
         }
+        $code = self::normalize_code($code);
+        $coderec = null;
+        if ($code !== '') {
+            $coderec = self::find_code($courseid, $code);
+            if (!$coderec) {
+                return ['ok' => false, 'message' => 'Mã lớp không đúng. Bạn kiểm tra lại, hoặc để trống ô mã nếu chưa có.'];
+            }
+            if (!self::code_usable($coderec)) {
+                return ['ok' => false, 'message' => 'Mã lớp này đã dùng hết lượt. Bạn liên hệ người phát mã nhé.'];
+            }
+        }
         if (in_array($state['state'], ['pending', 'waitlist'], true)) {
             $req = $state['request'];
             $req->source = $source;
             $req->note = $note;
+            $req->code = $code;
             $req->timemodified = time();
             $DB->update_record('local_edtech_request', $req);
+            if (self::try_auto($req, $cfg, $coderec)) {
+                return ['ok' => true, 'message' => 'Mã hợp lệ, bạn đã vào khoá. Chúc bạn học vui!'];
+            }
             return ['ok' => true, 'message' => 'Đã cập nhật đơn của bạn.'];
         }
         $window = self::window($cfg);
@@ -234,15 +386,20 @@ class requests {
         }
         $now = time();
         $status = self::has_seat($cfg) ? self::PENDING : self::WAITLIST;
-        $req = (object) ['userid' => $userid, 'courseid' => $courseid, 'source' => $source, 'note' => $note,
-            'status' => $status, 'decidedby' => 0, 'reason' => '', 'timecreated' => $now, 'timemodified' => $now];
+        $req = (object) ['userid' => $userid, 'courseid' => $courseid, 'source' => $source, 'note' => $note, 'code' => $code,
+            'status' => $status, 'decidedby' => 0, 'auto' => 0, 'reason' => '', 'timecreated' => $now, 'timemodified' => $now];
         $req->id = $DB->insert_record('local_edtech_request', $req);
+        if (self::try_auto($req, $cfg, $coderec)) {
+            return ['ok' => true, 'message' => 'Bạn đã vào khoá. Chúc bạn học vui!'];
+        }
         if ($notify) {
             self::notify_approvers($req);
         }
         return ['ok' => true, 'message' => $status === self::WAITLIST
             ? 'Khoá đã đủ chỗ, đơn của bạn đang ở danh sách chờ.'
-            : 'Đã gửi đơn. Bạn sẽ nhận thông báo khi được duyệt.'];
+            : ((($cfg->approvalmode ?? 'manual') === 'code' && !$coderec)
+                ? 'Đã gửi đơn. Khoá này tự duyệt khi có mã lớp; chưa có mã thì bạn chờ người duyệt nhé.'
+                : 'Đã gửi đơn. Bạn sẽ nhận thông báo khi được duyệt.')];
     }
 
     /**
@@ -334,10 +491,14 @@ class requests {
             $where[] = 'r.source = :source';
             $params['source'] = (string) $f['source'];
         }
+        if (!empty($f['code'])) {
+            $where[] = 'r.code = :code';
+            $params['code'] = self::normalize_code((string) $f['code']);
+        }
         $q = trim((string) ($f['q'] ?? ''));
         if ($q !== '') {
             $like = [];
-            foreach (['u.firstname', 'u.lastname', 'u.email', 'r.note',
+            foreach (['u.firstname', 'u.lastname', 'u.email', 'r.note', 'r.code',
                     $DB->sql_concat('u.lastname', "' '", 'u.firstname'), $DB->sql_concat('u.firstname', "' '", 'u.lastname')] as $i => $col) {
                 $like[] = $DB->sql_like($col, ':q' . $i, false, false);
                 $params['q' . $i] = '%' . $DB->sql_like_escape($q) . '%';
@@ -378,8 +539,6 @@ class requests {
     public static function approve(array $ids, int $byuserid): array {
         global $DB;
         $res = ['approved' => 0, 'waitlist' => 0, 'skipped' => 0];
-        $role = $DB->get_field('role', 'id', ['shortname' => 'student'], MUST_EXIST);
-        $plugin = enrol_get_plugin('manual');
         foreach (self::load($ids) as $req) {
             if (!in_array((int) $req->status, [self::PENDING, self::WAITLIST, self::REJECTED], true)
                     || !self::can_approve((int) $req->courseid, $byuserid)
@@ -396,16 +555,11 @@ class requests {
                 $res['waitlist']++;
                 continue;
             }
-            $instance = self::manual_instance((int) $req->courseid);
-            if (!$instance || !$plugin) {
+            if (!self::enrol_request($req, $byuserid)) {
                 $res['skipped']++;
                 continue;
             }
-            $plugin->enrol_user($instance, (int) $req->userid, $role);
-            $DB->update_record('local_edtech_request', (object) ['id' => $req->id, 'status' => self::APPROVED,
-                'decidedby' => $byuserid, 'reason' => '', 'timemodified' => time()]);
             $res['approved']++;
-            self::notify_student($req, true, '');
         }
         return $res;
     }
@@ -490,8 +644,8 @@ class requests {
         $decide = $book->add_format(['bg_color' => '#FFF6D6', 'border' => 1, 'bold' => 1]);
         $sheet->write_string(0, 0, 'Điền cột "Duyệt": CÓ để duyệt, KHÔNG để từ chối, để trống thì bỏ qua. '
             . 'Cột "Lời nhắn" (tuỳ chọn) gửi kèm khi từ chối. Không sửa cột "Mã đơn". Lưu file rồi tải lên lại ở trang Đơn vào khoá.', $hint);
-        $cols = ['Mã đơn', 'Duyệt', 'Lời nhắn', 'Họ tên', 'Gmail', 'Khoá', 'Biết khoá qua', 'Ghi chú', 'Ngày gửi', 'Trạng thái'];
-        $widths = [9, 10, 24, 24, 30, 34, 20, 40, 17, 14];
+        $cols = ['Mã đơn', 'Duyệt', 'Lời nhắn', 'Họ tên', 'Gmail', 'Khoá', 'Biết khoá qua', 'Ghi chú', 'Ngày gửi', 'Trạng thái', 'Mã lớp'];
+        $widths = [9, 10, 24, 24, 30, 34, 20, 40, 17, 14, 14];
         foreach ($cols as $i => $c) {
             $sheet->write_string(2, $i, $c, $head);
             $sheet->set_column($i, $i, $widths[$i]);
@@ -508,6 +662,7 @@ class requests {
             $sheet->write_string($r, 7, (string) $row->note);
             $sheet->write_string($r, 8, userdate((int) $row->timecreated, '%d/%m/%Y %H:%M'));
             $sheet->write_string($r, 9, self::STATUS[(int) $row->status] ?? '');
+            $sheet->write_string($r, 10, (string) ($row->code ?? ''));
             $r++;
         }
         $book->close();
@@ -600,7 +755,8 @@ class requests {
         $url = new \moodle_url('/local/edtech/requests.php', ['courseid' => $course->id]);
         $note = trim((string) $req->note);
         $text = fullname($user) . ' (' . $user->email . ') xin vào khoá "' . format_string($course->fullname) . '"'
-            . ($note !== '' ? '. Ghi chú: ' . $note : '') . '.';
+            . ($note !== '' ? '. Ghi chú: ' . $note : '')
+            . (trim((string) ($req->code ?? '')) !== '' ? '. Mã lớp: ' . $req->code : '') . '.';
         foreach ($to as $u) {
             self::send($u, 'courserequest', 'Đơn vào khoá mới: ' . fullname($user), $text, $url, 'Duyệt đơn vào khoá');
         }
