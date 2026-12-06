@@ -14,12 +14,12 @@ $strings = [
     'emailstudentbody' => '<b>Chúc mừng bạn!</b> Bạn vừa hoàn thành chặng học trong khoá \'{$a->coursefullname}\' và nhận chứng nhận '
         . '\'{$a->certificatename}\'.<br><br>Chứng nhận (PDF) được đính kèm trong thư này. Bạn có thể đưa vào CV, hồ sơ học tập hoặc đăng '
         . 'lên trang cá nhân để khoe thành quả. Mỗi bài nộp, mỗi buổi học đều là công sức của bạn, ếch Tếch và CLB EdTech Bách Khoa rất tự hào về bạn.'
-        . '<br><br>Đừng dừng ở đây: ghé Phòng tranh để khoe sản phẩm, rủ thêm bạn bè cùng học nhé!',
+        . '<br><br>Đừng dừng ở đây: ghé Phòng tranh để khoe sản phẩm, rủ thêm bạn bè cùng học nhé! (Sản phẩm kết thúc học phần môn E-learning, không phải khoá học chính thức của CLB EdTech Bách Khoa.)',
     'emailstudentbodyplaintext' => 'Chúc mừng bạn! Bạn vừa hoàn thành chặng học trong khoá \'{$a->coursefullname}\' và nhận chứng nhận '
         . '\'{$a->certificatename}\'. Chứng nhận (PDF) được đính kèm trong thư này; bạn có thể đưa vào CV hoặc hồ sơ học tập. '
         . 'Ếch Tếch và CLB EdTech Bách Khoa rất tự hào về bạn. Ghé Phòng tranh khoe sản phẩm, rủ thêm bạn bè cùng học nhé!',
     'emailstudentcertificatelinktext' => 'Xem chứng nhận trên web',
-    'emailstudentfooter' => '<a href="{$a->emailcertificatelink}">{$a->emailcertificatelinktext}</a>.<br>Ếch Tếch · CLB EdTech Bách Khoa',
+    'emailstudentfooter' => '<a href="{$a->emailcertificatelink}">{$a->emailcertificatelinktext}</a>.<br>Ếch Tếch · CLB EdTech Bách Khoa<br><small>Sản phẩm kết thúc học phần môn E-learning, không phải khoá học chính thức của CLB EdTech Bách Khoa. Logo CLB được dùng khi đã xin phép. Thông tin sẽ bị xoá khi kết thúc học phần.</small>',
 ];
 
 $dir = $CFG->dataroot . '/lang/vi_local';

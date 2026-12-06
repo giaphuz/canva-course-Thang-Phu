@@ -477,10 +477,10 @@ class hook_callbacks {
         $q = s(optional_param('search', '', PARAM_TEXT));
         return '<form id="edtech-coursesearch" class="edtech-coursesearch" role="search" action="' . $action . '" method="get" hidden>'
             . '<label class="visually-hidden" for="edtech-coursesearch-q">Tìm khoá học</label>'
-            . '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
+            . '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
             . '<input id="edtech-coursesearch-q" type="search" name="search" value="' . $q . '" placeholder="Tìm khoá học…" autocomplete="off">'
             . '<a class="edtech-coursesearch__m" href="' . $action . '" aria-label="Tìm khoá học">'
-            . '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>'
+            . '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>'
             . '</form><script>(function(){var f=document.getElementById("edtech-coursesearch");if(!f)return;'
             . 'function put(){var b=document.querySelector("nav.navbar .navbar-brand");if(!b)return false;'
             . 'b.insertAdjacentElement("afterend",f);f.hidden=false;return true;}'
