@@ -151,6 +151,7 @@ class state {
             self::update_day($day);
             $justearned = true;
             $changed = true;
+            achievements::check_streak($userid, (int) $st->beststreak);
         }
         // Điểm tháng cho ngày học: cộng đúng lúc vừa giữ chuỗi.
         if ($justearned) {
@@ -200,7 +201,7 @@ class state {
      *
      * @return bool true nếu đã cộng
      */
-    public static function award_stars(int $userid, int $amount, string $reason, int $refid): bool {
+    public static function award_stars(int $userid, int $amount, string $reason, int $refid, bool $xp = true): bool {
         global $DB;
         if ($amount <= 0 || $DB->record_exists('local_edtech_stars', ['userid' => $userid, 'reason' => $reason, 'refid' => $refid])) {
             return false;
@@ -212,7 +213,9 @@ class state {
         } catch (\dml_write_exception $e) {
             return false;
         }
-        points::award($userid, 'star', (int) $id, $amount * points::value('star'));
+        if ($xp) {
+            points::award($userid, 'star', (int) $id, $amount * points::value('star'));
+        }
         $st = self::get($userid);
         $st->stars += $amount;
         self::save($st);

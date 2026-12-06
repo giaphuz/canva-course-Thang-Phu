@@ -66,6 +66,10 @@ const BADGES2 = [
   ["vang-M3", { kind: "gold", label: "MODULE 3", frog: "frog-magnifier.png" }],
   ["hoan-thanh", { kind: "done", label: "HOÀN THÀNH", icon: "cup" }],
   ["xuat-sac", { kind: "best", label: "XUẤT SẮC", icon: "vuong-mien" }],
+  // Huy hiệu thành tích (thói quen học), không kèm XP: local_edtech\localchievements tự trao.
+  ["chuoi-7", { kind: "silver", label: "7 NGÀY", icon: "lua" }],
+  ["chuoi-30", { kind: "silver", label: "30 NGÀY", icon: "lua" }],
+  ["cham-on", { kind: "silver", label: "CHĂM ÔN", icon: "bong-den" }],
 ];
 
 (async () => {

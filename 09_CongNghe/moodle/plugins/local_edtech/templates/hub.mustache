@@ -73,18 +73,18 @@
 
     <section class="edtech-card edtech-board" aria-labelledby="edtech-board-title">
         <header class="edtech-card__head">
-            <h3 id="edtech-board-title" title="Xếp theo điểm tháng: ngày học đủ mục tiêu, sao, bài hoàn thành. Ngày 1 mọi người về 0.">Bảng xếp hạng</h3>
+            <h3 id="edtech-board-title" title="Xếp theo XP tháng: bài hoàn thành, câu đúng, ngày học. Ngày 1 mọi người về 0.">Bảng xếp hạng</h3>
             {{#board}}<span class="edtech-chip">Tháng {{monthlabel}}</span>{{/board}}
         </header>
         {{#board}}
-        {{#empty}}<p class="edtech-muted">Chưa ai có điểm tháng này. Học đủ mục tiêu hôm nay là có 10 điểm đầu tiên!</p>{{/empty}}
+        {{#empty}}<p class="edtech-muted">Chưa ai có XP tháng này. Học bài hôm nay là có XP đầu tiên!</p>{{/empty}}
         <ol class="edtech-lb">
             {{#rows}}
             <li class="edtech-lb__row{{#isme}} is-me{{/isme}}{{#top3}} is-top{{/top3}}">
                 <span class="edtech-lb__rank">{{#medal}}<i class="edt-i3d edt-i3d--huy-chuong edt-medal-{{rank}}" aria-hidden="true"></i>{{/medal}}{{^medal}}{{rank}}{{/medal}}</span>
                 {{{avatar}}}
                 <span class="edtech-lb__name">{{name}}{{#isme}} <em>(bạn)</em>{{/isme}}</span>
-                <span class="edtech-lb__pts" title="Điểm tháng này"><b>{{points}}</b> điểm</span>
+                <span class="edtech-lb__pts" title="XP tháng này"><b>{{points}}</b> XP</span>
             </li>
             {{/rows}}
         </ol>
@@ -93,12 +93,12 @@
             <li class="edtech-lb__row is-me">
                 <span class="edtech-lb__rank">{{rank}}</span>{{{avatar}}}
                 <span class="edtech-lb__name">{{name}} <em>(bạn)</em></span>
-                <span class="edtech-lb__pts"><b>{{points}}</b> điểm</span>
+                <span class="edtech-lb__pts"><b>{{points}}</b> XP</span>
             </li>
         </ol>
         {{/me}}{{/hasme}}
         {{/board}}
-        {{#isstudent}}{{#board}}{{^hasme}}{{^mypoints}}<p class="edtech-muted edtech-board__mine">Bạn chưa có điểm tháng này.</p>{{/mypoints}}{{/hasme}}{{/board}}{{/isstudent}}
+        {{#isstudent}}{{#board}}{{^hasme}}{{^mypoints}}<p class="edtech-muted edtech-board__mine">Bạn chưa có XP tháng này.</p>{{/mypoints}}{{/hasme}}{{/board}}{{/isstudent}}
         <a class="edtech-link" href="{{boardurl}}">Xem đầy đủ →</a>
     </section>
 
@@ -112,7 +112,7 @@
             <i class="edt-i3d edt-i3d--vuong-mien" aria-hidden="true"></i>
             <div>
                 <p class="edtech-level__name">{{name}}</p>
-                <p class="edtech-muted">{{total}} điểm tích luỹ{{^max}} · còn {{tonext}} điểm lên <b>{{nextname}}</b>{{/max}}{{#max}} · cấp cao nhất!{{/max}}</p>
+                <p class="edtech-muted">{{total}} XP{{^max}} · còn {{tonext}} XP lên <b>{{nextname}}</b>{{/max}}{{#max}} · cấp cao nhất!{{/max}}</p>
             </div>
         </div>
         <span class="edtech-bar edtech-bar--level" role="progressbar" aria-label="Điểm tới cấp sau" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percent}}"><span style="width: {{percent}}%"></span></span>

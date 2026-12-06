@@ -184,6 +184,21 @@ class srs {
         ];
     }
 
+    /** +1 sao cho một lượt ôn (tối đa N sao/ngày, cài đặt srsstarmax), không có XP; đủ lượt thì trao "Chăm ôn tập". */
+    public static function review_star(int $userid): bool {
+        global $DB;
+        $day = util::daykey() * 100;
+        $done = $DB->count_records_select('local_edtech_stars', "userid = ? AND reason = 'srsrev' AND refid >= ? AND refid < ?",
+            [$userid, $day, $day + 100]);
+        $max = min(99, util::setting('srsstarmax', 10));
+        $amount = util::setting('srsstar', 1);
+        if ($done >= $max || !state::award_stars($userid, $amount, 'srsrev', $day + $done, false)) {
+            return false;
+        }
+        achievements::check_review($userid);
+        return true;
+    }
+
     /** Nhãn tiếng Việt cho mức tự đánh giá. */
     public static function grade_label(string $grade): string {
         return ['again' => 'Lại', 'hard' => 'Khó', 'good' => 'Được', 'easy' => 'Dễ'][$grade] ?? $grade;
@@ -244,11 +259,14 @@ class srs {
         if (!$card || (int) $card->lastreview > 0) {
             return null;
         }
-        return self::answer($userid, (int) $card->id, $grade);
+        return self::answer($userid, (int) $card->id, $grade, false);
     }
 
-    /** Ghi kết quả tự đánh giá (ôn tập không cộng sao hay điểm). */
-    public static function answer(int $userid, int $cardid, string $grade): ?\stdClass {
+    /**
+     * Ghi kết quả tự đánh giá. $review = true (ô Ôn tập nhanh): +1 sao mỗi thẻ, tối đa 10 sao/ngày, không có XP;
+     * false (chọn độ khó ngay sau khi trả lời): chỉ xếp lịch.
+     */
+    public static function answer(int $userid, int $cardid, string $grade, bool $review = true): ?\stdClass {
         global $DB;
         if (!in_array($grade, self::GRADES, true)) {
             return null;
@@ -259,6 +277,9 @@ class srs {
         }
         $new = self::schedule($card, $grade);
         $DB->update_record('local_edtech_srs', $new);
+        if ($review) {
+            self::review_star($userid);
+        }
         return $new;
     }
 }

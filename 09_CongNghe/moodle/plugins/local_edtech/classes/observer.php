@@ -174,7 +174,7 @@ class observer {
 
     /**
      * Nộp bài kiểm tra: mỗi câu vào bộ ôn tập; câu đúng ở lần làm đầu được +10 sao, đúng hết +10 sao nữa;
-     * làm lại đúng câu lần đầu sai được +5 điểm xếp hạng (không sao).
+     * làm lại đúng câu lần đầu sai được +5 XP (không sao).
      */
     public static function quiz_submitted(\core\event\base $event): void {
         global $DB, $CFG;
@@ -213,7 +213,7 @@ class observer {
             if ($ok && $first && state::award_stars($userid, util::stars_per_correct(), 'quizq', (int) $question->id)) {
                 $earned += util::stars_per_correct();
             }
-            // Làm lại đúng câu lần đầu làm sai: ít điểm hơn, không sao, mỗi câu một lần.
+            // Làm lại đúng câu lần đầu làm sai: ít XP hơn, không sao, mỗi câu một lần.
             if ($ok && !$first
                     && !$DB->record_exists('local_edtech_stars', ['userid' => $userid, 'reason' => 'quizq', 'refid' => $question->id])
                     && points::award($userid, 'retry', (int) $question->id, points::value('retry'))) {
@@ -233,9 +233,9 @@ class observer {
         if ($earned > 0) {
             self::queue_toast($userid, "+{$earned} ⭐ từ " . format_string($quiz->name) . ($correct === $total ? ' · đúng hết, giỏi quá!' : ''));
         } else if ($retrypts > 0) {
-            self::queue_toast($userid, "+{$retrypts} điểm vì làm lại đúng câu từng sai. Sao chỉ tính ở lần làm đầu.");
+            self::queue_toast($userid, "+{$retrypts} XP vì làm lại đúng câu từng sai. Sao chỉ tính ở lần làm đầu.");
         } else if (!$first && !$retryany && $graded && $event instanceof \mod_quiz\event\attempt_graded) {
-            self::queue_toast($userid, 'Làm lại để nhớ lâu hơn. Sao và điểm chỉ tính ở lần làm đầu, câu sai đã vào ô Ôn tập nhanh.');
+            self::queue_toast($userid, 'Làm lại để nhớ lâu hơn. Sao và XP chỉ tính ở lần làm đầu, câu sai đã vào ô Ôn tập nhanh.');
         }
     }
 
@@ -303,12 +303,13 @@ class observer {
         }
     }
 
-    /** Nhận huy hiệu Sao bạc (hoàn thành một bài): cộng điểm tháng. */
+    /** Nhận huy hiệu có XP (xong bài, xong module, xong khoá, thiết kế xuất sắc): cộng XP. */
     public static function badge_awarded(\core\event\badge_awarded $event): void {
         global $DB;
         $badge = $DB->get_record('badge', ['id' => $event->objectid], 'id, courseid, name');
-        if ($badge && points::is_lesson_badge($badge)) {
-            points::award((int) $event->relateduserid, 'lesson', (int) $badge->id, points::value('lesson'));
+        $reason = $badge ? points::badge_reason($badge) : '';
+        if ($reason) {
+            points::award((int) $event->relateduserid, $reason, (int) $badge->id, points::value($reason));
         }
     }
 

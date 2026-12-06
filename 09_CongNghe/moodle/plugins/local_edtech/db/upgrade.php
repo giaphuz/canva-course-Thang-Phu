@@ -128,5 +128,15 @@ function xmldb_local_edtech_upgrade($oldversion) {
         unset_config('ptssrs', 'local_edtech');
         upgrade_plugin_savepoint(true, 2026120603, 'local', 'edtech');
     }
+
+    if ($oldversion < 2026120604) {
+        // Cân bằng lại XP: ngày học 10 -> 5, bài 20 -> 50, thêm XP huy hiệu vàng / hoàn thành khoá / xuất sắc; tính lại XP cũ.
+        foreach (['ptsday' => 5, 'ptslesson' => 50, 'ptsmodule' => 50, 'ptscourse' => 100, 'ptsbest' => 100,
+                'srsstar' => 1, 'srsstarmax' => 10] as $name => $value) {
+            set_config($name, $value, 'local_edtech');
+        }
+        \local_edtech\local\points::rescale();
+        upgrade_plugin_savepoint(true, 2026120604, 'local', 'edtech');
+    }
     return true;
 }
