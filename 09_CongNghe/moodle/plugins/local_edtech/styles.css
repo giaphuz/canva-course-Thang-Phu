@@ -3177,6 +3177,102 @@ html[data-bs-theme="dark"] {
 html body {
     background: var(--edt-page) !important;
 }
+
+/* Nền "bàn làm việc Canva": thước kẻ mép trên/trái, 2 đường gióng hồng cắt nhau ở logo đang được chọn (góc trái dưới).
+   Đứng yên khi cuộn, sát mép trái; thẻ nội dung được phép đè lên. Ảnh góc (tâm khung chọn ở giữa ảnh)
+   vẽ từ 09_CongNghe/tools/nen_trang.html. */
+html:not(.edtech-auth) body {
+    --edt-guide: rgba(224, 57, 140, .22);
+    --edt-ruler: rgba(15, 27, 61, .14);
+    --edt-bg-art: url("/local/edtech/pix/nen/goc-sang.webp");
+    --edt-art-s: 360px;
+    --edt-art-l: 40px;
+    --edt-art-b: 10px;
+    background-image:
+        var(--edt-bg-art),
+        linear-gradient(var(--edt-guide), var(--edt-guide)),
+        linear-gradient(var(--edt-guide), var(--edt-guide)),
+        repeating-linear-gradient(90deg, var(--edt-ruler) 0 1px, transparent 1px 100px),
+        repeating-linear-gradient(90deg, var(--edt-ruler) 0 1px, transparent 1px 20px),
+        repeating-linear-gradient(180deg, var(--edt-ruler) 0 1px, transparent 1px 100px),
+        repeating-linear-gradient(180deg, var(--edt-ruler) 0 1px, transparent 1px 20px) !important;
+    background-position:
+        left var(--edt-art-l) bottom var(--edt-art-b),
+        left calc(var(--edt-art-l) + var(--edt-art-s) / 2) top 0,
+        left 0 bottom calc(var(--edt-art-b) + var(--edt-art-s) / 2),
+        left 0 top 61px,
+        left 0 top 61px,
+        left 0 top 61px,
+        left 0 top 61px !important;
+    background-size: var(--edt-art-s) var(--edt-art-s), 1px 100%, 100% 1px, 100% 12px, 100% 6px, 12px 100%, 6px 100% !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+}
+html[data-bs-theme="dark"]:not(.edtech-auth) body {
+    --edt-guide: rgba(255, 90, 174, .28);
+    --edt-ruler: rgba(201, 204, 245, .18);
+    --edt-bg-art: url("/local/edtech/pix/nen/goc-toi.webp");
+}
+html[data-bs-theme="dark"]:not(.edtech-auth) body #page,
+html[data-bs-theme="dark"]:not(.edtech-auth) body #page-wrapper {
+    background-color: transparent !important;
+}
+
+/* Thanh trên cùng: viền gradient thương hiệu 3px, quầng sáng nhẹ và logo mờ ló ở góc phải (09_CongNghe/tools/dau_chan.html). */
+html body .navbar.fixed-top {
+    --edt-head-mark: url("/local/edtech/pix/nen/dau-sang.webp");
+    --edt-head-glow: rgba(0, 196, 204, .10);
+    background-image:
+        linear-gradient(90deg, #00c4cc 0%, #2b7ff0 55%, #5a32fa 100%),
+        var(--edt-head-mark),
+        radial-gradient(700px 160px at 92% 0%, var(--edt-head-glow), transparent 70%) !important;
+    background-position: left top, right top, left top !important;
+    background-size: 100% 3px, 420px 64px, 100% 100% !important;
+    background-repeat: no-repeat !important;
+}
+html[data-bs-theme="dark"] body .navbar.fixed-top {
+    --edt-head-mark: url("/local/edtech/pix/nen/dau-toi.webp");
+    --edt-head-glow: rgba(90, 50, 250, .22);
+}
+@media (max-width: 991.98px) {
+    html body .navbar.fixed-top,
+    html[data-bs-theme="dark"] body .navbar.fixed-top {
+        --edt-head-mark: none;
+    }
+}
+
+/* Chân trang: dải bo góc cùng kiểu thẻ, logo mờ ló ở góc phải dưới (cột trái đã có logo đầy đủ). */
+html body #footnote {
+    --edt-foot-mark: url("/local/edtech/pix/nen/chan-sang.webp");
+    --edt-foot-glow: rgba(90, 50, 250, .08);
+    position: relative;
+    margin-top: 24px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    border: 2px solid var(--edt-line);
+    border-radius: var(--edt-r-card);
+    background:
+        linear-gradient(90deg, #00c4cc 0%, #2b7ff0 55%, #5a32fa 100%) left top / 100% 3px no-repeat,
+        var(--edt-foot-mark) right bottom / 460px 300px no-repeat,
+        radial-gradient(700px 420px at 96% 100%, var(--edt-foot-glow), transparent 65%),
+        linear-gradient(180deg, #f7fafb 0%, #ffffff 100%);
+}
+html[data-bs-theme="dark"] body #footnote {
+    --edt-foot-mark: url("/local/edtech/pix/nen/chan-toi.webp");
+    --edt-foot-glow: rgba(0, 196, 204, .16);
+    background:
+        linear-gradient(90deg, #00c4cc 0%, #2b7ff0 55%, #5a32fa 100%) left top / 100% 3px no-repeat,
+        var(--edt-foot-mark) right bottom / 460px 300px no-repeat,
+        radial-gradient(700px 420px at 96% 100%, var(--edt-foot-glow), transparent 65%),
+        linear-gradient(180deg, #14134a 0%, #0c0b30 100%);
+}
+@media (max-width: 991.98px) {
+    html:not(.edtech-auth) body,
+    html[data-bs-theme="dark"]:not(.edtech-auth) body {
+        --edt-bg-art: none;
+        --edt-guide: transparent;
+    }
+}
 html body #page,
 html body #page-wrapper,
 html body #topofscroll,
@@ -4490,3 +4586,267 @@ html body .que.incorrect .outcome { border-color: rgba(255, 75, 75, .35); backgr
 .edt-row__lock { opacity: .85; }
 .edtech-lb__rank .edt-i3d { width: 22px; height: 22px; }
 .edtech-empty .edt-i3d--lg { flex: none; }
+
+/* ---------- Ôn tập nhanh: ô gọn ở cột phải + popup câu hỏi giữa màn hình ---------- */
+.edtech-review__sum {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.edtech-review__sum > .edt-i3d {
+    width: 40px;
+    height: 40px;
+}
+.edtech-review__sum > div {
+    flex: 1;
+    min-width: 0;
+}
+.edtech-review__sum h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+}
+.edtech-review__count {
+    margin: 0;
+    color: var(--edt-muted);
+    font-size: .85rem;
+}
+.edtech-review__count b {
+    color: var(--edt-ink);
+    font-size: 1.05rem;
+}
+.edtech-review__go {
+    flex: none;
+    padding: 8px 14px !important;
+    font-size: .8rem !important;
+}
+/* Có câu đến hạn: thẻ nổi bật (tím – hồng – cam), bóng đèn lắc nhẹ. */
+html body .edtech-card.edtech-review.is-due {
+    border-color: rgba(90, 50, 250, .4) !important;
+    background: linear-gradient(135deg, rgba(90, 50, 250, .14), rgba(255, 75, 140, .1) 55%, rgba(255, 150, 0, .14)), var(--edt-card) !important;
+}
+.edtech-review.is-due .edtech-review__count {
+    color: #5a32fa;
+    font-weight: 700;
+}
+[data-bs-theme="dark"] .edtech-review.is-due .edtech-review__count { color: #b9aaff; }
+.edtech-review.is-due .edtech-review__count b {
+    color: inherit;
+}
+.edtech-review.is-due .edtech-review__sum > .edt-i3d {
+    animation: edt-wiggle 2.6s ease-in-out infinite;
+}
+@keyframes edt-wiggle {
+    0%, 70%, 100% { transform: rotate(0); }
+    75% { transform: rotate(-12deg); }
+    82% { transform: rotate(10deg); }
+    89% { transform: rotate(-6deg); }
+}
+html[data-edtech-motion="reduce"] .edtech-review.is-due .edtech-review__sum > .edt-i3d { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+    .edtech-review.is-due .edtech-review__sum > .edt-i3d { animation: none; }
+}
+
+/* Popup (thẻ dialog chuẩn: phím Esc đóng, giữ tiêu điểm trong popup). */
+.edt-modal {
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    padding: 0;
+    overflow: auto;
+    border: 2px solid var(--edt-line);
+    border-radius: 20px;
+    background: var(--edt-card);
+    color: var(--edt-ink);
+    box-shadow: 0 24px 60px -20px rgba(16, 15, 62, .45);
+}
+.edt-modal::backdrop {
+    background: rgba(16, 15, 62, .45);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
+.edt-modal[open] {
+    animation: edt-modal-in .18s ease-out;
+}
+@keyframes edt-modal-in {
+    from { opacity: 0; transform: translateY(12px) scale(.98); }
+    to { opacity: 1; transform: none; }
+}
+.edt-modal__head {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    border-bottom: 2px solid var(--edt-line);
+    background: var(--edt-card);
+}
+.edt-modal__head h3 {
+    flex: 1;
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 900;
+}
+.edt-modal__close {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--edt-page);
+    color: var(--edt-ink);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.edt-modal .edtech-review__body {
+    padding: 20px;
+}
+.edt-modal .edtech-q {
+    margin-bottom: 14px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    line-height: 1.45;
+}
+
+/* ---------- Popup ôn tập: đẹp hơn (đầu popup màu, phương án dạng nút 3D có chữ cái A/B/C, mức tự đánh giá có màu) ---------- */
+.edtech-review__modal .edt-modal__head {
+    background: var(--edt-card);
+}
+.edtech-review__modal .edt-modal__head h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.edtech-review__modal .edt-modal__head h3 .edt-i3d {
+    width: 26px;
+    height: 26px;
+}
+.edtech-review__modal .edtech-review__body {
+    padding: 24px 24px 22px;
+}
+.edtech-review__modal .edtech-q {
+    margin-bottom: 18px;
+    font-size: 1.2rem;
+    font-weight: 900;
+    line-height: 1.4;
+}
+.edtech-review__modal .edtech-opts {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: opt;
+}
+.edtech-review__modal .edtech-opts li {
+    counter-increment: opt;
+}
+.edtech-review__modal .edtech-opt {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 56px;
+    padding: 10px 16px;
+    border: 2px solid var(--edt-line) !important;
+    border-bottom-width: 4px !important;
+    border-radius: 14px;
+    background: var(--edt-card);
+    color: var(--edt-ink);
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: left;
+    transition: transform .08s ease, border-color .15s ease, background .15s ease;
+}
+.edtech-review__modal .edtech-opt::before {
+    content: counter(opt, upper-alpha);
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--edt-line);
+    border-radius: 9px;
+    color: var(--edt-muted);
+    font-size: .85rem;
+    font-weight: 900;
+}
+.edtech-review__modal .edtech-opt:hover:not(:disabled) {
+    border-color: #b9aaff !important;
+    background: rgba(90, 50, 250, .05);
+}
+.edtech-review__modal .edtech-opt:active:not(:disabled) {
+    transform: translateY(2px);
+    border-bottom-width: 2px !important;
+}
+.edtech-review__modal .edtech-opt.is-picked {
+    border-color: #5a32fa !important;
+    background: rgba(90, 50, 250, .08);
+}
+.edtech-review__modal .edtech-opt.is-picked::before {
+    border-color: #5a32fa;
+    background: #5a32fa;
+    color: #fff;
+}
+.edtech-review__modal .edtech-opt.is-correct {
+    border-color: #58cc02 !important;
+    background: rgba(88, 204, 2, .1);
+    color: #2f7a00;
+}
+.edtech-review__modal .edtech-opt.is-correct::before {
+    border-color: #58cc02;
+    background: #58cc02;
+    color: #fff;
+}
+.edtech-review__modal .edtech-opt.is-wrong {
+    border-color: #ff4b4b !important;
+    background: rgba(255, 75, 75, .08);
+    color: #c22d2d;
+}
+.edtech-review__modal .edtech-opt.is-wrong::before {
+    border-color: #ff4b4b;
+    background: #ff4b4b;
+    color: #fff;
+}
+.edtech-review__modal .edtech-opt.is-dim {
+    opacity: .55;
+}
+.edtech-review__modal .edtech-opt.is-correct::after {
+    margin-left: auto;
+}
+.edtech-review__modal .edtech-grades {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 2px dashed var(--edt-line);
+}
+.edtech-review__modal .edtech-grades__title {
+    margin-bottom: 10px;
+    font-weight: 800;
+    text-align: center;
+}
+.edtech-review__modal .edtech-grades__row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+.edtech-review__modal .edtech-grade {
+    padding: 10px 6px 8px;
+    border: 1.5px solid var(--edt-line) !important;
+    border-radius: 14px;
+    background: var(--edt-card);
+    color: var(--edt-ink);
+    text-align: center;
+    transition: transform .08s ease, border-color .15s ease, background .15s ease;
+}
+.edtech-review__modal .edtech-grade b { display: block; color: var(--c) !important; font-size: 1rem; font-weight: 900; }
+.edtech-review__modal .edtech-grade small { color: var(--edt-muted) !important; font-size: .74rem; font-weight: 700; }
+.edtech-review__modal .edtech-grade:hover:not(:disabled) { border-color: var(--c) !important; background: color-mix(in srgb, var(--c) 8%, var(--edt-card)); }
+.edtech-review__modal .edtech-grade:active:not(:disabled) { transform: translateY(1px); }
+.edtech-review__modal .edtech-grade:disabled { opacity: .4; }
+.edtech-review__modal .edtech-grade.is-suggested { border-color: var(--c) !important; background: color-mix(in srgb, var(--c) 10%, var(--edt-card)); }
+@media (max-width: 480px) {
+    .edtech-review__modal .edtech-grades__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

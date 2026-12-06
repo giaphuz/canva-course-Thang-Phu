@@ -1,0 +1,36 @@
+<!doctype html>
+<!--
+  Hình góc phải dưới của nền trang "bàn làm việc Canva" (12/2026): logo EdTech trong khung chọn kiểu Canva.
+  Thước kẻ và 2 đường gióng vẽ bằng CSS trong local_edtech/styles.css, không nằm trong ảnh.
+    node 09_CongNghe/tools/shot.js "file:///.../nen_trang.html#sang" 09_CongNghe/moodle/plugins/local_edtech/pix/nen/goc-sang.png 440 440 --transparent
+    node 09_CongNghe/tools/shot.js "file:///.../nen_trang.html#toi"  09_CongNghe/moodle/plugins/local_edtech/pix/nen/goc-toi.png  440 440 --transparent
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  html, body { background: transparent; width: 440px; height: 440px; overflow: hidden; }
+  :root { --sel: #00C4CC; --knob: #fff; --mark: .14; }
+  .toi { --knob: #100F3E; --mark: .22; }
+  .sel { position: absolute; left: 30px; top: 55px; width: 380px; height: 330px; border: 1.5px solid var(--sel); opacity: .45; }
+  .sel i { position: absolute; background: var(--knob); border: 1.5px solid var(--sel); }
+  .c { width: 12px; height: 12px; border-radius: 3px; }
+  .c1 { left: -7px; top: -7px; } .c2 { right: -7px; top: -7px; } .c3 { left: -7px; bottom: -7px; } .c4 { right: -7px; bottom: -7px; }
+  .h { width: 22px; height: 8px; border-radius: 4px; left: calc(50% - 11px); }
+  .h1 { top: -5px; } .h2 { bottom: -5px; }
+  .v { width: 8px; height: 22px; border-radius: 4px; top: calc(50% - 11px); }
+  .v1 { left: -5px; } .v2 { right: -5px; }
+  .rot { position: absolute; left: calc(50% - 13px); bottom: -48px; width: 26px; height: 26px; border-radius: 50%; background: var(--knob); border: 1.5px solid var(--sel); }
+  .rot::after { content: ""; position: absolute; inset: 6px; border: 1.5px solid var(--sel); border-radius: 50%; border-top-color: transparent; }
+  .dim { position: absolute; left: 50%; top: -44px; transform: translateX(-50%); font: 600 13px "Segoe UI", sans-serif; color: #fff;
+    background: var(--sel); padding: 3px 10px; border-radius: 6px; white-space: nowrap; }
+  .mark { position: absolute; left: 55px; top: 75px; width: 330px; opacity: var(--mark); }
+</style>
+</head>
+<body>
+  <img class="mark" src="../../06_TaiNguyenChung/ThuongHieu/Logo/edtech-mark.png">
+  <div class="sel"><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i><i class="h h1"></i><i class="h h2"></i><i class="v v1"></i><i class="v v2"></i><span class="rot"></span><span class="dim">Canva Thực Chiến</span></div>
+  <script>if (location.hash === '#toi') document.body.classList.add('toi');</script>
+</body>
+</html>
