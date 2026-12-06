@@ -121,5 +121,12 @@ function xmldb_local_edtech_upgrade($oldversion) {
         mtrace("local_edtech: gỡ $n lần cộng sao nhầm cho câu video trả lời sai.");
         upgrade_plugin_savepoint(true, 2026120601, 'local', 'edtech');
     }
+
+    if ($oldversion < 2026120603) {
+        // Ôn tập nhanh không còn tính điểm xếp hạng / cấp độ: gỡ điểm ôn tập đã cộng.
+        $DB->delete_records('local_edtech_points', ['reason' => 'srs']);
+        unset_config('ptssrs', 'local_edtech');
+        upgrade_plugin_savepoint(true, 2026120603, 'local', 'edtech');
+    }
     return true;
 }

@@ -234,7 +234,7 @@ class srs {
 
     /**
      * Học viên tự chọn độ khó ngay sau khi trả lời (trang xem lại bài kiểm tra, câu hỏi trong video):
-     * xếp lịch ôn của câu đó theo lựa chọn. Chỉ áp dụng cho thẻ chưa ôn/chọn lần nào (lastreview = 0); không cộng điểm ôn tập.
+     * xếp lịch ôn của câu đó theo lựa chọn. Chỉ áp dụng cho thẻ chưa ôn/chọn lần nào (lastreview = 0).
      *
      * @return \stdClass|null thẻ sau khi xếp lịch, null nếu không có thẻ hoặc đã chọn rồi
      */
@@ -244,11 +244,11 @@ class srs {
         if (!$card || (int) $card->lastreview > 0) {
             return null;
         }
-        return self::answer($userid, (int) $card->id, $grade, false);
+        return self::answer($userid, (int) $card->id, $grade);
     }
 
-    /** Ghi kết quả tự đánh giá. $award = false: không tính điểm "ôn hết thẻ đến hạn". */
-    public static function answer(int $userid, int $cardid, string $grade, bool $award = true): ?\stdClass {
+    /** Ghi kết quả tự đánh giá (ôn tập không cộng sao hay điểm). */
+    public static function answer(int $userid, int $cardid, string $grade): ?\stdClass {
         global $DB;
         if (!in_array($grade, self::GRADES, true)) {
             return null;
@@ -259,10 +259,6 @@ class srs {
         }
         $new = self::schedule($card, $grade);
         $DB->update_record('local_edtech_srs', $new);
-        // Ôn hết thẻ đến hạn trong ngày: +điểm tháng, tối đa một lần mỗi ngày.
-        if ($award && !$DB->record_exists_select('local_edtech_srs', 'userid = ? AND due <= ?', [$userid, time()])) {
-            points::award($userid, 'srs', util::daykey(), points::value('srs'));
-        }
         return $new;
     }
 }
