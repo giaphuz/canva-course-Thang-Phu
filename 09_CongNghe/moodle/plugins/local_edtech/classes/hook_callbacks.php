@@ -405,6 +405,36 @@ class hook_callbacks {
     }
 
     /**
+     * Ảnh nền trong styles.css viết dạng /local/edtech/pix/... Khi Moodle nằm trong thư mục con (vd /moodle) thì đường dẫn đó trật,
+     * nên chép lại đúng các luật có url(/local/edtech/...) với đường dẫn đầy đủ theo wwwroot.
+     */
+    private static function subpath_css(): string {
+        global $CFG;
+        $path = rtrim((string) parse_url($CFG->wwwroot, PHP_URL_PATH), '/');
+        if ($path === '') {
+            return '';
+        }
+        $css = @file_get_contents(__DIR__ . '/../styles.css');
+        if ($css === false) {
+            return '';
+        }
+        $css = preg_replace('~/\*.*?\*/~s', '', $css);
+        if (!preg_match_all('~([^{}]+)\{([^{}]*url\("/local/edtech/[^{}]*)\}~', $css, $m, PREG_SET_ORDER)) {
+            return '';
+        }
+        $out = '';
+        foreach ($m as [, $sel, $body]) {
+            $body = str_replace('url("/local/edtech/', 'url("' . $path . '/local/edtech/', $body);
+            // Đứng trước hay sau CSS của theme cũng phải thắng, nên thêm !important cho khai báo có url().
+            $parts = array_map(static function (string $d): string {
+                return strpos($d, 'url(') !== false ? rtrim($d) . ' !important' : $d;
+            }, explode(';', $body));
+            $out .= trim($sel) . '{' . implode(';', $parts) . '}';
+        }
+        return '<style>' . $out . '</style>';
+    }
+
+    /**
      * Nội dung khoá (chân trang, ảnh ếch) ghi đường dẫn tuyệt đối /local/edtech/... Khi Moodle nằm trong thư mục con
      * (vd http://localhost/moodle) ảnh sẽ vỡ: thêm tiền tố wwwroot cho ảnh. Ở tên miền gốc thì không in gì.
      */
@@ -465,7 +495,8 @@ class hook_callbacks {
             . '<style>.navbar .navbar-brand{display:block;width:96px;height:44px;margin-right:12px;font-size:0;color:transparent;'
             . 'background:url("' . (new \moodle_url('/local/edtech/pix/logo-full.png'))->out(false) . '") left center/contain no-repeat}</style>'
             . self::brand_css()
-            . self::subpath_fixer());
+            . self::subpath_fixer()
+            . self::subpath_css());
     }
 
     /**
