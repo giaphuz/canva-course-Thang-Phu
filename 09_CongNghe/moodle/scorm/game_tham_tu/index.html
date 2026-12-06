@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thám tử thiết kế</title>
+<link rel="stylesheet" href="style.css"><script src="scorm12.js"></script><script src="designs.js"></script>
+<style>
+.hud{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.hud .pill{font-size:1rem;padding:6px 14px;background:#1f3a5f;color:#fff}
+.timer{height:10px;background:#e1e8ef;border-radius:9px;overflow:hidden}.timer div{height:100%;background:#f2a541;transition:width .1s linear}
+.stage{display:grid;grid-template-columns:320px 1fr;gap:20px}@media(max-width:760px){.stage{grid-template-columns:1fr}}
+.rank{font-size:1.6rem;font-weight:800;color:#2a6f97}
+.lv{display:flex;gap:6px;margin:10px 0}.lv span{flex:1;height:8px;border-radius:6px;background:#e1e8ef}.lv span.on{background:#2a9d8f}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+var PR = ['Phân cấp', 'Căn lề', 'Khoảng trắng', 'Màu và font', 'Tương phản'];
+var BAD = {
+  'Phân cấp': {titleSize: 13}, 'Căn lề': {align: 'messy'}, 'Khoảng trắng': {margin: 3, lines: ['Học thiết kế từ A đến Z', 'Làm sự kiện thật cho 2.000+ SV', 'Chứng nhận cuối kỳ', 'Kết bạn, học quay dựng', 'Viết bài, làm sự kiện']},
+  'Màu và font': {palette: 'rainbow', fonts: 5}, 'Tương phản': {palette: 'low'}
+};
+var TOPICS = [['ĐÊM NHẠC MÙA ĐÔNG', 'CLB GUITAR'], ['HỘI CHỢ VIỆC LÀM', 'ĐOÀN TRƯỜNG'], ['TUYỂN THÀNH VIÊN', 'CLB EDTECH'], ['GIẢI CHẠY XANH', 'HỘI SINH VIÊN'], ['NGÀY HỘI STEM', 'KHOA KHCN GIÁO DỤC'], ['WORKSHOP CANVA', 'BAN TRUYỀN THÔNG'], ['HIẾN MÁU NHÂN ĐẠO', 'CLB TÌNH NGUYỆN'], ['CUỘC THI Ý TƯỞNG', 'CLB KHỞI NGHIỆP']];
+var TIPS = {'Phân cấp': 'Tiêu đề phải to hơn hẳn nội dung để mắt biết đọc gì trước.', 'Căn lề': 'Các khối nên bám một đường gióng chung.', 'Khoảng trắng': 'Chừa lề quanh mép và khoảng cách giữa các nhóm.', 'Màu và font': 'Tối đa 3–4 màu và 2 font.', 'Tương phản': 'Chữ phải khác hẳn màu nền (sáng trên tối hoặc ngược lại).'};
+var RANKS = [[0, 'Mới bắt đầu (Novice)'], [35, 'Bắt đầu thực hành (Advanced Beginner)'], [60, 'Có năng lực (Competent)'], [80, 'Thành thục (Proficient)'], [95, 'Chuyên gia (Expert)']];
+var G, ROUNDS = 8, TIME = 15, tick;
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function newGame() {
+  var order = shuffle(PR.concat(shuffle(PR.slice()).slice(0, ROUNDS - PR.length)));
+  G = {r: 0, score: 0, streak: 0, best: 0, correct: 0, order: order, topics: shuffle(TOPICS.slice()), miss: {}};
+  round();
+}
+var app = document.getElementById('app');
+function intro() {
+  app.innerHTML = '<div class="hero"><div class="k">Module 3 · Game ôn tập · SCORM</div><h1>Thám tử thiết kế</h1><p>8 poster, mỗi poster phạm <b>một</b> lỗi trong 5 nguyên tắc. Tìm ra lỗi trong 15 giây. Trả lời nhanh và đúng liên tiếp để nhận thưởng chuỗi.</p></div>' +
+    '<div class="card"><p><span class="pill">Đúng: 100 điểm</span><span class="pill">Thưởng tốc độ: tới 50</span><span class="pill">Chuỗi đúng: +20 mỗi câu</span></p><p class="muted">Điểm cao nhất của bạn được ghi vào Sổ điểm và hiện trên Bảng xếp hạng của khóa học.</p><button class="btn" onclick="newGame()">Bắt đầu điều tra</button></div>';
+}
+function round() {
+  var p = G.order[G.r], t = G.topics[G.r % G.topics.length];
+  G.ans = p; G.t0 = Date.now(); G.locked = false;
+  var opts = shuffle(PR.slice()).filter(function (x) { return x !== p; }).slice(0, 3).concat([p]); opts = shuffle(opts);
+  app.innerHTML = '<div class="hud"><span class="pill">Vòng ' + (G.r + 1) + '/' + ROUNDS + '</span><span class="pill">Điểm ' + G.score + '</span><span class="pill">Chuỗi ' + G.streak + '</span></div>' +
+    '<div class="timer"><div id="tm" style="width:100%"></div></div>' +
+    '<div class="card stage"><div>' + Designs.poster(Object.assign({title: t[0], sub: t[1]}, BAD[p])) + '</div><div><h2>Poster này phạm lỗi gì?</h2><div class="choices">' +
+    opts.map(function (o) { return '<button class="choice" data-o="' + o + '">' + o + '</button>'; }).join('') + '</div><div id="fb" class="fb"></div><p><button class="btn" id="nx" style="display:none">Tiếp tục</button></p></div></div>';
+  document.querySelectorAll('.choice').forEach(function (b) { b.onclick = function () { answer(b.getAttribute('data-o'), b); }; });
+  clearInterval(tick); tick = setInterval(function () {
+    var left = TIME - (Date.now() - G.t0) / 1000; var el = document.getElementById('tm'); if (el) el.style.width = Math.max(0, 100 * left / TIME) + '%';
+    if (left <= 0) answer(null, null);
+  }, 100);
+}
+function answer(o, btn) {
+  if (G.locked) return; G.locked = true; clearInterval(tick);
+  var ok = o === G.ans, secs = (Date.now() - G.t0) / 1000;
+  document.querySelectorAll('.choice').forEach(function (b) { if (b.getAttribute('data-o') === G.ans) b.classList.add('ok'); });
+  if (btn && !ok) btn.classList.add('no');
+  var gain = 0;
+  if (ok) { G.correct++; G.streak++; G.best = Math.max(G.best, G.streak); gain = 100 + Math.round(50 * Math.max(0, TIME - secs) / TIME) + (G.streak > 1 ? 20 * (G.streak - 1) : 0); G.score += gain; }
+  else { G.streak = 0; G.miss[G.ans] = (G.miss[G.ans] || 0) + 1; }
+  var fb = document.getElementById('fb'); fb.className = 'fb ' + (ok ? 'ok' : 'no');
+  fb.innerHTML = (ok ? 'Chính xác! +' + gain + ' điểm. ' : (o ? 'Chưa đúng. ' : 'Hết giờ. ') + 'Lỗi là <b>' + G.ans + '</b>. ') + TIPS[G.ans];
+  var nx = document.getElementById('nx'); nx.style.display = 'inline-block';
+  nx.onclick = function () { G.r++; if (G.r >= ROUNDS) end(); else round(); };
+}
+function end() {
+  var pct = Math.round(100 * G.correct / ROUNDS), rank = RANKS.filter(function (r) { return pct >= r[0]; }).pop()[1];
+  var weak = Object.keys(G.miss);
+  SCORM.finishScore(pct, null, 'completed');
+  SCORM.set('cmi.suspend_data', 'best:' + G.score); SCORM.commit();
+  app.innerHTML = '<div class="hero"><div class="k">Kết thúc điều tra</div><h1>Danh hiệu: ' + rank + '</h1></div><div class="card grid2"><div><div class="big">' + G.correct + '/' + ROUNDS + '</div><p>Điểm game: <b>' + G.score + '</b> · Chuỗi dài nhất: <b>' + G.best + '</b></p><div class="lv">' + RANKS.map(function (r) { return '<span class="' + (pct >= r[0] ? 'on' : '') + '"></span>'; }).join('') + '</div><p class="muted">Danh hiệu theo thang Dreyfus. Điểm ghi vào Sổ điểm: ' + pct + '/100.</p></div><div><h3>Nên ôn lại</h3>' +
+    (weak.length ? '<ul>' + weak.map(function (w) { return '<li><b>' + w + ':</b> ' + TIPS[w] + '</li>'; }).join('') + '</ul>' : '<p>Không có! Bạn nhận diện chuẩn cả 5 nguyên tắc.</p>') +
+    '<button class="btn" onclick="newGame()">Chơi lại để tăng điểm</button></div></div>';
+}
+SCORM.init(); intro();
+</script></body></html>

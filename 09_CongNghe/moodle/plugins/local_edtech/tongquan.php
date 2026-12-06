@@ -173,7 +173,7 @@ function local_edtech_overview_status(): string {
     if ($byState['pending']) {
         $data = ['kind' => 'pending', 'step' => 3, 'title' => 'Đơn của bạn đang chờ giáo viên duyệt',
             'text' => 'Bạn chưa vào học được ngay: giáo viên hoặc ban quản trị của khoá sẽ xem đơn rồi duyệt. '
-                . 'Khi được duyệt, bạn nhận thông báo ở chuông 🔔 trên web và email gửi về <b>' . $mail . '</b>, rồi vào học luôn.',
+                . 'Khi được duyệt, bạn nhận thông báo ở chuông thông báo trên web và email gửi về <b>' . $mail . '</b>, rồi vào học luôn.',
             'frog' => util::frog_url('letter'), 'primarylabel' => 'Xem hoặc sửa đơn', 'primaryurl' => '#cac-khoa'];
     } else if ($byState['waitlist']) {
         $data = ['kind' => 'waitlist', 'step' => 3, 'title' => 'Khoá đã đủ chỗ, bạn đang ở danh sách chờ',

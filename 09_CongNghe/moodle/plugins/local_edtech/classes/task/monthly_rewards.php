@@ -61,7 +61,7 @@ class monthly_rewards extends \core\task\scheduled_task {
         $message->name = 'monthlyreward';
         $message->userfrom = \core_user::get_noreply_user();
         $message->userto = $user;
-        $message->subject = "🏆 {$title}";
+        $message->subject = "{$title}";
         $message->fullmessage = $text;
         $message->fullmessageformat = FORMAT_PLAIN;
         $message->fullmessagehtml = '<p>' . s($text) . '</p><p><a href="' . $url->out() . '">Xem bảng xếp hạng</a></p>';

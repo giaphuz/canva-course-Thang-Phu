@@ -66,7 +66,7 @@ class study_reminders extends \core\task\scheduled_task {
             $text = $sum['needseconds'] === 0
                 ? 'Hôm nay bạn chưa ghé khoá Canva. Chỉ cần vào học một chút là giữ được chuỗi!'
                 : "Hôm nay bạn mới học {$sum['todayminutes']}/{$need} phút. Học thêm một chút trước nửa đêm để "
-                    . ($streak > 0 ? "giữ chuỗi {$streak} ngày 🔥." : 'bắt đầu chuỗi mới 🔥.');
+                    . ($streak > 0 ? "giữ chuỗi {$streak} ngày." : 'bắt đầu chuỗi mới.');
             $message = new \core\message\message();
             $message->component = 'local_edtech';
             $message->name = 'studyreminder';

@@ -244,7 +244,7 @@ class hook_callbacks {
             $return = $PAGE->has_set_url() ? $PAGE->url->out_as_local_url(false) : '';
             $resend = new \moodle_url('/local/edtech/verify.php', ['action' => 'resend', 'sesskey' => sesskey(), 'return' => $return]);
             $hook->add_html('<div class="edtech-verifybar" role="status" id="edtech-verifybar">'
-                . '<span class="edtech-verifybar__icon" aria-hidden="true">✉</span>'
+                . '<span class="edtech-verifybar__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg></span>'
                 . '<p>Xác nhận Gmail <b>' . s($USER->email) . '</b> để nhận <b>chứng nhận</b> và <b>quà top 5</b>. '
                 . 'Mở thư của ếch Tếch (xem cả mục Spam) và bấm <b>Xác nhận Gmail</b>.</p>'
                 . '<a class="edtech-verifybar__btn" href="' . $resend->out() . '">Gửi lại thư</a>'
@@ -296,6 +296,7 @@ class hook_callbacks {
 
             $config = [
                 'rate' => $rate,
+                'next' => $student && $cmid ? self::next_activity($cmid) : null,
                 'loggedin' => $loggedin,
                 'login' => $islogin,
                 'signup' => strpos((string) $PAGE->pagetype, 'login-signup') === 0,
@@ -365,6 +366,25 @@ class hook_callbacks {
      * Hàng nút chọn độ khó sau khi trả lời: trang xem lại bài kiểm tra (mỗi câu đã vào Ôn tập nhanh, chưa chọn lần nào)
      * và trang video tương tác (mỗi câu hỏi H5P trong video có bản sao trong ngân hàng câu hỏi).
      */
+    /**
+     * Hoạt động kế tiếp sau hoạt động đang mở (theo thứ tự trên trang khoá, bỏ qua nhãn và ngân hàng câu hỏi).
+     *
+     * @return array|null ['name' => ..., 'url' => ...]
+     */
+    protected static function next_activity(int $cmid): ?array {
+        global $PAGE, $USER;
+        $list = \local_edtech\local\assistant::ordered(get_fast_modinfo($PAGE->course, (int) $USER->id));
+        $found = false;
+        foreach ($list as $row) {
+            $cm = $row['cm'];
+            if ($found && $cm->visible && $cm->has_view() && !in_array($cm->modname, ['label', 'qbank'], true)) {
+                return ['name' => format_string($cm->name), 'url' => $cm->url->out(false)];
+            }
+            $found = $found || (int) $cm->id === $cmid;
+        }
+        return null;
+    }
+
     protected static function rate_data(int $cmid, string $modname): ?array {
         global $PAGE, $DB, $USER, $CFG;
         $userid = (int) $USER->id;

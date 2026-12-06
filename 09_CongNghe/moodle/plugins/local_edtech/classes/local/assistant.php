@@ -108,7 +108,7 @@ class assistant {
             $map[] = [
                 'kicker' => $kicker ?: ($s['num'] == 0 ? 'Bắt đầu' : 'Phần ' . $s['num']),
                 'title' => $title,
-                'badge' => preg_match('/(\d+)$/u', $kicker, $mm) ? $mm[1] : ($s['num'] == 0 ? '★' : '🏁'),
+                'badge' => preg_match('/(\d+)$/u', $kicker, $mm) ? $mm[1] : ($s['num'] == 0 ? '★' : '<i class="edt-i3d edt-i3d--co-dich" aria-hidden="true"></i>'),
                 'groups' => self::groups($modinfo, $completion, $s['rows'], $user->id, $next),
                 'expanded' => $nexttop ? $s['id'] == $nexttop : $i === 0,
                 'name' => $s['name'],
@@ -156,16 +156,16 @@ class assistant {
         if (!$isnew && $summary['needseconds'] > 0) {
             if ($summary['earnedtoday']) {
                 $lines[] = ['pose' => 'cheer', 'pointer' => false,
-                    'text' => "Đã giữ chuỗi 🔥 <b>{$summary['streak']} ngày</b>!"];
+                    'text' => "Đã giữ chuỗi <i class=\"edt-i3d edt-i3d--lua\" aria-hidden=\"true\"></i> <b>{$summary['streak']} ngày</b>!"];
             } else {
                 $left = max(1, $summary['needminutes'] - $summary['todayminutes']);
                 $lines[] = ['pose' => 'book', 'pointer' => false,
-                    'text' => "Thêm <b>{$left} phút</b> nữa để giữ chuỗi 🔥."];
+                    'text' => "Thêm <b>{$left} phút</b> nữa để giữ chuỗi <i class=\"edt-i3d edt-i3d--lua\" aria-hidden=\"true\"></i>."];
             }
         }
         if ($next && $next->modname === 'quiz') {
             $lines[] = ['pose' => 'letter', 'pointer' => false,
-                'text' => 'Đúng ngay lần đầu được cộng sao ⭐.'];
+                'text' => 'Đúng ngay lần đầu được cộng sao <i class="edt-i3d edt-i3d--sao" aria-hidden="true"></i>.'];
         }
 
         $modules = count(array_filter($map, fn($m) => strpos($m['kicker'], 'Module') === 0));

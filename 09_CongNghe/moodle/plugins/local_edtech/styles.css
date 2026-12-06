@@ -1438,6 +1438,15 @@ body:has(.stickyfooter) .edtech-fab {
     }
 }
 
+/* Màn hình hẹp: hai nút mở thanh bên của Moodle nằm sát chân trang; nút Góp ý phải nằm trên chúng, nếu không
+   bấm trúng mép là bật thanh bên phải ra thay vì mở hộp góp ý. */
+@media (max-width: 991.98px) {
+    body:has(.drawer-toggler) .edtech-fab,
+    body:has(.stickyfooter) .edtech-fab {
+        bottom: 172px;
+    }
+}
+
 .edtech-panel {
     position: fixed;
     right: 20px;
@@ -2773,8 +2782,8 @@ html:not([data-bs-theme="dark"]) .edtech-iconbtn .i-sun {
 }
 
 .edtech-doc__map li.is-soon::before {
-    content: "🔒";
-    background: var(--edt-paper);
+    content: "";
+    background: var(--edt-paper) url("/local/edtech/pix/i3d/khoa.webp") center / 18px no-repeat;
 }
 
 .edtech-doc__map span {
@@ -4608,12 +4617,97 @@ html body #region-main .alert .close {
     opacity: .5;
 }
 
+/* ---------- Nút "Học tiếp" trên trang chơi SCORM ---------- */
+.edt-nextbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    margin-left: 8px;
+    padding: 7px 16px;
+    border-radius: 12px;
+    background: var(--edt-paper);
+    box-shadow: inset 0 0 0 2px var(--edt-line);
+    color: var(--edt-ink) !important;
+    font-weight: 700;
+    text-decoration: none !important;
+    vertical-align: middle;
+}
+.edt-nextbtn span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.edt-nextbtn.is-ready {
+    background: var(--edt-teal);
+    box-shadow: 0 3px 0 var(--edt-teal-600);
+    color: var(--edt-on-teal, #062c2e) !important;
+    animation: edt-nextpulse 1.6s ease-in-out 3;
+}
+@keyframes edt-nextpulse {
+    50% { transform: scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .edt-nextbtn.is-ready { animation: none; }
+}
+
 /* ---------- Hộp "Điều kiện hoàn thành" ---------- */
+/* Gọn thành một dòng: "Điều kiện hoàn thành:" rồi các điều kiện dạng nhãn tròn (xong thì xanh). */
 html body .activity-information {
-    padding: 14px 18px;
+    margin-bottom: 12px;
+    padding: 8px 14px;
     border: 2px solid var(--edt-line);
-    border-radius: 14px;
+    border-radius: 12px;
     background: var(--edt-page);
+}
+html body .activity-information .activity-details,
+html body .activity-information .completion-info {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+}
+html body .activity-information .automatic-completion-conditions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+}
+html body .activity-information .automatic-completion-title {
+    padding: 0;
+    color: var(--edt-ink-2);
+    font-size: .88rem;
+}
+html body .activity-information .activity-completion-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+html body .activity-information .activity-completion-list li {
+    padding: 0;
+}
+html body .activity-information .activity-completion-list li > div {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px;
+    border: 1.5px solid var(--edt-line);
+    border-radius: 999px;
+    background: var(--edt-paper);
+    font-size: .86rem;
+}
+html body .activity-information .activity-completion-list li > .automatic-completion-is-complete,
+html body .activity-information .activity-completion-list li > .completion-pass {
+    border-color: #b8e7a3;
+    background: #ecf9e4;
+    color: #2b7a0b;
+}
+html[data-bs-theme="dark"] body .activity-information .activity-completion-list li > .automatic-completion-is-complete {
+    border-color: rgba(88, 204, 2, .45);
+    background: rgba(88, 204, 2, .14);
+    color: #9be36a;
 }
 html body .activity-header .activity-description {
     margin-bottom: 0;

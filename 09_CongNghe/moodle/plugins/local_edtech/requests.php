@@ -291,7 +291,7 @@ echo '<div class="edt-req__excel">'
     . '<form method="post" enctype="multipart/form-data" action="' . $baseurl->out(false) . '" class="edt-req__upload">'
     . '<input type="hidden" name="sesskey" value="' . sesskey() . '"><input type="hidden" name="action" value="upload">'
     . '<input type="file" name="decisions" accept=".xlsx,.csv,.ods" required class="form-control">'
-    . '<button class="edtech-btn edtech-btn--primary" type="submit">⬆ Tải lên và xem trước</button></form></div>';
+    . '<button class="edtech-btn edtech-btn--primary" type="submit">Tải lên và xem trước</button></form></div>';
 
 if (!$rows) {
     echo '<div class="edt-req__empty">Không có đơn nào khớp bộ lọc.</div>';

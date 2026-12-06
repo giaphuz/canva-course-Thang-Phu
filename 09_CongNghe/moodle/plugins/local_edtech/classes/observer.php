@@ -231,7 +231,7 @@ class observer {
         }
         // Hàm chạy ở cả lúc nộp và lúc chấm xong: lời nhắc làm lại chỉ gửi một lần, khi đã chấm đủ.
         if ($earned > 0) {
-            self::queue_toast($userid, "+{$earned} ⭐ từ " . format_string($quiz->name) . ($correct === $total ? ' · đúng hết, giỏi quá!' : ''));
+            self::queue_toast($userid, "+{$earned} sao từ " . format_string($quiz->name) . ($correct === $total ? ' · đúng hết, giỏi quá!' : ''));
         } else if ($retrypts > 0) {
             self::queue_toast($userid, "+{$retrypts} XP vì làm lại đúng câu từng sai. Sao chỉ tính ở lần làm đầu.");
         } else if (!$first && !$retryany && $graded && $event instanceof \mod_quiz\event\attempt_graded) {
