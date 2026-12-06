@@ -9,7 +9,11 @@
         <div class="edtech-profile__who">
             <h2>{{name}}</h2>
             <p>{{#email}}{{email}} · {{/email}}Tham gia từ {{since}}</p>
-            <span class="edtech-chip">{{pathlabel}}</span>
+            <div class="edtech-profile__path">
+                <span class="edtech-chip">{{pathlabel}}</span>
+                {{#summary.nextpathlabel}}<span class="edtech-profile__next">Từ mai: <b>{{summary.nextpathlabel}}</b></span>{{/summary.nextpathlabel}}
+                {{#isme}}{{#pathurl}}<a class="edtech-profile__pathbtn" href="{{pathurl}}">{{#haspath}}Đổi lộ trình{{/haspath}}{{^haspath}}Chọn lộ trình{{/haspath}}</a>{{/pathurl}}{{/isme}}
+            </div>
             {{#isme}}<p><a class="edtech-link" href="{{editurl}}">Sửa hồ sơ, ảnh đại diện</a></p>{{/isme}}
         </div>
         <img class="edtech-profile__frog" src="{{frog}}" alt="" width="120" height="120">

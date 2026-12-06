@@ -85,6 +85,8 @@ $data = [
     'frog' => util::frog_url($sum['streak'] >= 3 ? 'cheer' : 'wave'),
     'editurl' => (new moodle_url('/user/edit.php', ['id' => $userid]))->out(false),
     'isme' => $userid == $USER->id,
+    'pathurl' => \local_edtech\local\hub::path_choice_url($courseid),
+    'haspath' => !empty($st->path),
     'summary' => $sum,
     'progress' => $progress === null ? 0 : (int) round($progress),
     'rank' => $rank,
