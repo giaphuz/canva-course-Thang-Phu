@@ -35,12 +35,12 @@ class monthly_rewards extends \core\task\scheduled_task {
         $top = array_slice(leaderboard::month(-1, $courseid), 0, 5);
         foreach ($top as $row) {
             $sent += (int) $this->send((int) $row->id, "Top {$row->rank} bảng xếp hạng tháng {$month}",
-                "Bạn đứng hạng {$row->rank} bảng xếp hạng tháng {$month} với {$row->pts} điểm.", $courseid);
+                "Bạn đứng hạng {$row->rank} bảng xếp hạng tháng {$month} với {$row->pts} XP.", $courseid);
         }
         $improved = leaderboard::most_improved(-1, array_map(fn($r) => (int) $r->id, $top), $courseid);
         if ($improved) {
             $sent += (int) $this->send((int) $improved->id, "Tiến bộ nhất tháng {$month}",
-                "Bạn là người tiến bộ nhất tháng {$month}: {$improved->pts} điểm, tăng {$improved->gain} điểm so với tháng trước.",
+                "Bạn là người tiến bộ nhất tháng {$month}: {$improved->pts} XP, tăng {$improved->gain} XP so với tháng trước.",
                 $courseid);
         }
         mtrace("local_edtech: đã gửi thư chúc mừng tháng {$month} cho {$sent} người.");

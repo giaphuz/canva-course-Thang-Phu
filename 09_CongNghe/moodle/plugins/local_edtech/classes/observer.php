@@ -132,7 +132,7 @@ class observer {
     }
 
     /**
-     * Đăng nhập: chốt chuỗi (lộ trình không giới hạn được giữ chuỗi khi đăng nhập) và đưa học viên thẳng vào khoá.
+     * Đăng nhập: chốt chuỗi (dùng thẻ bảo vệ cho ngày lỡ) và đưa học viên thẳng vào khoá.
      */
     public static function user_loggedin(\core\event\user_loggedin $event): void {
         global $SESSION, $CFG;
@@ -173,13 +173,14 @@ class observer {
     }
 
     /**
-     * Nộp bài kiểm tra: mỗi câu vào bộ ôn tập; câu đúng ở lần làm đầu được +10 sao, đúng hết +10 sao nữa.
+     * Nộp bài kiểm tra: mỗi câu vào bộ ôn tập; câu đúng ở lần làm đầu được +10 sao, đúng hết +10 sao nữa;
+     * làm lại đúng câu lần đầu sai được +5 XP (không sao).
      */
-    public static function quiz_submitted(\mod_quiz\event\attempt_submitted $event): void {
+    public static function quiz_submitted(\core\event\base $event): void {
         global $DB, $CFG;
         require_once($CFG->libdir . '/questionlib.php');
         $attempt = $DB->get_record('quiz_attempts', ['id' => $event->objectid]);
-        if (!$attempt || !empty($attempt->preview)) {
+        if (!$attempt || !empty($attempt->preview) || $attempt->state !== 'finished') {
             return;
         }
         $quiz = $DB->get_record('quiz', ['id' => $attempt->quiz], 'id, course, name');
@@ -192,6 +193,8 @@ class observer {
         $correct = 0;
         $total = 0;
         $earned = 0;
+        $retrypts = 0;
+        $retryany = false;
         foreach ($quba->get_slots() as $slot) {
             $qa = $quba->get_question_attempt($slot);
             $fraction = $qa->get_fraction();
@@ -210,15 +213,29 @@ class observer {
             if ($ok && $first && state::award_stars($userid, util::stars_per_correct(), 'quizq', (int) $question->id)) {
                 $earned += util::stars_per_correct();
             }
+            // Làm lại đúng câu lần đầu làm sai: ít XP hơn, không sao, mỗi câu một lần.
+            if ($ok && !$first
+                    && !$DB->record_exists('local_edtech_stars', ['userid' => $userid, 'reason' => 'quizq', 'refid' => $question->id])
+                    && points::award($userid, 'retry', (int) $question->id, points::value('retry'))) {
+                $retrypts += points::value('retry');
+            }
+            if ($ok && !$first && $DB->record_exists('local_edtech_points', ['userid' => $userid, 'reason' => 'retry',
+                    'refid' => $question->id])) {
+                $retryany = true;
+            }
         }
-        if ($first && $total > 0 && $correct === $total
+        $graded = $total > 0 && $total === count($quba->get_slots());
+        if ($first && $graded && $correct === $total
                 && state::award_stars($userid, util::perfect_bonus(), 'quizperfect', (int) $quiz->id)) {
             $earned += util::perfect_bonus();
         }
+        // Hàm chạy ở cả lúc nộp và lúc chấm xong: lời nhắc làm lại chỉ gửi một lần, khi đã chấm đủ.
         if ($earned > 0) {
             self::queue_toast($userid, "+{$earned} ⭐ từ " . format_string($quiz->name) . ($correct === $total ? ' · đúng hết, giỏi quá!' : ''));
-        } else if (!$first) {
-            self::queue_toast($userid, 'Làm lại để nhớ lâu hơn. Sao chỉ tính ở lần làm đầu, còn câu sai đã vào ô Ôn tập nhanh.');
+        } else if ($retrypts > 0) {
+            self::queue_toast($userid, "+{$retrypts} XP vì làm lại đúng câu từng sai. Sao chỉ tính ở lần làm đầu.");
+        } else if (!$first && !$retryany && $graded && $event instanceof \mod_quiz\event\attempt_graded) {
+            self::queue_toast($userid, 'Làm lại để nhớ lâu hơn. Sao và XP chỉ tính ở lần làm đầu, câu sai đã vào ô Ôn tập nhanh.');
         }
     }
 
@@ -242,16 +259,66 @@ class observer {
         $text = $DB->get_field_sql(
             "SELECT o.text FROM {choice_answers} a JOIN {choice_options} o ON o.id = a.optionid
               WHERE a.choiceid = ? AND a.userid = ? ORDER BY a.timemodified DESC", [$cm->instance, $userid], IGNORE_MULTIPLE);
-        $path = '';
-        if ($text !== false) {
-            $t = \core_text::strtolower(strip_tags($text));
-            $path = str_contains($t, '1 tháng') ? '1m' : (str_contains($t, '3 tháng') ? '3m'
-                : (str_contains($t, '6 tháng') ? '6m' : 'free'));
+        $path = $text !== false ? self::path_from_text((string) $text) : '';
+        $r = state::request_path($userid, $path);
+        $st = state::get($userid);
+        $fmt = fn(int $time) => userdate($time, '%d/%m');
+        switch ($r['status']) {
+            case 'now':
+                self::sync_path_group($userid, $path, (int) $cm->course);
+                self::queue_toast($userid, 'Đã chọn ' . util::path_label($path) . '. Mục tiêu mỗi ngày của bạn đã cập nhật.');
+                break;
+            case 'tomorrow':
+                self::queue_toast($userid, 'Từ ngày mai (' . $fmt(time() + DAYSECS) . ') bạn học theo ' . util::path_label($path)
+                    . '. Hôm nay vẫn tính theo ' . util::path_label($st->path) . '.');
+                break;
+            case 'cancel':
+                self::queue_toast($userid, 'Đã huỷ đổi lộ trình, bạn tiếp tục ' . util::path_label($st->path) . '.');
+                break;
+            case 'wait':
+                self::queue_toast($userid, 'Mỗi 7 ngày được đổi lộ trình một lần. Bạn vừa đổi ngày ' . $fmt((int) $st->pathchanged)
+                    . ', có thể đổi lại từ ngày ' . $fmt($r['until']) . '.');
+                break;
         }
-        state::set_path($userid, $path);
-        self::sync_path_group($userid, $path, (int) $cm->course);
-        if ($path) {
-            self::queue_toast($userid, 'Đã chọn ' . util::path_label($path) . '. Mục tiêu và bảng xếp hạng của bạn đã cập nhật.');
+        // Lựa chọn không được nhận (đang chờ 7 ngày, hoặc bỏ chọn): đưa ô chọn về đúng lộ trình đang theo.
+        if (in_array($r['status'], ['wait', 'same'], true)) {
+            self::restore_path_answer((int) $cm->instance, $userid, (string) ($st->nextpath ?: $st->path));
+        }
+    }
+
+    /** Lộ trình từ chữ của lựa chọn ("1 tháng · ...", "Tự do · ..."). */
+    public static function path_from_text(string $text): string {
+        $t = \core_text::strtolower(strip_tags($text));
+        return str_contains($t, '1 tháng') ? '1m' : (str_contains($t, '3 tháng') ? '3m'
+            : (str_contains($t, '6 tháng') ? '6m' : 'free'));
+    }
+
+    /** Đặt lại câu trả lời của hoạt động "Chọn lộ trình" về một lộ trình (không phát sự kiện). */
+    protected static function restore_path_answer(int $choiceid, int $userid, string $path): void {
+        global $DB;
+        if ($path === '') {
+            return;
+        }
+        $optionid = 0;
+        foreach ($DB->get_records('choice_options', ['choiceid' => $choiceid], 'id', 'id, text') as $o) {
+            if (self::path_from_text((string) $o->text) === $path) {
+                $optionid = (int) $o->id;
+                break;
+            }
+        }
+        if (!$optionid) {
+            return;
+        }
+        $answers = $DB->get_records('choice_answers', ['choiceid' => $choiceid, 'userid' => $userid]);
+        if (!$answers) {
+            $DB->insert_record('choice_answers', (object) ['choiceid' => $choiceid, 'userid' => $userid, 'optionid' => $optionid,
+                'timemodified' => time()]);
+            return;
+        }
+        foreach ($answers as $a) {
+            if ((int) $a->optionid !== $optionid) {
+                $DB->set_field('choice_answers', 'optionid', $optionid, ['id' => $a->id]);
+            }
         }
     }
 
@@ -286,12 +353,13 @@ class observer {
         }
     }
 
-    /** Nhận huy hiệu Sao bạc (hoàn thành một bài): cộng điểm tháng. */
+    /** Nhận huy hiệu có XP (xong bài, xong module, xong khoá, thiết kế xuất sắc): cộng XP. */
     public static function badge_awarded(\core\event\badge_awarded $event): void {
         global $DB;
         $badge = $DB->get_record('badge', ['id' => $event->objectid], 'id, courseid, name');
-        if ($badge && points::is_lesson_badge($badge)) {
-            points::award((int) $event->relateduserid, 'lesson', (int) $badge->id, points::value('lesson'));
+        $reason = $badge ? points::badge_reason($badge) : '';
+        if ($reason) {
+            points::award((int) $event->relateduserid, $reason, (int) $badge->id, points::value($reason));
         }
     }
 

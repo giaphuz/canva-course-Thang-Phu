@@ -9,6 +9,9 @@
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="path" TYPE="char" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="1m, 3m, 6m, free hoặc rỗng"/>
+        <FIELD NAME="nextpath" TYPE="char" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Lộ trình vừa đổi, áp dụng từ nextpathday"/>
+        <FIELD NAME="nextpathday" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Ngày YYYYMMDD bắt đầu dùng nextpath"/>
+        <FIELD NAME="pathchanged" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Lúc đổi lộ trình gần nhất (7 ngày đổi một lần)"/>
         <FIELD NAME="stars" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="freezes" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="freezesused" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>

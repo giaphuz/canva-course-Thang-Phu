@@ -34,7 +34,10 @@ foreach ($DB->get_records('badge', ['courseid' => $courseid], 'id') as $b) {
         mtrace("Thiếu ảnh {$file}.png cho {$b->name}");
         continue;
     }
-    badges_process_badge_image(new badge($b->id), $path);
+    // Moodle xoá tệp ảnh sau khi nạp: đưa bản sao tạm, giữ ảnh gốc.
+    $tmp = make_request_directory() . '/' . $file . '.png';
+    copy($path, $tmp);
+    badges_process_badge_image(new badge($b->id), $tmp);
     mtrace("{$file}.png → {$b->name}");
     $done++;
 }

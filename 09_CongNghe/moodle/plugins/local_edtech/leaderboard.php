@@ -48,8 +48,9 @@ $data = [
     'isfame' => $view === 'fame',
     'isprev' => $view === 'prev',
     'monthlabel' => points::month_label($monthstart),
-    'pts' => ['day' => points::value('day'), 'star' => points::value('star'), 'lesson' => points::value('lesson'),
-        'srs' => points::value('srs'), 'freemin' => util::setting('ptsfreeminutes', 5)],
+    'pts' => ['day' => points::value('day'), 'star' => points::value('star') * util::stars_per_correct(),
+        'lesson' => points::value('lesson'), 'module' => points::value('module'), 'course' => points::value('course'),
+        'best' => points::value('best'), 'retry' => points::value('retry'), 'freemin' => util::setting('freeminutes', 5), 'improvedmin' => util::setting('improvedmin', 50)],
     'podium' => [],
     'rest' => [],
     'fame' => [],
@@ -95,7 +96,7 @@ if ($view === 'fame') {
     usort($data['podium'], fn($a, $b) => [2 => 0, 1 => 1, 3 => 2][$a['rank']] <=> [2 => 0, 1 => 1, 3 => 2][$b['rank']]);
     if (!$data['isprev'] && util::is_student((int) $USER->id, $courseid)) {
         $b = points::breakdown((int) $USER->id, $monthstart, points::month_start(1));
-        $data['mine'] = ['day' => $b['day'], 'star' => $b['star'], 'lesson' => $b['lesson'], 'srs' => $b['srs']];
+        $data['mine'] = ['day' => $b['day'], 'star' => $b['star'], 'lesson' => $b['lesson']];
         if (!$data['me']) {
             $data['nome'] = true;
         }

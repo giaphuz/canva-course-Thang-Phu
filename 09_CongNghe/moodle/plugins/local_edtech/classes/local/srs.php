@@ -37,11 +37,11 @@ class srs {
     /** Các mức tự đánh giá. */
     const GRADES = ['again', 'hard', 'good', 'easy'];
 
-    /** Thêm thẻ khi người học làm một câu hỏi lần đầu. Sai thì 10 phút sau gặp lại, đúng thì ngày mai. */
-    public static function add_card(int $userid, int $questionid, bool $correct): void {
+    /** Thêm thẻ khi người học làm một câu hỏi lần đầu (true nếu vừa tạo). Sai thì 10 phút sau gặp lại, đúng thì ngày mai. */
+    public static function add_card(int $userid, int $questionid, bool $correct): bool {
         global $DB;
         if ($DB->record_exists('local_edtech_srs', ['userid' => $userid, 'questionid' => $questionid])) {
-            return;
+            return false;
         }
         try {
             $DB->insert_record('local_edtech_srs', (object) [
@@ -50,8 +50,9 @@ class srs {
                 'lastreview' => 0, 'timecreated' => time(),
             ]);
         } catch (\dml_write_exception $e) {
-            return;
+            return false;
         }
+        return true;
     }
 
     /** Số thẻ luôn đến hạn ở chế độ xem thử. */
@@ -172,10 +173,7 @@ class srs {
         } else {
             return null;
         }
-        $preview = [];
-        foreach (self::GRADES as $g) {
-            $preview[] = ['grade' => $g, 'label' => self::grade_label($g), 'interval' => util::format_minutes(self::schedule($card, $g)->ivl)];
-        }
+        $preview = self::grade_preview($card);
         return [
             'id' => (int) $card->id,
             'question' => $clean($q->questiontext, $q->questiontextformat),
@@ -184,6 +182,21 @@ class srs {
             'grades' => $preview,
             'reps' => (int) $card->reps,
         ];
+    }
+
+    /** +1 sao cho một lượt ôn (tối đa N sao/ngày, cài đặt srsstarmax), không có XP; đủ lượt thì trao "Chăm ôn tập". */
+    public static function review_star(int $userid): bool {
+        global $DB;
+        $day = util::daykey() * 100;
+        $done = $DB->count_records_select('local_edtech_stars', "userid = ? AND reason = 'srsrev' AND refid >= ? AND refid < ?",
+            [$userid, $day, $day + 100]);
+        $max = min(99, util::setting('srsstarmax', 10));
+        $amount = util::setting('srsstar', 1);
+        if ($done >= $max || !state::award_stars($userid, $amount, 'srsrev', $day + $done, false)) {
+            return false;
+        }
+        achievements::check_review($userid);
+        return true;
     }
 
     /** Nhãn tiếng Việt cho mức tự đánh giá. */
@@ -224,8 +237,36 @@ class srs {
         return $new;
     }
 
-    /** Ghi kết quả tự đánh giá. */
-    public static function answer(int $userid, int $cardid, string $grade): ?\stdClass {
+    /** Nút tự đánh giá kèm khoảng gặp lại; $card null = thẻ mới chưa ôn lần nào. */
+    public static function grade_preview(?\stdClass $card): array {
+        $card = $card ?? (object) ['ease' => 2.5, 'ivl' => 0, 'reps' => 0, 'lapses' => 0];
+        $out = [];
+        foreach (self::GRADES as $g) {
+            $out[] = ['grade' => $g, 'label' => self::grade_label($g), 'interval' => util::format_minutes(self::schedule($card, $g)->ivl)];
+        }
+        return $out;
+    }
+
+    /**
+     * Học viên tự chọn độ khó ngay sau khi trả lời (trang xem lại bài kiểm tra, câu hỏi trong video):
+     * xếp lịch ôn của câu đó theo lựa chọn. Chỉ áp dụng cho thẻ chưa ôn/chọn lần nào (lastreview = 0).
+     *
+     * @return \stdClass|null thẻ sau khi xếp lịch, null nếu không có thẻ hoặc đã chọn rồi
+     */
+    public static function rate(int $userid, int $questionid, string $grade): ?\stdClass {
+        global $DB;
+        $card = $DB->get_record('local_edtech_srs', ['userid' => $userid, 'questionid' => $questionid]);
+        if (!$card || (int) $card->lastreview > 0) {
+            return null;
+        }
+        return self::answer($userid, (int) $card->id, $grade, false);
+    }
+
+    /**
+     * Ghi kết quả tự đánh giá. $review = true (ô Ôn tập nhanh): +1 sao mỗi thẻ, tối đa 10 sao/ngày, không có XP;
+     * false (chọn độ khó ngay sau khi trả lời): chỉ xếp lịch.
+     */
+    public static function answer(int $userid, int $cardid, string $grade, bool $review = true): ?\stdClass {
         global $DB;
         if (!in_array($grade, self::GRADES, true)) {
             return null;
@@ -236,9 +277,8 @@ class srs {
         }
         $new = self::schedule($card, $grade);
         $DB->update_record('local_edtech_srs', $new);
-        // Ôn hết thẻ đến hạn trong ngày: +điểm tháng, tối đa một lần mỗi ngày.
-        if (!$DB->record_exists_select('local_edtech_srs', 'userid = ? AND due <= ?', [$userid, time()])) {
-            points::award($userid, 'srs', util::daykey(), points::value('srs'));
+        if ($review) {
+            self::review_star($userid);
         }
         return $new;
     }

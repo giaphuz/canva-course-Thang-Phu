@@ -9,13 +9,16 @@
 namespace local_edtech\local;
 
 /**
- * Điểm xếp hạng tháng.
+ * XP: thành tích học (sao là "tiền" để tiêu, XP thì không tiêu). Bảng xếp hạng tính XP trong tháng, cấp độ tính tổng XP.
  *
  * Luật (đổi số trong cài đặt plugin):
- *  - day: ngày giữ được chuỗi theo mục tiêu lộ trình của mình +10 (lộ trình Tự do: học ít nhất 5 phút).
- *  - star: mỗi sao kiếm được +1 (đổi thẻ bảo vệ không trừ điểm).
- *  - lesson: hoàn thành một bài (nhận huy hiệu Sao bạc) +20.
- *  - srs: ôn hết thẻ đến hạn trong ngày +5, tối đa một lần mỗi ngày.
+ *  - day: ngày giữ được chuỗi theo mục tiêu lộ trình của mình +5 (lộ trình Tự do: học đủ 5 phút).
+ *  - star: mỗi sao từ câu đúng lần đầu / đúng hết bài kiểm tra / câu video +1 (sao ôn tập không có XP).
+ *  - retry: làm lại bài kiểm tra, đúng câu lần đầu làm sai +5 (không sao, mỗi câu một lần).
+ *  - lesson: hoàn thành một bài, gồm nộp sản phẩm (huy hiệu Sao bạc) +50.
+ *  - module: hoàn thành một module (huy hiệu vàng) +50.
+ *  - course: hoàn thành khoá +100.  best: giáo viên trao "Thiết kế xuất sắc" +100.
+ * Ôn tập nhanh: +1 sao mỗi thẻ (tối đa 10 sao/ngày), không có XP. Huy hiệu thành tích (chuỗi, chăm ôn) không có XP.
  * Bảng tháng cộng các dòng có timecreated trong tháng, nên ngày 1 mọi người tự về 0.
  *
  * @package    local_edtech
@@ -24,24 +27,61 @@ namespace local_edtech\local;
  */
 class points {
 
-    /** Huy hiệu bài học có tên bắt đầu bằng chữ này. */
-    const LESSONBADGE = 'Sao bạc';
+    /** Huy hiệu có XP: tên bắt đầu bằng chữ này => loại XP. */
+    const BADGEXP = [
+        'Sao bạc' => 'lesson',
+        'Huy hiệu vàng' => 'module',
+        'Hoàn thành khóa học' => 'course',
+        'Thiết kế xuất sắc' => 'best',
+    ];
+
+    /** Cấp độ theo tổng điểm tích luỹ từ trước đến nay (không về 0): [điểm cần, tên]. */
+    const LEVELS = [
+        [0, 'Tập sự'], [100, 'Học việc'], [250, 'Thợ Canva'], [500, 'Thợ lành nghề'],
+        [900, 'Nhà thiết kế'], [1400, 'Chuyên gia'], [2000, 'Bậc thầy Canva'],
+    ];
+
+    /**
+     * Cấp độ của một người.
+     *
+     * @return array{lvl: int, name: string, total: int, next: int, tonext: int, percent: int, max: bool, nextname: string}
+     */
+    public static function level(int $userid): array {
+        global $DB;
+        $total = (int) $DB->get_field_sql('SELECT COALESCE(SUM(points), 0) FROM {local_edtech_points} WHERE userid = ?', [$userid]);
+        $i = 0;
+        foreach (self::LEVELS as $k => [$need]) {
+            if ($total >= $need) {
+                $i = $k;
+            }
+        }
+        $floor = self::LEVELS[$i][0];
+        $max = !isset(self::LEVELS[$i + 1]);
+        $next = $max ? $floor : self::LEVELS[$i + 1][0];
+        return [
+            'lvl' => $i + 1,
+            'name' => self::LEVELS[$i][1],
+            'total' => $total,
+            'next' => $next,
+            'tonext' => max(0, $next - $total),
+            'percent' => $max ? 100 : (int) floor(100 * ($total - $floor) / max(1, $next - $floor)),
+            'max' => $max,
+            'nextname' => $max ? '' : self::LEVELS[$i + 1][1],
+        ];
+    }
 
     /** Điểm cho từng loại. */
     public static function value(string $reason): int {
         return match ($reason) {
-            'day' => util::setting('ptsday', 10),
+            'day' => util::setting('ptsday', 5),
             'star' => util::setting('ptsperstar', 1),
-            'lesson' => util::setting('ptslesson', 20),
-            'srs' => util::setting('ptssrs', 5),
+            'lesson' => util::setting('ptslesson', 50),
+            'module' => util::setting('ptsmodule', 50),
+            'course' => util::setting('ptscourse', 100),
+            'best' => util::setting('ptsbest', 100),
+            'retry' => util::setting('ptsretry', 5),
             default => 0,
         };
-    }
-
-    /** Số giây cần học trong ngày để có điểm ngày: mốc giữ chuỗi, lộ trình Tự do thì ít nhất N phút. */
-    public static function day_seconds(string $path): int {
-        $need = util::threshold_seconds($path ?: 'free');
-        return $need > 0 ? $need : util::setting('ptsfreeminutes', 5) * 60;
     }
 
     /**
@@ -65,10 +105,17 @@ class points {
         return true;
     }
 
-    /** Huy hiệu này có phải huy hiệu hoàn thành một bài của khoá chính không. */
-    public static function is_lesson_badge(\stdClass $badge): bool {
-        return (int) $badge->courseid === util::courseid()
-            && \core_text::strpos((string) $badge->name, self::LESSONBADGE) === 0;
+    /** Loại XP của một huy hiệu khoá chính ('' nếu huy hiệu không kèm XP). */
+    public static function badge_reason(\stdClass $badge): string {
+        if ((int) $badge->courseid !== util::courseid()) {
+            return '';
+        }
+        foreach (self::BADGEXP as $prefix => $reason) {
+            if (\core_text::strpos((string) $badge->name, $prefix) === 0) {
+                return $reason;
+            }
+        }
+        return '';
     }
 
     /** Đầu tháng (00:00 ngày 1, giờ máy chủ); $offset = -1 là tháng trước, 1 là tháng sau. */
@@ -102,35 +149,49 @@ class points {
         $rows = $DB->get_records_sql_menu('SELECT reason, SUM(points) FROM {local_edtech_points}
                                             WHERE userid = ? AND timecreated >= ? AND timecreated < ? GROUP BY reason',
             [$userid, $from, $to]);
-        return ['day' => (int) ($rows['day'] ?? 0), 'star' => (int) ($rows['star'] ?? 0),
-            'lesson' => (int) ($rows['lesson'] ?? 0), 'srs' => (int) ($rows['srs'] ?? 0)];
+        $sum = fn(array $keys) => array_sum(array_map(fn($k) => (int) ($rows[$k] ?? 0), $keys));
+        return ['day' => $sum(['day']), 'star' => $sum(['star', 'retry']), 'lesson' => $sum(['lesson', 'module', 'course', 'best'])];
     }
 
-    /** Ghi bù điểm từ dữ liệu đã có (ngày học, sổ sao, huy hiệu bài). Chạy lại nhiều lần vẫn không cộng trùng. */
+    /** Tính lại XP đã ghi theo mức hiện tại (khi đổi luật), rồi ghi bù phần còn thiếu. */
+    public static function rescale(): void {
+        global $DB;
+        foreach (['day', 'lesson', 'module', 'course', 'best', 'retry'] as $reason) {
+            $DB->set_field('local_edtech_points', 'points', self::value($reason), ['reason' => $reason]);
+        }
+        $DB->delete_records_select('local_edtech_points', 'points <= 0');
+        self::backfill();
+    }
+
+    /** Ghi bù XP từ dữ liệu đã có (ngày học, sổ sao, huy hiệu). Chạy lại nhiều lần vẫn không cộng trùng. */
     public static function backfill(): void {
         global $DB;
         $paths = $DB->get_records_menu('local_edtech_state', null, '', 'userid, path');
         $tz = \core_date::get_server_timezone_object();
         $rs = $DB->get_recordset('local_edtech_day', ['earned' => 1], '', 'id, userid, day, seconds');
         foreach ($rs as $d) {
-            if ((int) $d->seconds < self::day_seconds((string) ($paths[$d->userid] ?? ''))) {
+            if ((int) $d->seconds < util::threshold_seconds((string) ($paths[$d->userid] ?? ''))) {
                 continue;
             }
             $dt = \DateTime::createFromFormat('Ymd H:i:s', $d->day . ' 12:00:00', $tz);
             self::award((int) $d->userid, 'day', (int) $d->day, self::value('day'), $dt ? $dt->getTimestamp() : time());
         }
         $rs->close();
-        $rs = $DB->get_recordset_select('local_edtech_stars', 'amount > 0', null, '', 'id, userid, amount, timecreated');
+        $rs = $DB->get_recordset_select('local_edtech_stars', "amount > 0 AND reason <> 'srsrev'", null, '',
+            'id, userid, amount, timecreated');
         foreach ($rs as $s) {
             self::award((int) $s->userid, 'star', (int) $s->id, (int) $s->amount * self::value('star'), (int) $s->timecreated);
         }
         $rs->close();
-        $sql = "SELECT bi.id, bi.userid, bi.badgeid, bi.dateissued
+        $sql = "SELECT bi.id, bi.userid, bi.badgeid, bi.dateissued, b.name, b.courseid
                   FROM {badge_issued} bi JOIN {badge} b ON b.id = bi.badgeid
-                 WHERE b.courseid = ? AND " . $DB->sql_like('b.name', '?');
-        $rs = $DB->get_recordset_sql($sql, [util::courseid(), self::LESSONBADGE . '%']);
+                 WHERE b.courseid = ?";
+        $rs = $DB->get_recordset_sql($sql, [util::courseid()]);
         foreach ($rs as $b) {
-            self::award((int) $b->userid, 'lesson', (int) $b->badgeid, self::value('lesson'), (int) $b->dateissued);
+            $reason = self::badge_reason($b);
+            if ($reason) {
+                self::award((int) $b->userid, $reason, (int) $b->badgeid, self::value($reason), (int) $b->dateissued);
+            }
         }
         $rs->close();
     }

@@ -328,6 +328,37 @@ html[data-edtech-motion="reduce"] *::after {
     background: linear-gradient(90deg, var(--edt-gold), var(--edt-flame));
 }
 
+.edtech-bar--level > span {
+    background: linear-gradient(90deg, #00c4cc, #5a32fa);
+}
+
+/* Khối "Cấp độ và tiến độ" (cuối cột phải) */
+.edtech-level__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.edtech-level__row .edt-i3d {
+    flex: none;
+    width: 44px;
+    height: 44px;
+}
+
+.edtech-level__row p {
+    margin: 0;
+}
+
+.edtech-level__name {
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.edtech-level__label {
+    margin: 14px 0 0;
+    font-size: .88rem;
+}
+
 .edtech-empty {
     display: flex;
     align-items: center;
@@ -2185,8 +2216,40 @@ html:not([data-bs-theme="dark"]) .edtech-iconbtn .i-sun {
     color: var(--edt-muted);
 }
 
-.edtech-profile__who .edtech-chip {
+.edtech-profile__path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
     margin-top: 8px;
+}
+
+.edtech-profile__who .edtech-profile__path .edtech-chip {
+    margin-top: 0;
+}
+
+.edtech-profile__next {
+    color: var(--edt-muted);
+    font-size: .85rem;
+}
+
+/* Nút "Đổi lộ trình": viền mảnh cùng cỡ với nhãn lộ trình bên cạnh. */
+.edtech-profile__pathbtn {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 12px;
+    border: 1.5px solid var(--edt-line);
+    border-radius: 999px;
+    background: var(--edt-card);
+    color: var(--edt-teal-800) !important;
+    font-size: .78rem;
+    font-weight: 800;
+    text-decoration: none !important;
+}
+
+.edtech-profile__pathbtn:hover {
+    border-color: var(--edt-teal);
+    background: var(--edt-teal-50);
 }
 
 .edtech-profile__frog {
@@ -4907,4 +4970,36 @@ html[data-edtech-motion="reduce"] .edtech-review.is-due .edtech-review__sum > .e
 .edtech-review__modal .edtech-grade.is-suggested { border-color: var(--c) !important; background: color-mix(in srgb, var(--c) 10%, var(--edt-card)); }
 @media (max-width: 480px) {
     .edtech-review__modal .edtech-grades__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Chọn độ khó ngay sau khi trả lời: dưới mỗi câu ở trang xem lại bài kiểm tra, và dưới câu hỏi trong video. */
+.edt-rate {
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    border: 2px dashed var(--edt-line);
+    border-radius: 14px;
+    background: var(--edt-card);
+}
+.edt-rate .edtech-grades__title {
+    margin-top: 0;
+}
+/* Popup câu hỏi video có chiều cao cố định và ẩn phần tràn: cho phần câu hỏi cuộn, hàng nút luôn thấy ở đáy. */
+#message .modal-content:has(> .edt-rate) {
+    display: flex;
+    flex-direction: column;
+}
+#message .modal-content:has(> .edt-rate) > #content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+.modal-content > .edt-rate {
+    flex: none;
+    margin: 0 16px 16px;
+}
+.edt-rate__done {
+    margin: 0;
+    color: var(--edt-teal-800);
+    font-size: .88rem;
+    font-weight: 700;
 }

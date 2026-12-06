@@ -43,6 +43,8 @@ if ($hassiteconfig) {
     $settings->add(new admin_setting_configtext('local_edtech/target1m', 'Lộ trình 1 tháng', '', 25, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_edtech/target3m', 'Lộ trình 3 tháng', '', 10, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_edtech/target6m', 'Lộ trình 6 tháng', '', 5, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/freeminutes', 'Lộ trình Tự do (và chưa chọn lộ trình): số phút cần học',
+        'Các lộ trình khác giữ chuỗi khi học đủ một nửa mục tiêu; lộ trình Tự do cần học đủ số phút này.', 5, PARAM_INT));
 
     $settings->add(new admin_setting_heading('local_edtech/h3', 'Sao và thẻ bảo vệ chuỗi', ''));
     $settings->add(new admin_setting_configtext('local_edtech/starspercorrect', 'Sao cho mỗi câu đúng ở lần làm đầu', '', 10, PARAM_INT));
@@ -50,13 +52,20 @@ if ($hassiteconfig) {
     $settings->add(new admin_setting_configtext('local_edtech/freezeprice', 'Giá một thẻ bảo vệ (sao)', '', 100, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_edtech/maxfreezes', 'Số thẻ giữ tối đa', '', 2, PARAM_INT));
 
-    $settings->add(new admin_setting_heading('local_edtech/hpts', 'Điểm bảng xếp hạng tháng',
-        'Một bảng chung cho mọi lộ trình, ngày 1 hằng tháng mọi người về 0. Đổi số điểm chỉ áp dụng cho lần cộng sau.'));
-    $settings->add(new admin_setting_configtext('local_edtech/ptsday', 'Mỗi ngày học đủ mục tiêu lộ trình', '', 10, PARAM_INT));
-    $settings->add(new admin_setting_configtext('local_edtech/ptsfreeminutes', 'Lộ trình Tự do: số phút tối thiểu để có điểm ngày', '', 5, PARAM_INT));
-    $settings->add(new admin_setting_configtext('local_edtech/ptsperstar', 'Mỗi sao kiếm được', '', 1, PARAM_INT));
-    $settings->add(new admin_setting_configtext('local_edtech/ptslesson', 'Mỗi bài hoàn thành (huy hiệu Sao bạc)', '', 20, PARAM_INT));
-    $settings->add(new admin_setting_configtext('local_edtech/ptssrs', 'Ôn hết thẻ đến hạn trong ngày (mỗi ngày một lần)', '', 5, PARAM_INT));
+    $settings->add(new admin_setting_heading('local_edtech/hpts', 'XP (bảng xếp hạng tháng và cấp độ)',
+        'Bảng xếp hạng tính XP trong tháng (ngày 1 về 0), cấp độ tính tổng XP. Đổi số chỉ áp dụng cho lần cộng sau.'));
+    $settings->add(new admin_setting_configtext('local_edtech/ptsday', 'XP mỗi ngày học đủ mục tiêu lộ trình', '', 5, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/ptsperstar', 'XP mỗi sao từ câu trả lời đúng', 'Sao ôn tập không có XP.', 1, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/ptsretry', 'XP làm lại bài kiểm tra: mỗi câu lần đầu sai nay đúng',
+        'Không có sao; mỗi câu chỉ tính một lần.', 5, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/ptslesson', 'XP mỗi bài hoàn thành (huy hiệu Sao bạc)', '', 50, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/ptsmodule', 'XP mỗi module hoàn thành (huy hiệu vàng)', '', 50, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/ptscourse', 'XP hoàn thành khoá', '', 100, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/ptsbest', 'XP khi được trao "Thiết kế xuất sắc"', '', 100, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/srsstar', 'Ôn tập nhanh: sao mỗi thẻ (không có XP)', '', 1, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/srsstarmax', 'Ôn tập nhanh: số thẻ có sao tối đa mỗi ngày', '', 10, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/improvedmin', 'Giải Tiến bộ nhất: số XP tháng tối thiểu',
+        'Người tăng XP nhiều nhất so với tháng trước (ngoài top 5) chỉ được giải khi tháng đó đạt ít nhất số XP này.', 50, PARAM_INT));
 
     $settings->add(new admin_setting_heading('local_edtech/h4', 'Phần thưởng hằng tháng (top 5 + tiến bộ nhất)', ''));
     $settings->add(new admin_setting_configtextarea('local_edtech/rewardtext', 'Nội dung phần thưởng (gửi kèm thư chúc mừng)', '',
