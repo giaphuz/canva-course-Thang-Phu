@@ -27,6 +27,41 @@ class points {
     /** Huy hiệu bài học có tên bắt đầu bằng chữ này. */
     const LESSONBADGE = 'Sao bạc';
 
+    /** Cấp độ theo tổng điểm tích luỹ từ trước đến nay (không về 0): [điểm cần, tên]. */
+    const LEVELS = [
+        [0, 'Tập sự'], [100, 'Học việc'], [250, 'Thợ Canva'], [500, 'Thợ lành nghề'],
+        [900, 'Nhà thiết kế'], [1400, 'Chuyên gia'], [2000, 'Bậc thầy Canva'],
+    ];
+
+    /**
+     * Cấp độ của một người.
+     *
+     * @return array{lvl: int, name: string, total: int, next: int, tonext: int, percent: int, max: bool, nextname: string}
+     */
+    public static function level(int $userid): array {
+        global $DB;
+        $total = (int) $DB->get_field_sql('SELECT COALESCE(SUM(points), 0) FROM {local_edtech_points} WHERE userid = ?', [$userid]);
+        $i = 0;
+        foreach (self::LEVELS as $k => [$need]) {
+            if ($total >= $need) {
+                $i = $k;
+            }
+        }
+        $floor = self::LEVELS[$i][0];
+        $max = !isset(self::LEVELS[$i + 1]);
+        $next = $max ? $floor : self::LEVELS[$i + 1][0];
+        return [
+            'lvl' => $i + 1,
+            'name' => self::LEVELS[$i][1],
+            'total' => $total,
+            'next' => $next,
+            'tonext' => max(0, $next - $total),
+            'percent' => $max ? 100 : (int) floor(100 * ($total - $floor) / max(1, $next - $floor)),
+            'max' => $max,
+            'nextname' => $max ? '' : self::LEVELS[$i + 1][1],
+        ];
+    }
+
     /** Điểm cho từng loại. */
     public static function value(string $reason): int {
         return match ($reason) {

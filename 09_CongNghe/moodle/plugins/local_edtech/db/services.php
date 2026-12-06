@@ -38,6 +38,13 @@ $functions = [
         'ajax' => true,
         'loginrequired' => true,
     ],
+    'local_edtech_rate' => [
+        'classname' => \local_edtech\external\rate::class,
+        'description' => 'Chọn độ khó ngay sau khi trả lời câu hỏi (bài kiểm tra, video) để xếp lịch ôn tập.',
+        'type' => 'write',
+        'ajax' => true,
+        'loginrequired' => true,
+    ],
     'local_edtech_buy_freeze' => [
         'classname' => \local_edtech\external\buy_freeze::class,
         'description' => 'Đổi sao lấy thẻ bảo vệ chuỗi.',

@@ -114,5 +114,12 @@ function xmldb_local_edtech_upgrade($oldversion) {
         \local_edtech\local\points::backfill();
         upgrade_plugin_savepoint(true, 2026120600, 'local', 'edtech');
     }
+
+    if ($oldversion < 2026120601) {
+        // Câu video trả lời sai từng được cộng sao (video tương tác ghi đủ XP kể cả khi sai): gỡ lại.
+        $n = \local_edtech\local\stars::revoke_wrong();
+        mtrace("local_edtech: gỡ $n lần cộng sao nhầm cho câu video trả lời sai.");
+        upgrade_plugin_savepoint(true, 2026120601, 'local', 'edtech');
+    }
     return true;
 }

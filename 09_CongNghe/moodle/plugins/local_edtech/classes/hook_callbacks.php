@@ -10,6 +10,7 @@ namespace local_edtech;
 
 use local_edtech\local\assistant;
 use local_edtech\local\requests;
+use local_edtech\local\srs;
 use local_edtech\local\state;
 use local_edtech\local\util;
 
@@ -291,7 +292,10 @@ class hook_callbacks {
                 }
             }
 
+            $rate = $student ? self::rate_data($cmid, $modname) : null;
+
             $config = [
+                'rate' => $rate,
                 'loggedin' => $loggedin,
                 'login' => $islogin,
                 'signup' => strpos((string) $PAGE->pagetype, 'login-signup') === 0,
@@ -355,6 +359,52 @@ class hook_callbacks {
         } catch (\Throwable $e) {
             debugging('local_edtech footer: ' . $e->getMessage(), DEBUG_DEVELOPER);
         }
+    }
+
+    /**
+     * Hàng nút chọn độ khó sau khi trả lời: trang xem lại bài kiểm tra (mỗi câu đã vào Ôn tập nhanh, chưa chọn lần nào)
+     * và trang video tương tác (mỗi câu hỏi H5P trong video có bản sao trong ngân hàng câu hỏi).
+     */
+    protected static function rate_data(int $cmid, string $modname): ?array {
+        global $PAGE, $DB, $USER, $CFG;
+        $userid = (int) $USER->id;
+        if ($modname === 'quiz' && strpos((string) $PAGE->pagetype, 'mod-quiz-review') === 0) {
+            require_once($CFG->dirroot . '/mod/quiz/locallib.php');
+            $attempt = $DB->get_record('quiz_attempts', ['id' => optional_param('attempt', 0, PARAM_INT), 'userid' => $userid]);
+            if (!$attempt || $attempt->state !== 'finished') {
+                return null;
+            }
+            $quba = \question_engine::load_questions_usage_by_activity($attempt->uniqueid);
+            $items = [];
+            foreach ($quba->get_slots() as $slot) {
+                $qid = (int) $quba->get_question($slot, false)->id;
+                $card = $DB->get_record('local_edtech_srs', ['userid' => $userid, 'questionid' => $qid]);
+                if ($card && (int) $card->lastreview === 0) {
+                    $items[] = ['slot' => (int) $slot, 'refid' => $qid, 'grades' => srs::grade_preview($card)];
+                }
+            }
+            return $items ? ['kind' => 'quiz', 'cmid' => 0, 'usage' => (int) $attempt->uniqueid, 'items' => $items] : null;
+        }
+        if ($modname === 'interactivevideo' && strpos((string) $PAGE->pagetype, 'mod-interactivevideo-view') === 0) {
+            $items = [];
+            $rows = $DB->get_records('interactivevideo_items', ['annotationid' => $PAGE->cm->instance, 'type' => 'contentbank'],
+                '', 'id, contentid');
+            foreach ($rows as $row) {
+                $qid = (int) $DB->get_field_sql("SELECT qv.questionid FROM {question_bank_entries} qbe
+                    JOIN {question_versions} qv ON qv.questionbankentryid = qbe.id
+                   WHERE qbe.idnumber = ? ORDER BY qv.version DESC", ['ivq-' . (int) $row->contentid], IGNORE_MULTIPLE);
+                if (!$qid) {
+                    continue;
+                }
+                $card = $DB->get_record('local_edtech_srs', ['userid' => $userid, 'questionid' => $qid]);
+                if ($card && (int) $card->lastreview > 0) {
+                    continue;
+                }
+                $items[] = ['refid' => (int) $row->id, 'grades' => srs::grade_preview($card ?: null)];
+            }
+            return $items ? ['kind' => 'video', 'cmid' => $cmid, 'items' => $items] : null;
+        }
+        return null;
     }
 
     /** Dữ liệu trang đăng nhập/đăng ký. */

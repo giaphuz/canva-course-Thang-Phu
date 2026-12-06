@@ -705,7 +705,8 @@ $page = new moodle_page();
 $page->set_course($course);
 $page->set_pagetype('course-view-topics');
 $page->blocks->add_regions(['side-pre'], false);
-foreach (['activity_results', 'completionstatus', 'badges'] as $old) {
+// Khối Level up XP và Tiến độ hoàn thành đã thay bằng ô "Cấp độ và tiến độ" của block_edtech (một hệ điểm, đỡ rối).
+foreach (['activity_results', 'completionstatus', 'badges', 'xp', 'completion_progress'] as $old) {
     foreach ($DB->get_records('block_instances', ['blockname' => $old, 'parentcontextid' => $ctx->id]) as $bi) {
         blocks_delete_instance($bi);
     }
@@ -714,9 +715,6 @@ if (!$DB->record_exists('block_instances', ['blockname' => 'edtech', 'parentcont
     $page->blocks->add_block('edtech', 'side-pre', -10, true, '*');
 }
 $DB->set_field('block_instances', 'defaultweight', -10, ['blockname' => 'edtech', 'parentcontextid' => $ctx->id]);
-foreach (['xp' => 1, 'completion_progress' => 2] as $bn => $w) {
-    $DB->set_field('block_instances', 'defaultweight', $w, ['blockname' => $bn, 'parentcontextid' => $ctx->id]);
-}
 
 // Mở sẵn hai cột cho học viên đang có.
 foreach (get_enrolled_users($ctx, 'moodle/course:isincompletionreports', 0, 'u.id') as $u) {

@@ -56,16 +56,71 @@ class stars {
         $cards = self::bank_questions(array_map(fn($i) => 'ivq-' . (int) $i->contentid, $items));
         $earned = 0;
         foreach ($items as $item) {
-            $got = isset($details[$item->id]['xp']) ? (float) $details[$item->id]['xp'] : null;
-            $full = (float) $item->xp <= 0 || ($got !== null && $got + 0.001 >= (float) $item->xp);
-            if (isset($cards['ivq-' . (int) $item->contentid])) {
-                srs::add_card($userid, $cards['ivq-' . (int) $item->contentid], $full);
-            }
-            if ($full && state::award_stars($userid, util::stars_per_correct(), 'ivq', (int) $item->id)) {
+            $correct = self::is_correct($details[$item->id] ?? null, $item);
+            $qid = $cards['ivq-' . (int) $item->contentid] ?? 0;
+            // Sao chỉ cho lần làm đầu: câu đã có thẻ ôn nghĩa là đã ghi nhận lần làm trước, làm lại đúng không thêm sao.
+            $first = $qid ? srs::add_card($userid, $qid, $correct) : true;
+            if ($correct && $first && state::award_stars($userid, util::stars_per_correct(), 'ivq', (int) $item->id)) {
                 $earned += util::stars_per_correct();
             }
         }
         return $earned;
+    }
+
+    /**
+     * Câu trong video trả lời đúng hay sai. Video tương tác ghi đủ XP kể cả khi sai, nên đọc điểm H5P "đạt/tối đa"
+     * trong reportView ("##giờ|thời lượng|1/1|biểu tượng|xp"); không có thì mới dựa vào XP.
+     */
+    public static function is_correct(?array $detail, \stdClass $item): bool {
+        if ($detail && preg_match('~\|(\d+(?:\.\d+)?)/(\d+(?:\.\d+)?)\|~', (string) ($detail['reportView'] ?? ''), $m)) {
+            return (float) $m[2] > 0 && (float) $m[1] + 0.001 >= (float) $m[2];
+        }
+        $got = isset($detail['xp']) ? (float) $detail['xp'] : null;
+        return (float) $item->xp <= 0 || ($got !== null && $got + 0.001 >= (float) $item->xp);
+    }
+
+    /**
+     * Gỡ sao đã cộng nhầm cho câu video trả lời sai (trước khi sửa cách đọc đúng/sai): trừ sao, gỡ điểm tháng đi kèm,
+     * và cho câu đó gặp lại sau 10 phút. Chạy lại nhiều lần được.
+     *
+     * @return int số dòng sao đã gỡ
+     */
+    public static function revoke_wrong(): int {
+        global $DB;
+        if (!$DB->get_manager()->table_exists('interactivevideo_completion')) {
+            return 0;
+        }
+        $sql = "SELECT s.id, s.userid, s.amount, s.refid, i.xp, i.contentid, i.annotationid
+                  FROM {local_edtech_stars} s
+                  JOIN {interactivevideo_items} i ON i.id = s.refid
+                 WHERE s.reason = 'ivq'";
+        $revoked = 0;
+        foreach ($DB->get_records_sql($sql) as $row) {
+            $completion = $DB->get_record('interactivevideo_completion', ['userid' => $row->userid, 'cmid' => $row->annotationid],
+                'id, completiondetails', IGNORE_MULTIPLE);
+            $detail = null;
+            foreach ((json_decode((string) ($completion->completiondetails ?? ''), true) ?: []) as $entry) {
+                $entry = is_string($entry) ? json_decode($entry, true) : $entry;
+                if (is_array($entry) && (int) ($entry['id'] ?? 0) === (int) $row->refid) {
+                    $detail = $entry;
+                }
+            }
+            if (!$detail || self::is_correct($detail, $row)) {
+                continue;
+            }
+            $DB->delete_records('local_edtech_stars', ['id' => $row->id]);
+            $DB->delete_records('local_edtech_points', ['userid' => $row->userid, 'reason' => 'star', 'refid' => $row->id]);
+            $st = state::get((int) $row->userid);
+            $st->stars = max(0, (int) $st->stars - (int) $row->amount);
+            state::save($st);
+            $qid = self::bank_questions(['ivq-' . (int) $row->contentid])['ivq-' . (int) $row->contentid] ?? 0;
+            if ($qid) {
+                $DB->set_field_select('local_edtech_srs', 'due', time() + 600, 'userid = ? AND questionid = ? AND reps = 0',
+                    [$row->userid, $qid]);
+            }
+            $revoked++;
+        }
+        return $revoked;
     }
 
     /**

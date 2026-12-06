@@ -101,4 +101,23 @@
         {{#isstudent}}{{#board}}{{^hasme}}{{^mypoints}}<p class="edtech-muted edtech-board__mine">Bạn chưa có điểm tháng này.</p>{{/mypoints}}{{/hasme}}{{/board}}{{/isstudent}}
         <a class="edtech-link" href="{{boardurl}}">Xem đầy đủ →</a>
     </section>
+
+    {{#level}}
+    <section class="edtech-card edtech-level" aria-labelledby="edtech-level-title">
+        <header class="edtech-card__head">
+            <h3 id="edtech-level-title">Cấp độ và tiến độ</h3>
+            <span class="edtech-chip">Cấp {{lvl}}</span>
+        </header>
+        <div class="edtech-level__row">
+            <i class="edt-i3d edt-i3d--vuong-mien" aria-hidden="true"></i>
+            <div>
+                <p class="edtech-level__name">{{name}}</p>
+                <p class="edtech-muted">{{total}} điểm tích luỹ{{^max}} · còn {{tonext}} điểm lên <b>{{nextname}}</b>{{/max}}{{#max}} · cấp cao nhất!{{/max}}</p>
+            </div>
+        </div>
+        <span class="edtech-bar edtech-bar--level" role="progressbar" aria-label="Điểm tới cấp sau" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percent}}"><span style="width: {{percent}}%"></span></span>
+        <p class="edtech-level__label">Hoàn thành khoá <b>{{coursepct}}%</b></p>
+        <span class="edtech-bar edtech-bar--course" role="progressbar" aria-label="Tiến độ hoàn thành khoá" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{coursepct}}"><span style="width: {{coursepct}}%"></span></span>
+    </section>
+    {{/level}}
 </div>

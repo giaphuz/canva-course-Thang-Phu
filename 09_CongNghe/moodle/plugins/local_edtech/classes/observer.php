@@ -175,11 +175,11 @@ class observer {
     /**
      * Nộp bài kiểm tra: mỗi câu vào bộ ôn tập; câu đúng ở lần làm đầu được +10 sao, đúng hết +10 sao nữa.
      */
-    public static function quiz_submitted(\mod_quiz\event\attempt_submitted $event): void {
+    public static function quiz_submitted(\core\event\base $event): void {
         global $DB, $CFG;
         require_once($CFG->libdir . '/questionlib.php');
         $attempt = $DB->get_record('quiz_attempts', ['id' => $event->objectid]);
-        if (!$attempt || !empty($attempt->preview)) {
+        if (!$attempt || !empty($attempt->preview) || $attempt->state !== 'finished') {
             return;
         }
         $quiz = $DB->get_record('quiz', ['id' => $attempt->quiz], 'id, course, name');
@@ -211,13 +211,15 @@ class observer {
                 $earned += util::stars_per_correct();
             }
         }
-        if ($first && $total > 0 && $correct === $total
+        $graded = $total > 0 && $total === count($quba->get_slots());
+        if ($first && $graded && $correct === $total
                 && state::award_stars($userid, util::perfect_bonus(), 'quizperfect', (int) $quiz->id)) {
             $earned += util::perfect_bonus();
         }
+        // Hàm chạy ở cả lúc nộp và lúc chấm xong: lời nhắc làm lại chỉ gửi một lần, khi đã chấm đủ.
         if ($earned > 0) {
             self::queue_toast($userid, "+{$earned} ⭐ từ " . format_string($quiz->name) . ($correct === $total ? ' · đúng hết, giỏi quá!' : ''));
-        } else if (!$first) {
+        } else if (!$first && $graded && $event instanceof \mod_quiz\event\attempt_graded) {
             self::queue_toast($userid, 'Làm lại để nhớ lâu hơn. Sao chỉ tính ở lần làm đầu, còn câu sai đã vào ô Ôn tập nhanh.');
         }
     }

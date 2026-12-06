@@ -73,14 +73,8 @@ if ($DB->get_manager()->table_exists('customcert_issues')) {
     }
 }
 
-// Cấp độ (Level Up XP) nếu có.
-$level = null;
-if ($DB->get_manager()->table_exists('block_xp')) {
-    $xp = $DB->get_record('block_xp', ['courseid' => $courseid, 'userid' => $userid]);
-    if ($xp) {
-        $level = ['lvl' => (int) $xp->lvl, 'xp' => (int) $xp->xp];
-    }
-}
+// Cấp độ theo tổng điểm tích luỹ.
+$level = \local_edtech\local\points::level($userid);
 
 $data = [
     'avatar' => $OUTPUT->user_picture($user, ['size' => 192, 'link' => false]),

@@ -58,6 +58,13 @@ class hub {
         $monthstart = points::month_start();
         $board['mypoints'] = points::total((int) $user->id, $monthstart, points::month_start(1));
 
+        // Cấp độ (tổng điểm tích luỹ) và tiến độ hoàn thành khoá.
+        $level = null;
+        if ($isstudent) {
+            $level = points::level((int) $user->id);
+            $level['coursepct'] = (int) round((float) \core_completion\progress::get_course_progress_percentage(get_course($courseid), (int) $user->id));
+        }
+
         $slots = [];
         for ($i = 1; $i <= $sum['maxfreezes']; $i++) {
             $slots[] = ['filled' => $i <= $sum['freezes']];
@@ -81,6 +88,7 @@ class hub {
             'badgetotal' => $badgetotal,
             'hasbadges' => !empty($badges),
             'board' => $board,
+            'level' => $level,
             'nopath' => $isstudent && !$st->path,
             'pathchoiceurl' => $pathcm,
             'profileurl' => (new \moodle_url('/local/edtech/profile.php'))->out(false),
