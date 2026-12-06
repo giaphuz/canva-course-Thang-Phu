@@ -138,5 +138,23 @@ function xmldb_local_edtech_upgrade($oldversion) {
         \local_edtech\local\points::rescale();
         upgrade_plugin_savepoint(true, 2026120604, 'local', 'edtech');
     }
+
+    if ($oldversion < 2026120605) {
+        // Đổi lộ trình: có hiệu lực từ hôm sau, 7 ngày đổi một lần.
+        $table = new xmldb_table('local_edtech_state');
+        foreach ([
+            new xmldb_field('nextpath', XMLDB_TYPE_CHAR, '10', null, null, null, null, 'path'),
+            new xmldb_field('nextpathday', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'nextpath'),
+            new xmldb_field('pathchanged', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'nextpathday'),
+        ] as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        // Chữ của lựa chọn "Không giới hạn": lộ trình Tự do giờ cần học đủ 5 phút.
+        $DB->set_field_select('choice_options', 'text', 'Tự do · học ít nhất 5 phút mỗi ngày (giữ chuỗi từ 5 phút)',
+            $DB->sql_like('text', '?'), ['Không giới hạn%']);
+        upgrade_plugin_savepoint(true, 2026120605, 'local', 'edtech');
+    }
     return true;
 }

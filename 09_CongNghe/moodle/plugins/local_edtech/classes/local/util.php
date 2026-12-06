@@ -42,7 +42,7 @@ class util {
                 'target' => self::setting('target3m', 10)],
             '6m' => ['label' => 'Lộ trình 6 tháng', 'short' => '6 tháng', 'days' => 180,
                 'target' => self::setting('target6m', 5)],
-            'free' => ['label' => 'Không giới hạn', 'short' => 'Tự do', 'days' => 0, 'target' => 0],
+            'free' => ['label' => 'Lộ trình Tự do', 'short' => 'Tự do', 'days' => 0, 'target' => 0],
         ];
     }
 

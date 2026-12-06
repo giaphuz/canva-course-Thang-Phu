@@ -259,16 +259,66 @@ class observer {
         $text = $DB->get_field_sql(
             "SELECT o.text FROM {choice_answers} a JOIN {choice_options} o ON o.id = a.optionid
               WHERE a.choiceid = ? AND a.userid = ? ORDER BY a.timemodified DESC", [$cm->instance, $userid], IGNORE_MULTIPLE);
-        $path = '';
-        if ($text !== false) {
-            $t = \core_text::strtolower(strip_tags($text));
-            $path = str_contains($t, '1 tháng') ? '1m' : (str_contains($t, '3 tháng') ? '3m'
-                : (str_contains($t, '6 tháng') ? '6m' : 'free'));
+        $path = $text !== false ? self::path_from_text((string) $text) : '';
+        $r = state::request_path($userid, $path);
+        $st = state::get($userid);
+        $fmt = fn(int $time) => userdate($time, '%d/%m');
+        switch ($r['status']) {
+            case 'now':
+                self::sync_path_group($userid, $path, (int) $cm->course);
+                self::queue_toast($userid, 'Đã chọn ' . util::path_label($path) . '. Mục tiêu mỗi ngày của bạn đã cập nhật.');
+                break;
+            case 'tomorrow':
+                self::queue_toast($userid, 'Từ ngày mai (' . $fmt(time() + DAYSECS) . ') bạn học theo ' . util::path_label($path)
+                    . '. Hôm nay vẫn tính theo ' . util::path_label($st->path) . '.');
+                break;
+            case 'cancel':
+                self::queue_toast($userid, 'Đã huỷ đổi lộ trình, bạn tiếp tục ' . util::path_label($st->path) . '.');
+                break;
+            case 'wait':
+                self::queue_toast($userid, 'Mỗi 7 ngày được đổi lộ trình một lần. Bạn vừa đổi ngày ' . $fmt((int) $st->pathchanged)
+                    . ', có thể đổi lại từ ngày ' . $fmt($r['until']) . '.');
+                break;
         }
-        state::set_path($userid, $path);
-        self::sync_path_group($userid, $path, (int) $cm->course);
-        if ($path) {
-            self::queue_toast($userid, 'Đã chọn ' . util::path_label($path) . '. Mục tiêu và bảng xếp hạng của bạn đã cập nhật.');
+        // Lựa chọn không được nhận (đang chờ 7 ngày, hoặc bỏ chọn): đưa ô chọn về đúng lộ trình đang theo.
+        if (in_array($r['status'], ['wait', 'same'], true)) {
+            self::restore_path_answer((int) $cm->instance, $userid, (string) ($st->nextpath ?: $st->path));
+        }
+    }
+
+    /** Lộ trình từ chữ của lựa chọn ("1 tháng · ...", "Tự do · ..."). */
+    public static function path_from_text(string $text): string {
+        $t = \core_text::strtolower(strip_tags($text));
+        return str_contains($t, '1 tháng') ? '1m' : (str_contains($t, '3 tháng') ? '3m'
+            : (str_contains($t, '6 tháng') ? '6m' : 'free'));
+    }
+
+    /** Đặt lại câu trả lời của hoạt động "Chọn lộ trình" về một lộ trình (không phát sự kiện). */
+    protected static function restore_path_answer(int $choiceid, int $userid, string $path): void {
+        global $DB;
+        if ($path === '') {
+            return;
+        }
+        $optionid = 0;
+        foreach ($DB->get_records('choice_options', ['choiceid' => $choiceid], 'id', 'id, text') as $o) {
+            if (self::path_from_text((string) $o->text) === $path) {
+                $optionid = (int) $o->id;
+                break;
+            }
+        }
+        if (!$optionid) {
+            return;
+        }
+        $answers = $DB->get_records('choice_answers', ['choiceid' => $choiceid, 'userid' => $userid]);
+        if (!$answers) {
+            $DB->insert_record('choice_answers', (object) ['choiceid' => $choiceid, 'userid' => $userid, 'optionid' => $optionid,
+                'timemodified' => time()]);
+            return;
+        }
+        foreach ($answers as $a) {
+            if ((int) $a->optionid !== $optionid) {
+                $DB->set_field('choice_answers', 'optionid', $optionid, ['id' => $a->id]);
+            }
         }
     }
 

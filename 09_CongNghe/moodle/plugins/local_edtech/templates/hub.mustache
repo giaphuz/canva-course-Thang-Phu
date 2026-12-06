@@ -33,6 +33,7 @@
             <div>
                 <p class="edtech-streak__num"><b data-region="edtech-streak">{{summary.streak}}</b> ngày liên tiếp</p>
                 <p class="edtech-muted">Kỷ lục {{summary.beststreak}} ngày</p>
+                {{#summary.nextpathlabel}}<p class="edtech-muted">Từ mai: <b>{{summary.nextpathlabel}}</b></p>{{/summary.nextpathlabel}}
             </div>
         </div>
         {{#hasthreshold}}

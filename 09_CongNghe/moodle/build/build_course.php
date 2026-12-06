@@ -338,7 +338,7 @@ if (!$pathcm) {
             '1 tháng · ' . $paths['1m']['target'] . ' phút mỗi ngày (giữ chuỗi từ 13 phút)',
             '3 tháng · ' . $paths['3m']['target'] . ' phút mỗi ngày (giữ chuỗi từ 5 phút)',
             '6 tháng · ' . $paths['6m']['target'] . ' phút mỗi ngày (giữ chuỗi từ 3 phút)',
-            'Không giới hạn · chỉ cần vào học mỗi ngày',
+            'Tự do · học ít nhất 5 phút mỗi ngày (giữ chuỗi từ 5 phút)',
         ],
         'limit' => [0, 0, 0, 0], 'limitanswers' => 0, 'allowupdate' => 1, 'allowmultiple' => 0, 'showunanswered' => 0,
         'includeinactive' => 0, 'showresults' => 0, 'publish' => 0, 'display' => 1, 'showpreview' => 0, 'showavailable' => 0,

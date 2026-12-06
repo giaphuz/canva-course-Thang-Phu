@@ -31,7 +31,7 @@ class state {
             return $rec;
         }
         $rec = (object) [
-            'userid' => $userid, 'path' => '', 'stars' => 0, 'freezes' => 0, 'freezesused' => 0,
+            'userid' => $userid, 'path' => '', 'nextpath' => '', 'nextpathday' => 0, 'pathchanged' => 0, 'stars' => 0, 'freezes' => 0, 'freezesused' => 0,
             'streak' => 0, 'beststreak' => 0, 'lastday' => 0, 'role' => '', 'rolestatus' => '',
             'prefs' => '', 'timecreated' => time(), 'timemodified' => time(),
         ];
@@ -121,7 +121,8 @@ class state {
         $today = util::daykey();
         $st = self::get($userid);
         $settle = self::settle($st, $today);
-        $changed = $settle['changed'];
+        $switched = self::apply_pending_path($st, $today);
+        $changed = $settle['changed'] || $switched;
 
         $day = self::get_day($userid, $today);
         if ($seconds > 0) {
@@ -183,6 +184,7 @@ class state {
             'freezesused' => (int) $st->freezesused,
             'path' => $path,
             'pathlabel' => util::path_label($path),
+            'nextpathlabel' => !empty($st->nextpath) ? util::path_label($st->nextpath) : '',
             'targetminutes' => (int) ($paths[$path]['target'] ?? 0),
             'needminutes' => (int) ceil($need / 60),
             'todayminutes' => (int) floor(($day->seconds ?? 0) / 60),
@@ -252,7 +254,67 @@ class state {
             'stars' => (int) $st->stars, 'freezes' => (int) $st->freezes];
     }
 
-    /** Đặt lộ trình. */
+    /** Số ngày phải chờ giữa hai lần đổi lộ trình. */
+    const PATHCOOLDOWN = 7;
+
+    /**
+     * Học viên chọn lộ trình. Lần chọn đầu: dùng ngay. Đổi lộ trình: có hiệu lực từ hôm sau (hôm nay vẫn tính mốc cũ,
+     * để không đổi sang lộ trình nhẹ hơn chỉ để cứu chuỗi), và 7 ngày mới được đổi một lần. Chọn lại lộ trình đang dùng
+     * khi đang chờ đổi thì huỷ việc đổi.
+     *
+     * @return array{status: string, until: int} status: now, tomorrow, pending (đã chờ sẵn), cancel, same, wait (until = lúc được đổi lại)
+     */
+    public static function request_path(int $userid, string $path): array {
+        $st = self::get($userid);
+        $current = (string) $st->path;
+        $pending = (string) ($st->nextpath ?? '');
+        if (!array_key_exists($path, util::paths())) {
+            return ['status' => 'same', 'until' => 0];
+        }
+        if ($current === '') {
+            $st->path = $path;
+            $st->nextpath = '';
+            $st->nextpathday = 0;
+            $st->pathchanged = 0; // Lần chọn đầu không tính vào 7 ngày chờ: chọn nhầm thì đổi được ngay (từ hôm sau).
+            self::save($st);
+            return ['status' => 'now', 'until' => 0];
+        }
+        if ($path === $current) {
+            if ($pending === '') {
+                return ['status' => 'same', 'until' => 0];
+            }
+            $st->nextpath = '';
+            $st->nextpathday = 0;
+            self::save($st);
+            return ['status' => 'cancel', 'until' => 0];
+        }
+        if ($path === $pending) {
+            return ['status' => 'pending', 'until' => 0];
+        }
+        $until = (int) $st->pathchanged + self::PATHCOOLDOWN * DAYSECS;
+        if ((int) $st->pathchanged > 0 && time() < $until) {
+            return ['status' => 'wait', 'until' => $until];
+        }
+        $st->nextpath = $path;
+        $st->nextpathday = util::dayshift(util::daykey(), 1);
+        $st->pathchanged = time();
+        self::save($st);
+        return ['status' => 'tomorrow', 'until' => 0];
+    }
+
+    /** Tới ngày áp dụng thì chuyển sang lộ trình đã đổi (gọi khi tính chuỗi và ở tác vụ chốt chuỗi 00:10). */
+    public static function apply_pending_path(\stdClass $st, int $today): bool {
+        if (empty($st->nextpath) || (int) $st->nextpathday === 0 || $today < (int) $st->nextpathday) {
+            return false;
+        }
+        $st->path = $st->nextpath;
+        $st->nextpath = '';
+        $st->nextpathday = 0;
+        \local_edtech\observer::sync_path_group((int) $st->userid, (string) $st->path, util::courseid());
+        return true;
+    }
+
+    /** Đặt lộ trình ngay (dùng cho quản trị, không qua luật đổi). */
     public static function set_path(int $userid, string $path): void {
         if (!array_key_exists($path, util::paths()) && $path !== '') {
             return;
