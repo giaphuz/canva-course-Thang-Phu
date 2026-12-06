@@ -297,6 +297,9 @@ class hook_callbacks {
             $config = [
                 'rate' => $rate,
                 'next' => $student && $cmid ? self::next_activity($cmid) : null,
+                'pdf' => ($modname === 'page' && $PAGE->cm && strpos((string) $PAGE->pagetype, 'mod-page-view') === 0 && \local_edtech\local\pagepdf::available($PAGE->cm))
+                    ? ['view' => (new \moodle_url('/local/edtech/pagepdf.php', ['id' => $cmid]))->out(false),
+                        'download' => (new \moodle_url('/local/edtech/pagepdf.php', ['id' => $cmid, 'dl' => 1]))->out(false)] : null,
                 'loggedin' => $loggedin,
                 'login' => $islogin,
                 'signup' => strpos((string) $PAGE->pagetype, 'login-signup') === 0,

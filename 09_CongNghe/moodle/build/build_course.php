@@ -313,7 +313,7 @@ if (!$pathcm) {
 }
 
 // Tự kiểm tra đầu vào (SCORM): hoàn thành khi có điểm.
-$DB->set_field('scorm', 'name', '⑥ Bài tự kiểm tra đầu vào: bạn đang ở mức nào?', ['id' => cmrec(cm('TKDV'))->instance]);
+$DB->set_field('scorm', 'name', '⑤ Bài tự kiểm tra đầu vào: bạn đang ở mức nào?', ['id' => cmrec(cm('TKDV'))->instance]);
 set_completion(cm('TKDV'), ['completiongradeitemnumber' => 0, 'completionview' => 0]);
 
 // =====================================================================================================================
@@ -329,8 +329,6 @@ foreach ($questions as $vid => $list) {
 }
 
 $videos = [
-    'v1' => ['idnumber' => 'edtech_iv_v1', 'section' => 0, 'name' => '⑤ Video mở đầu khoá học', 'intro' => $C['iv_v1_intro'],
-        'dir' => 'MV', 'file' => 'V1_MoDauKhoa', 'thumb' => 'V1_MoDauKhoa_Thumbnail_v1.png'],
     '01' => ['idnumber' => 'edtech_iv_01', 'section' => 7, 'name' => 'Bài 0.1 · Video tương tác: Thao tác nền', 'intro' => $C['iv_01_intro'],
         'dir' => 'M00', 'file' => 'B0.1_ThaoTacNen', 'thumb' => 'B0.1_ThaoTacNen_Thumbnail_v1.png'],
     '02' => ['idnumber' => 'edtech_iv_02', 'section' => 8, 'name' => 'Bài 0.2 · Video tương tác: Bốn nguyên tắc nhìn', 'intro' => $C['iv_02_intro'],
@@ -392,15 +390,15 @@ foreach ($videos as $vid => $v) {
 
 
 // Thứ tự mục 0 và khoá tuần tự.
-order_section(0, [cm('WELCOME'), cm('SURVEY_IN'), (int) $features->id, cm('GUIDE'), (int) $pathcm->id, $iv['v1'], cm('FORUM_QA'), cm('FORUM_GALLERY'), cm('TKDV')]);
+order_section(0, [cm('WELCOME'), cm('SURVEY_IN'), (int) $features->id, cm('GUIDE'), (int) $pathcm->id, cm('FORUM_QA'), cm('FORUM_GALLERY'), cm('TKDV')]);
 set_avail(cm('SURVEY_IN'), null);
 set_avail((int) $features->id, avail_after([cm('SURVEY_IN')]));
 set_avail(cm('GUIDE'), avail_after([(int) $features->id]));
 $DB->set_field('page', 'name', '③ Hướng dẫn học tập và lộ trình', ['id' => $guide->instance]);
 $DB->set_field('page', 'content', $C['guide'], ['id' => $guide->instance]);
 set_avail((int) $pathcm->id, avail_after([cm('GUIDE')]));
-set_avail($iv['v1'], avail_after([(int) $pathcm->id]));
-set_avail(cm('TKDV'), avail_after([$iv['v1']]));
+// (Đã bỏ video mở đầu: bài tự kiểm tra mở sau khi xong bước chọn lộ trình.)
+set_avail(cm('TKDV'), avail_after([(int) $pathcm->id]));
 
 // =====================================================================================================================
 say('4. Module 0: điều kiện hoàn thành, thứ tự, khoá tuần tự');

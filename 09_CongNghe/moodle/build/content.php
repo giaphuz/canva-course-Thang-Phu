@@ -26,7 +26,7 @@ $C['welcome_label'] = '<div class="edtech-doc edtech-welcome">' . edtech_frog('w
     . '<p>Mình là <b>Ếch Tếch</b>, linh vật của CLB EdTech Bách Khoa. Khoá này giúp bạn làm slide, poster, bài đăng, CV và infographic '
     . 'bằng Canva: gọn mắt hơn, nhanh hơn và mang dấu ấn riêng. Mỗi bài cho ra một sản phẩm thật.</p>'
     . '<p class="edtech-doc__steps"><span>① Giới thiệu bản thân</span><span>② Xem cách dùng khoá</span><span>③ Đọc lộ trình</span>'
-    . '<span>④ Chọn lộ trình</span><span>⑤ Xem video mở đầu</span><span>⑥ Tự kiểm tra đầu vào</span></p></div></div>';
+    . '<span>④ Chọn lộ trình</span><span>⑤ Tự kiểm tra đầu vào</span></p></div></div>';
 
 $C['survey_intro'] = '<p>Ếch Tếch muốn biết bạn là ai để gọi tên và gợi ý bài phù hợp. Mất khoảng 2 phút. '
     . 'Câu trả lời chỉ ban tổ chức khoá xem được.</p>';

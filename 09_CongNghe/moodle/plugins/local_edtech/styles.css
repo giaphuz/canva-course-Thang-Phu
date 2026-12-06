@@ -4617,6 +4617,35 @@ html body #region-main .alert .close {
     opacity: .5;
 }
 
+/* ---------- Nút xem / tải PDF của bài đọc ---------- */
+.edt-pdfbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 0 0 12px;
+}
+.edt-pdfbar__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 12px;
+    background: var(--edt-paper);
+    box-shadow: inset 0 0 0 2px var(--edt-line);
+    color: var(--edt-ink) !important;
+    font-weight: 800;
+    font-size: .9rem;
+    text-decoration: none !important;
+}
+.edt-pdfbar__btn:hover { background: var(--edt-teal-50, var(--edt-paper)); }
+.edt-pdfbar__btn--main {
+    background: var(--edt-teal);
+    box-shadow: 0 3px 0 var(--edt-teal-600);
+    color: var(--edt-on-teal, #062c2e) !important;
+}
+.edt-pdfbar__wait { color: var(--edt-muted); font-size: .85rem; }
+
 /* ---------- Nút "Học tiếp" trên trang chơi SCORM ---------- */
 .edt-nextbtn {
     display: inline-flex;
@@ -5254,3 +5283,6 @@ html body .edt-cfg__modes legend { float: none; width: auto; margin: 0 0 4px; fo
 .edt-req__bycode select { max-width: 100%; }
 .edt-req { min-width: 0; }
 .edt-req > * { min-width: 0; max-width: 100%; }
+
+/* Bộ lọc tự gắn liên kết tên hoạt động đôi khi bọc tiêu đề bài bằng thẻ a không có địa chỉ: giữ màu chữ gốc. */
+#region-main a.autolink:not([href]) { color: inherit; text-decoration: none; cursor: default; }
