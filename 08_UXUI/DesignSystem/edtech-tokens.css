@@ -1,121 +1,118 @@
 /* =========================================================================
-   EdTech Design Tokens — v3 (2026-12-05)
-   Phong cách chơi vui: xanh Canva chủ đạo, nút 3D, thẻ bo tròn viền 2px, chữ Nunito (đủ dấu tiếng Việt).
-   Tên biến cũ (--teal-*, --violet-*, --ruby-*) được GIỮ để không vỡ trang nào; giá trị nay là
-   xanh Canva / tím / đỏ. Mọi cặp chữ/nền ở mục ROLES đã kiểm tra WCAG 2.2 AA.
+   EdTech Design Tokens — v2 (2026-12-04)
+   Hướng màu: Canva teal + trắng (light) · nền mực xanh đêm (dark)
+   Cầu nối với logo: cyan logo #06C8FD ≈ Canva teal #00C4CC; ruby logo giữ làm điểm nhấn nhỏ.
+   Mọi cặp chữ/nền ở mục ROLES đã kiểm tra WCAG 2.2 AA (xem bang-mau-edtech.html → Tương phản).
    ========================================================================= */
 
 :root {
   /* ---------- PRIMITIVES ---------- */
-  /* Xanh Canva — màu chủ đạo (#00C4CC). Chữ trên nền xanh dùng --green-950 (mực tối, 8.9:1). (Tên --green-* giữ để không vỡ.) */
-  --green-50:#EDFBFB; --green-100:#D9F6F7; --green-200:#ADECEF; --green-300:#75DFE3; --green-400:#38D1D7;
-  --green-500:#00C4CC; --green-600:#00A8B0; --green-700:#008D94; --green-800:#007178; --green-900:#00565C; --green-950:#06222A;
-  --teal-50:var(--green-50); --teal-100:var(--green-100); --teal-200:var(--green-200); --teal-300:var(--green-300); --teal-400:var(--green-400);
-  --teal-500:var(--green-500); --teal-600:var(--green-600); --teal-700:var(--green-700); --teal-800:var(--green-800); --teal-900:var(--green-900);
+  /* Teal — màu chủ đạo (đo từ canva.com: #00C4CC) */
+  --teal-50:#EDFBFB; --teal-100:#D9F6F7; --teal-200:#ADECEF; --teal-300:#75DFE3; --teal-400:#38D1D7;
+  --teal-500:#00C4CC; --teal-600:#00A8B0; --teal-700:#008D94; --teal-800:#007178; --teal-900:#00565C;
 
-  /* Tím — màu phụ, viền focus (#5A32FA). (Tên --blue-* giữ để không vỡ.) */
-  --blue-50:#F3F1FF; --blue-100:#E6E0FE; --blue-300:#A690FC; --blue-400:#A79BFF; --blue-500:#5A32FA;
-  --blue-600:#4D2ADA; --blue-700:#4022BB; --blue-800:#4D2ADA; --blue-900:#341B9B;
-  --violet-50:var(--blue-50); --violet-100:var(--blue-100); --violet-200:var(--blue-100); --violet-300:var(--blue-300); --violet-400:var(--blue-400);
-  --violet-500:var(--blue-500); --violet-600:var(--blue-800); --violet-700:var(--blue-800); --violet-800:var(--blue-900); --violet-900:var(--blue-900);
+  /* Violet — màu phụ (đo từ gradient canva.com: #5A32FA) */
+  --violet-50:#F3F1FF; --violet-100:#E6E0FE; --violet-200:#CABDFD; --violet-300:#A690FC; --violet-400:#7E5FFB;
+  --violet-500:#5A32FA; --violet-600:#4D2ADA; --violet-700:#4022BB; --violet-800:#341B9B; --violet-900:#27137C;
 
-  /* Đỏ — lỗi, xoá. Cam — chuỗi ngày học. Vàng — sao, huy hiệu. */
-  --red-50:#FFEDED; --red-400:#FF7A7A; --red-500:#FF4B4B; --red-600:#D92D2D; --red-700:#A51F1F;
-  --ruby-50:var(--red-50); --ruby-100:#FFDADA; --ruby-200:#FFB5B5; --ruby-300:#FF9090; --ruby-400:var(--red-400);
-  --ruby-500:var(--red-500); --ruby-600:var(--red-600); --ruby-700:var(--red-700); --ruby-800:#821818; --ruby-900:#5E1111;
-  --orange-500:#FF9600; --orange-text:#B35F00; --golden-500:#FFC800; --golden-text:#8A6A00;
+  /* Ruby — điểm nhấn nóng, lấy từ logo EdTech (#F80F40) */
+  --ruby-50:#FFEEF2; --ruby-100:#FEDBE2; --ruby-200:#FDB2C2; --ruby-300:#FB7D98; --ruby-400:#FA446A;
+  --ruby-500:#F80F40; --ruby-600:#D50D38; --ruby-700:#B20B2F; --ruby-800:#900A27; --ruby-900:#6D081E;
 
-  /* Trung tính (sáng) */
-  --white:#FFFFFF; --paper:#F7F7F7; --mist:#F1F1F1; --line:#E5E5E5; --line-strong:#CFCFCF;
-  --slate-400:#AFAFAF; --slate-500:#6F6F6F; --ink:#3C3C3C;
+  /* Slate — trung tính lạnh (light) */
+  --white:#FFFFFF; --paper:#F5F7F8; --mist:#EDF1F4; --line:#E3E8EC; --line-strong:#CBD3DA;
+  --slate-400:#8A97A6; --slate-500:#556270; --ink:#0F1720;
 
-  /* Xanh đêm (tối) */
-  --night-950:#100F3E; --night-900:#1B1A4F; --night-800:#24235C; --night-700:#2E2D66; --night-600:#43427E;
-  --fog-300:#D0CFE8; --fog-400:#A9A8C9; --snow:#F2F2FB;
+  /* Night — trung tính tối (dark) */
+  --night-950:#0A0F1C; --night-900:#111827; --night-800:#1A2333; --night-700:#243044; --night-600:#33415A;
+  --fog-300:#C5D0DB; --fog-400:#93A3B5; --snow:#EAF0F5;
 
+  /* Signature gradient — teal → xanh → violet (gần Canva nhưng là của EdTech) */
   --gradient-brand: linear-gradient(120deg, #00C4CC 0%, #2B7FF0 55%, #5A32FA 100%);
+  /* Bản đậm — dùng làm NỀN có chữ trắng (mọi điểm ≥ 4.5:1). Bản sáng ở trên chỉ cho chữ gradient, thanh tiến độ, viền */
   --gradient-deep: linear-gradient(120deg, #007178 0%, #2459D6 55%, #4022BB 100%);
   --gradient-brand-soft: linear-gradient(120deg, rgba(0,196,204,.16), rgba(90,50,250,.16));
 
   /* ---------- TYPE / SPACE / SHAPE / MOTION ---------- */
-  /* CHỮ — một họ font: Nunito (400–900), tròn, thân thiện, có đủ dấu tiếng Việt.
-     Phân cấp bằng độ đậm: 900 tiêu đề lớn, 800 tiêu đề / nút, 700 nhãn, 400–600 thân bài. */
-  --font-sans: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  /* CHỮ — một họ font duy nhất (chốt 2026-12-04).
+     Khoá dạy "tối đa 2 font", nên hệ thống của chính khoá chỉ dùng 1: Be Vietnam Pro.
+     Phân cấp bằng độ đậm + khoảng cách chữ, không đổi font. Không dùng font viết tay. */
+  --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
   --font-display: var(--font-sans);
-  --fw-display: 900;
-  --fw-heading: 800;
-  --fw-label: 700;
-  --fw-body: 400;
-  --track-display: -0.02em; --track-heading: -0.01em;
-  --text-label:15px;
+  --fw-display: 800;   /* tiêu đề lớn (hero, tiêu đề section) */
+  --fw-heading: 700;   /* tiêu đề thẻ, tên bài */
+  --fw-label: 600;     /* nhãn, nút, eyebrow */
+  --fw-body: 400;      /* thân bài (500 cho chữ nhấn nhẹ) */
+  --track-display: -0.04em; --track-heading: -0.02em;
+  --text-label:15px;  /* eyebrow / nhãn nhỏ: 600, màu brand-text, không viết hoa toàn bộ */
   --text-xs:12px; --text-sm:14px; --text-md:16px; --text-lg:18px; --text-xl:22px;
   --text-2xl:clamp(28px,3.2vw,40px); --text-display:clamp(40px,6.4vw,88px);
   --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px;
   --space-7:48px; --space-8:64px; --space-9:96px; --space-10:128px;
-  --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:24px; --radius-pill:999px;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:20px; --radius-xl:28px; --radius-pill:999px;
   --ease-out: cubic-bezier(.22,1,.36,1); --ease-in-out: cubic-bezier(.65,0,.35,1);
   --dur-fast:160ms; --dur-base:260ms; --dur-slow:520ms;
 }
 
 /* ---------- ROLES — LIGHT (mặc định) ---------- */
 :root, [data-theme="light"] {
-  --bg: var(--white);
-  --surface: var(--white);
-  --surface-2: var(--paper);
-  --text: var(--ink);                /* 11.0:1 */
-  --text-muted: var(--slate-500);    /* 5.0:1 */
+  --bg: var(--paper);               /* nền trang: trắng ngà lạnh, để card trắng nổi lên */
+  --surface: var(--white);          /* card, panel */
+  --surface-2: var(--mist);         /* vùng phụ, input nền */
+  --text: var(--ink);               /* 16.8:1 */
+  --text-muted: var(--slate-500);   /* 5.8:1 trên paper */
   --border: var(--line);
   --border-strong: var(--line-strong);
 
-  --primary: var(--green-500);
-  --primary-hover: var(--green-400);
-  --on-primary: var(--green-950);    /* chữ mực tối trên nút xanh Canva: 8.9:1 (chữ trắng chỉ 2.15:1) */
-  --primary-edge: var(--green-600);  /* cạnh dưới nút 3D */
-  --brand-text: var(--green-800);    /* chữ xanh trên nền trắng: 5.8:1 */
-  --brand-soft: var(--green-50);
+  --primary: var(--teal-500);       /* nút chính = đúng Canva teal… */
+  --primary-hover: var(--teal-400);
+  --on-primary: var(--night-950);   /* …nhưng chữ phải TỐI (8.9:1). Chữ trắng trên teal chỉ 2.15:1 */
+  --primary-edge: var(--teal-600);  /* viền 1px để nút không "tan" vào nền trắng */
+  --brand-text: var(--teal-800);    /* chữ/link màu teal trên nền sáng: 5.78:1 */
+  --brand-soft: var(--teal-50);     /* nền nhạt cho badge/hightlight */
 
-  --accent: var(--blue-500);
+  --accent: var(--violet-500);      /* Pro, nhãn đặc biệt, link phụ — chữ trắng 6.4:1 */
   --on-accent: var(--white);
-  --accent-text: var(--blue-800);    /* 7.6:1 */
-  --hot: var(--red-600);
+  --accent-text: var(--violet-600);
+  --hot: var(--ruby-600);           /* "Mới", deadline, thông báo — dùng rất ít */
   --on-hot: var(--white);
 
-  --success: #15803D; --warning: var(--orange-text); --danger: var(--red-600); --info: var(--blue-800);
-  --focus-ring: var(--blue-600);
-  --shadow-sm: 0 2px 0 var(--line);
-  --shadow-md: 0 4px 0 var(--line), 0 8px 24px -12px rgba(0,0,0,.12);
-  --shadow-lg: 0 12px 32px rgba(0,0,0,.08);
+  --success:#15803D; --warning:#A15C00; --danger: var(--ruby-600); --info: var(--violet-600);
+  --focus-ring: var(--violet-500);  /* 6.4:1 trên trắng; teal chỉ 2.15:1 nên KHÔNG dùng làm focus */
+  --shadow-sm: 0 1px 2px rgba(15,23,32,.06), 0 1px 1px rgba(15,23,32,.04);
+  --shadow-md: 0 8px 24px -8px rgba(15,23,32,.12), 0 2px 6px rgba(15,23,32,.05);
+  --shadow-lg: 0 32px 64px -24px rgba(15,23,32,.22), 0 8px 20px -8px rgba(15,23,32,.08);
   color-scheme: light;
 }
 
 /* ---------- ROLES — DARK ---------- */
 [data-theme="dark"] {
-  --bg: var(--night-950);
-  --surface: var(--night-900);
+  --bg: var(--night-950);           /* mực xanh đêm, không đen tuyệt đối */
+  --surface: var(--night-900);      /* độ cao thể hiện bằng nền sáng dần, không bằng bóng */
   --surface-2: var(--night-800);
-  --text: var(--snow);
-  --text-muted: var(--fog-400);
+  --text: var(--snow);              /* 16.6:1 */
+  --text-muted: var(--fog-400);     /* 6.9:1 trên surface */
   --border: var(--night-700);
   --border-strong: var(--night-600);
 
-  --primary: var(--green-500);
-  --primary-hover: var(--green-400);
-  --on-primary: var(--green-950);
-  --primary-edge: var(--green-600);
-  --brand-text: #75DFE3;
+  --primary: var(--teal-500);       /* teal trên nền tối rực đúng chất (8.9:1 với nền) */
+  --primary-hover: var(--teal-300);
+  --on-primary: var(--night-950);
+  --primary-edge: var(--teal-400);
+  --brand-text: var(--teal-300);
   --brand-soft: rgba(0,196,204,.12);
 
-  --accent: var(--blue-500);
+  --accent: var(--violet-500);      /* violet-400 + chữ trắng chỉ 4.27:1 → dùng 500 (6.4:1) */
   --on-accent: var(--white);
-  --accent-text: var(--blue-400);
-  --hot: var(--red-400);
+  --accent-text: #A79BFF;           /* 8.0:1 */
+  --hot: #FF5C7A;                   /* 6.4:1 */
   --on-hot: var(--night-950);
 
-  --success:#4ADE80; --warning:#FFB54D; --danger: var(--red-400); --info: var(--blue-400);
-  --focus-ring: var(--blue-400);
-  --shadow-sm: 0 2px 0 var(--night-700);
-  --shadow-md: 0 4px 0 var(--night-700);
-  --shadow-lg: 0 12px 32px rgba(0,0,0,.4);
+  --success:#4ADE80; --warning:#FFC24D; --danger:#FF5C7A; --info:#A79BFF;
+  --focus-ring: var(--teal-300);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-md: 0 8px 24px -8px rgba(0,0,0,.55);
+  --shadow-lg: 0 32px 64px -24px rgba(0,0,0,.7);
   color-scheme: dark;
 }
 
@@ -124,11 +121,11 @@
   :root:not([data-theme]) {
     --bg: var(--night-950); --surface: var(--night-900); --surface-2: var(--night-800);
     --text: var(--snow); --text-muted: var(--fog-400); --border: var(--night-700); --border-strong: var(--night-600);
-    --primary: var(--green-500); --primary-hover: var(--green-400); --on-primary: var(--green-950); --primary-edge: var(--green-600);
-    --brand-text: #75DFE3; --brand-soft: rgba(0,196,204,.12);
-    --accent: var(--blue-500); --on-accent: var(--white); --accent-text: var(--blue-400); --hot: var(--red-400); --on-hot: var(--night-950);
-    --success:#4ADE80; --warning:#FFB54D; --danger: var(--red-400); --info: var(--blue-400); --focus-ring: var(--blue-400);
-    --shadow-sm: 0 2px 0 var(--night-700); --shadow-md: 0 4px 0 var(--night-700); --shadow-lg: 0 12px 32px rgba(0,0,0,.4);
+    --primary: var(--teal-500); --primary-hover: var(--teal-300); --on-primary: var(--night-950); --primary-edge: var(--teal-400);
+    --brand-text: var(--teal-300); --brand-soft: rgba(0,196,204,.12);
+    --accent: var(--violet-500); --on-accent: var(--white); --accent-text: #A79BFF; --hot: #FF5C7A; --on-hot: var(--night-950);
+    --success:#4ADE80; --warning:#FFC24D; --danger:#FF5C7A; --info:#A79BFF; --focus-ring: var(--teal-300);
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.4); --shadow-md: 0 8px 24px -8px rgba(0,0,0,.55); --shadow-lg: 0 32px 64px -24px rgba(0,0,0,.7);
     color-scheme: dark;
   }
 }
