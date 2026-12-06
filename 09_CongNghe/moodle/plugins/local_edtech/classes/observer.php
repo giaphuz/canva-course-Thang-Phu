@@ -173,7 +173,8 @@ class observer {
     }
 
     /**
-     * Nộp bài kiểm tra: mỗi câu vào bộ ôn tập; câu đúng ở lần làm đầu được +10 sao, đúng hết +10 sao nữa.
+     * Nộp bài kiểm tra: mỗi câu vào bộ ôn tập; câu đúng ở lần làm đầu được +10 sao, đúng hết +10 sao nữa;
+     * làm lại đúng câu lần đầu sai được +5 điểm xếp hạng (không sao).
      */
     public static function quiz_submitted(\core\event\base $event): void {
         global $DB, $CFG;
@@ -192,6 +193,8 @@ class observer {
         $correct = 0;
         $total = 0;
         $earned = 0;
+        $retrypts = 0;
+        $retryany = false;
         foreach ($quba->get_slots() as $slot) {
             $qa = $quba->get_question_attempt($slot);
             $fraction = $qa->get_fraction();
@@ -210,6 +213,16 @@ class observer {
             if ($ok && $first && state::award_stars($userid, util::stars_per_correct(), 'quizq', (int) $question->id)) {
                 $earned += util::stars_per_correct();
             }
+            // Làm lại đúng câu lần đầu làm sai: ít điểm hơn, không sao, mỗi câu một lần.
+            if ($ok && !$first
+                    && !$DB->record_exists('local_edtech_stars', ['userid' => $userid, 'reason' => 'quizq', 'refid' => $question->id])
+                    && points::award($userid, 'retry', (int) $question->id, points::value('retry'))) {
+                $retrypts += points::value('retry');
+            }
+            if ($ok && !$first && $DB->record_exists('local_edtech_points', ['userid' => $userid, 'reason' => 'retry',
+                    'refid' => $question->id])) {
+                $retryany = true;
+            }
         }
         $graded = $total > 0 && $total === count($quba->get_slots());
         if ($first && $graded && $correct === $total
@@ -219,8 +232,10 @@ class observer {
         // Hàm chạy ở cả lúc nộp và lúc chấm xong: lời nhắc làm lại chỉ gửi một lần, khi đã chấm đủ.
         if ($earned > 0) {
             self::queue_toast($userid, "+{$earned} ⭐ từ " . format_string($quiz->name) . ($correct === $total ? ' · đúng hết, giỏi quá!' : ''));
-        } else if (!$first && $graded && $event instanceof \mod_quiz\event\attempt_graded) {
-            self::queue_toast($userid, 'Làm lại để nhớ lâu hơn. Sao chỉ tính ở lần làm đầu, còn câu sai đã vào ô Ôn tập nhanh.');
+        } else if ($retrypts > 0) {
+            self::queue_toast($userid, "+{$retrypts} điểm vì làm lại đúng câu từng sai. Sao chỉ tính ở lần làm đầu.");
+        } else if (!$first && !$retryany && $graded && $event instanceof \mod_quiz\event\attempt_graded) {
+            self::queue_toast($userid, 'Làm lại để nhớ lâu hơn. Sao và điểm chỉ tính ở lần làm đầu, câu sai đã vào ô Ôn tập nhanh.');
         }
     }
 

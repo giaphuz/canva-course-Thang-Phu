@@ -56,6 +56,8 @@ if ($hassiteconfig) {
         'Một bảng chung cho mọi lộ trình, ngày 1 hằng tháng mọi người về 0. Đổi số điểm chỉ áp dụng cho lần cộng sau.'));
     $settings->add(new admin_setting_configtext('local_edtech/ptsday', 'Mỗi ngày học đủ mục tiêu lộ trình', '', 10, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_edtech/ptsperstar', 'Mỗi sao kiếm được', '', 1, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/ptsretry', 'Làm lại bài kiểm tra: mỗi câu lần đầu sai nay đúng',
+        'Không có sao; mỗi câu chỉ tính một lần.', 5, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_edtech/ptslesson', 'Mỗi bài hoàn thành (huy hiệu Sao bạc)', '', 20, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_edtech/improvedmin', 'Giải Tiến bộ nhất: số điểm tháng tối thiểu',
         'Người tăng điểm nhiều nhất so với tháng trước (ngoài top 5) chỉ được giải khi tháng đó đạt ít nhất số điểm này.', 50, PARAM_INT));

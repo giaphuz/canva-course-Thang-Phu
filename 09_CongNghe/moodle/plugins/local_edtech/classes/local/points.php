@@ -15,7 +15,8 @@ namespace local_edtech\local;
  *  - day: ngày giữ được chuỗi theo mục tiêu lộ trình của mình +10 (lộ trình Tự do: học đủ 5 phút).
  *  - star: mỗi sao kiếm được +1 (đổi thẻ bảo vệ không trừ điểm).
  *  - lesson: hoàn thành một bài (nhận huy hiệu Sao bạc) +20.
- * Ôn tập nhanh (ôn thẻ) và làm lại bài kiểm tra không có điểm: điểm chỉ đến từ học bài mới và trả lời đúng lần đầu.
+ *  - retry: làm lại bài kiểm tra, đúng câu lần đầu làm sai +5 (không sao, mỗi câu một lần).
+ * Ôn tập nhanh (ôn thẻ) không có điểm.
  * Bảng tháng cộng các dòng có timecreated trong tháng, nên ngày 1 mọi người tự về 0.
  *
  * @package    local_edtech
@@ -68,6 +69,7 @@ class points {
             'day' => util::setting('ptsday', 10),
             'star' => util::setting('ptsperstar', 1),
             'lesson' => util::setting('ptslesson', 20),
+            'retry' => util::setting('ptsretry', 5),
             default => 0,
         };
     }
@@ -130,7 +132,7 @@ class points {
         $rows = $DB->get_records_sql_menu('SELECT reason, SUM(points) FROM {local_edtech_points}
                                             WHERE userid = ? AND timecreated >= ? AND timecreated < ? GROUP BY reason',
             [$userid, $from, $to]);
-        return ['day' => (int) ($rows['day'] ?? 0), 'star' => (int) ($rows['star'] ?? 0),
+        return ['day' => (int) ($rows['day'] ?? 0), 'star' => (int) ($rows['star'] ?? 0) + (int) ($rows['retry'] ?? 0),
             'lesson' => (int) ($rows['lesson'] ?? 0)];
     }
 
