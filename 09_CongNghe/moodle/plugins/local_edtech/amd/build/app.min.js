@@ -794,7 +794,7 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
             // Cỡ chữ phụ đề theo bề rộng khung video (khung nhỏ hay toàn màn hình đều cân), không theo cửa sổ.
             var fit = function() {
                 var w = video.getBoundingClientRect().width || host.getBoundingClientRect().width;
-                cc.style.fontSize = Math.max(13, Math.min(40, Math.round(w * 0.019))) + 'px';
+                cc.style.fontSize = Math.max(11, Math.min(34, Math.round(w * 0.0162))) + 'px';
             };
             fit();
             if (window.ResizeObserver) { new ResizeObserver(fit).observe(video); } else { window.addEventListener('resize', fit); }

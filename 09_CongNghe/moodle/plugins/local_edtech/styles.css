@@ -1841,11 +1841,11 @@ html.edtech-tx-open #page {
     color: var(--edt-teal-800);
 }
 
-/* Phụ đề tiếng Việt đè lên video: sát đáy như phụ đề phim (trên dải chân trang của video); cỡ chữ do JS đặt theo bề rộng khung video. */
+/* Phụ đề tiếng Việt đè lên video: sát cạnh dưới khung video, cách thanh thời gian một chút; cỡ chữ do JS đặt theo bề rộng video. */
 .edtech-cc {
     position: absolute;
     right: 8%;
-    bottom: 7.5%;
+    bottom: 1.6%;
     left: 8%;
     z-index: 5;
     display: flex;
