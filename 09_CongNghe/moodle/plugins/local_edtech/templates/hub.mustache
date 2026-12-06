@@ -73,45 +73,32 @@
 
     <section class="edtech-card edtech-board" aria-labelledby="edtech-board-title">
         <header class="edtech-card__head">
-            <h3 id="edtech-board-title" title="Xếp theo chuỗi ngày học; bằng nhau thì ai dùng ít thẻ bảo vệ hơn, nhiều huy hiệu hơn">Bảng xếp hạng</h3>
-            {{^multiboard}}{{#boards}}<span class="edtech-chip">{{short}}</span>{{/boards}}{{/multiboard}}
+            <h3 id="edtech-board-title" title="Xếp theo điểm tháng: ngày học đủ mục tiêu, sao, bài hoàn thành, ôn thẻ. Ngày 1 mọi người về 0.">Bảng xếp hạng</h3>
+            {{#board}}<span class="edtech-chip">Tháng {{monthlabel}}</span>{{/board}}
         </header>
-        {{#nopath}}
-        <div class="edtech-empty">
-            <img src="{{frog}}" alt="" width="64" height="64">
-            <p>Chọn lộ trình để vào bảng.</p>
-            {{#pathchoiceurl}}<a class="edtech-btn edtech-btn--soft" href="{{pathchoiceurl}}">Chọn lộ trình</a>{{/pathchoiceurl}}
-        </div>
-        {{/nopath}}
-        {{#multiboard}}
-        <div class="edtech-tabs" role="tablist">
-            {{#boards}}<button type="button" role="tab" class="edtech-tab" data-action="edtech-board-tab" data-key="{{key}}" aria-selected="{{#active}}true{{/active}}{{^active}}false{{/active}}">{{short}}</button>{{/boards}}
-        </div>
-        {{/multiboard}}
-        {{#boards}}
-        <div class="edtech-board__panel" data-board="{{key}}" {{^active}}hidden{{/active}}>
-            {{#empty}}<p class="edtech-muted">Chưa có ai trong bảng {{pathlabel}}.</p>{{/empty}}
-            <ol class="edtech-lb">
-                {{#rows}}
-                <li class="edtech-lb__row{{#isme}} is-me{{/isme}}{{#top3}} is-top{{/top3}}">
-                    <span class="edtech-lb__rank">{{#medal}}<i class="edt-i3d edt-i3d--huy-chuong edt-medal-{{rank}}" aria-hidden="true"></i>{{/medal}}{{^medal}}{{rank}}{{/medal}}</span>
-                    {{{avatar}}}
-                    <span class="edtech-lb__name">{{name}}{{#isme}} <em>(bạn)</em>{{/isme}}</span>
-                    <span class="edtech-lb__streak" title="Chuỗi ngày học"><i class="edt-i3d edt-i3d--lua" aria-hidden="true"></i>{{streak}}</span>
-                </li>
-                {{/rows}}
-            </ol>
-            {{#hasme}}{{#me}}
-            <ol class="edtech-lb edtech-lb--me" start="{{rank}}">
-                <li class="edtech-lb__row is-me">
-                    <span class="edtech-lb__rank">{{rank}}</span>{{{avatar}}}
-                    <span class="edtech-lb__name">{{name}} <em>(bạn)</em></span>
-                    <span class="edtech-lb__streak"><i class="edt-i3d edt-i3d--lua" aria-hidden="true"></i>{{streak}}</span>
-                </li>
-            </ol>
-            {{/me}}{{/hasme}}
-        </div>
-        {{/boards}}
+        {{#board}}
+        {{#empty}}<p class="edtech-muted">Chưa ai có điểm tháng này. Học đủ mục tiêu hôm nay là có 10 điểm đầu tiên!</p>{{/empty}}
+        <ol class="edtech-lb">
+            {{#rows}}
+            <li class="edtech-lb__row{{#isme}} is-me{{/isme}}{{#top3}} is-top{{/top3}}">
+                <span class="edtech-lb__rank">{{#medal}}<i class="edt-i3d edt-i3d--huy-chuong edt-medal-{{rank}}" aria-hidden="true"></i>{{/medal}}{{^medal}}{{rank}}{{/medal}}</span>
+                {{{avatar}}}
+                <span class="edtech-lb__name">{{name}}{{#isme}} <em>(bạn)</em>{{/isme}}</span>
+                <span class="edtech-lb__pts" title="Điểm tháng này"><b>{{points}}</b> điểm</span>
+            </li>
+            {{/rows}}
+        </ol>
+        {{#hasme}}{{#me}}
+        <ol class="edtech-lb edtech-lb--me" start="{{rank}}">
+            <li class="edtech-lb__row is-me">
+                <span class="edtech-lb__rank">{{rank}}</span>{{{avatar}}}
+                <span class="edtech-lb__name">{{name}} <em>(bạn)</em></span>
+                <span class="edtech-lb__pts"><b>{{points}}</b> điểm</span>
+            </li>
+        </ol>
+        {{/me}}{{/hasme}}
+        {{/board}}
+        {{#isstudent}}{{#board}}{{^hasme}}{{^mypoints}}<p class="edtech-muted edtech-board__mine">Bạn chưa có điểm tháng này.</p>{{/mypoints}}{{/hasme}}{{/board}}{{/isstudent}}
         <a class="edtech-link" href="{{boardurl}}">Xem đầy đủ →</a>
     </section>
 </div>

@@ -124,6 +124,7 @@ class state {
         $changed = $settle['changed'];
 
         $day = self::get_day($userid, $today);
+        $before = (int) $day->seconds;
         if ($seconds > 0) {
             $now = time();
             // Chống cộng trùng khi mở nhiều thẻ: nhịp cách nhau dưới 25 giây thì bỏ qua.
@@ -151,6 +152,11 @@ class state {
             self::update_day($day);
             $justearned = true;
             $changed = true;
+        }
+        // Điểm tháng cho ngày học: chỉ kiểm tra lúc vừa giữ chuỗi hoặc vừa vượt mốc, không phải mỗi nhịp.
+        $pneed = points::day_seconds((string) $st->path);
+        if ($day->earned && $day->seconds >= $pneed && ($justearned || $before < $pneed)) {
+            points::award($userid, 'day', $today, points::value('day'));
         }
         if ($changed) {
             self::save($st);
@@ -202,12 +208,13 @@ class state {
             return false;
         }
         try {
-            $DB->insert_record('local_edtech_stars', (object) [
+            $id = $DB->insert_record('local_edtech_stars', (object) [
                 'userid' => $userid, 'amount' => $amount, 'reason' => $reason, 'refid' => $refid, 'timecreated' => time(),
             ]);
         } catch (\dml_write_exception $e) {
             return false;
         }
+        points::award($userid, 'star', (int) $id, $amount * points::value('star'));
         $st = self::get($userid);
         $st->stars += $amount;
         self::save($st);

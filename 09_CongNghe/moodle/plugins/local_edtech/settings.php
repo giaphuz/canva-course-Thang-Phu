@@ -50,7 +50,15 @@ if ($hassiteconfig) {
     $settings->add(new admin_setting_configtext('local_edtech/freezeprice', 'Giá một thẻ bảo vệ (sao)', '', 100, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_edtech/maxfreezes', 'Số thẻ giữ tối đa', '', 2, PARAM_INT));
 
-    $settings->add(new admin_setting_heading('local_edtech/h4', 'Phần thưởng top 5 hằng tháng', ''));
+    $settings->add(new admin_setting_heading('local_edtech/hpts', 'Điểm bảng xếp hạng tháng',
+        'Một bảng chung cho mọi lộ trình, ngày 1 hằng tháng mọi người về 0. Đổi số điểm chỉ áp dụng cho lần cộng sau.'));
+    $settings->add(new admin_setting_configtext('local_edtech/ptsday', 'Mỗi ngày học đủ mục tiêu lộ trình', '', 10, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/ptsfreeminutes', 'Lộ trình Tự do: số phút tối thiểu để có điểm ngày', '', 5, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/ptsperstar', 'Mỗi sao kiếm được', '', 1, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/ptslesson', 'Mỗi bài hoàn thành (huy hiệu Sao bạc)', '', 20, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/ptssrs', 'Ôn hết thẻ đến hạn trong ngày (mỗi ngày một lần)', '', 5, PARAM_INT));
+
+    $settings->add(new admin_setting_heading('local_edtech/h4', 'Phần thưởng hằng tháng (top 5 + tiến bộ nhất)', ''));
     $settings->add(new admin_setting_configtextarea('local_edtech/rewardtext', 'Nội dung phần thưởng (gửi kèm thư chúc mừng)', '',
         'Phần quà DEMO: ban tổ chức sẽ liên hệ qua email này để gửi quà.'));
     $ADMIN->add('local_edtech_cat', $settings);

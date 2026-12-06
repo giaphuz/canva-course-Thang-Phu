@@ -7,7 +7,7 @@
 // (at your option) any later version.
 
 /**
- * Bảng xếp hạng đầy đủ. Học viên chỉ xem bảng của lộ trình mình; giáo viên xem được cả 4 bảng.
+ * Bảng xếp hạng: bảng tháng này, tháng trước (một bảng chung cho mọi lộ trình) và Bảng vàng kỷ lục chuỗi.
  *
  * @package    local_edtech
  * @copyright  2026 CLB EdTech Bách Khoa
@@ -15,7 +15,7 @@
  */
 
 use local_edtech\local\leaderboard;
-use local_edtech\local\state;
+use local_edtech\local\points;
 use local_edtech\local\util;
 
 require_once(__DIR__ . '/../../config.php');
@@ -23,62 +23,67 @@ require_once(__DIR__ . '/../../config.php');
 $courseid = util::courseid();
 $course = get_course($courseid);
 require_login($course);
-$context = context_course::instance($courseid);
-$canall = has_capability('local/edtech:viewallboards', $context);
-$st = state::get((int) $USER->id);
-$path = $canall ? optional_param('path', $st->path ?: '1m', PARAM_ALPHANUM) : $st->path;
-if (!array_key_exists((string) $path, util::paths())) {
-    $path = '';
+$view = optional_param('view', 'month', PARAM_ALPHA);
+if (!in_array($view, ['month', 'prev', 'fame'], true)) {
+    $view = 'month';
 }
 
-$PAGE->set_url(new moodle_url('/local/edtech/leaderboard.php', $canall ? ['path' => $path] : []));
+$PAGE->set_url(new moodle_url('/local/edtech/leaderboard.php', $view === 'month' ? [] : ['view' => $view]));
 $PAGE->set_pagelayout('incourse');
 $PAGE->set_title('Bảng xếp hạng');
 $PAGE->set_heading(format_string($course->fullname));
 
-// Dữ liệu cho giao diện: bục vinh danh top 3 + danh sách từ hạng 4.
+$offset = $view === 'prev' ? -1 : 0;
+$monthstart = points::month_start($offset);
+$tabs = [];
+foreach (['month' => 'Tháng ' . points::month_label(points::month_start()),
+        'prev' => 'Tháng ' . points::month_label(points::month_start(-1)), 'fame' => 'Bảng vàng'] as $key => $label) {
+    $tabs[] = ['label' => $label, 'active' => $key === $view,
+        'url' => (new moodle_url('/local/edtech/leaderboard.php', $key === 'month' ? [] : ['view' => $key]))->out(false)];
+}
+
 $data = [
     'title' => 'Bảng xếp hạng',
-    'pathlabel' => $path ? util::path_label($path) : '',
-    'tabs' => [],
-    'nopath' => !$path,
-    'choiceurl' => '',
+    'tabs' => $tabs,
+    'isfame' => $view === 'fame',
+    'isprev' => $view === 'prev',
+    'monthlabel' => points::month_label($monthstart),
+    'pts' => ['day' => points::value('day'), 'star' => points::value('star'), 'lesson' => points::value('lesson'),
+        'srs' => points::value('srs'), 'freemin' => util::setting('ptsfreeminutes', 5)],
     'podium' => [],
     'rest' => [],
-    'hasrest' => false,
-    'empty' => false,
+    'fame' => [],
     'me' => null,
 ];
-if ($canall) {
-    foreach (util::paths() as $key => $def) {
-        $data['tabs'][] = ['label' => $def['label'], 'active' => $key === $path,
-            'url' => (new moodle_url('/local/edtech/leaderboard.php', ['path' => $key]))->out(false)];
+
+$picture = fn($row, $size) => $OUTPUT->user_picture($row, ['size' => $size, 'link' => false, 'alttext' => false,
+    'class' => 'edt-lbp__pic']);
+
+if ($view === 'fame') {
+    foreach (leaderboard::hall_of_fame(10, $courseid) as $row) {
+        $data['fame'][] = ['rank' => (int) $row->rank, 'name' => fullname($row), 'pic' => $picture($row, 64),
+            'best' => (int) $row->beststreak, 'streak' => (int) $row->streak, 'isme' => (int) $row->id === (int) $USER->id,
+            'place' => ['1' => 'gold', '2' => 'silver', '3' => 'bronze'][(string) $row->rank] ?? ''];
     }
-}
-$data['hastabs'] = !empty($data['tabs']);
-if (!$path) {
-    $choice = \local_edtech\local\hub::path_choice_url($courseid);
-    $data['choiceurl'] = $choice;
+    $data['fameempty'] = empty($data['fame']);
 } else {
-    $rows = leaderboard::rows($path, $courseid);
+    $rows = leaderboard::month($offset, $courseid);
     $data['empty'] = !$rows;
-    $data['count'] = count($rows);
     foreach ($rows as $row) {
         $isme = (int) $row->id === (int) $USER->id;
         $item = [
             'rank' => (int) $row->rank,
             'name' => fullname($row),
-            'pic' => $OUTPUT->user_picture($row, ['size' => 100, 'link' => false, 'alttext' => false, 'class' => 'edt-lbp__pic']),
+            'pic' => $picture($row, 100),
+            'points' => (int) $row->pts,
             'streak' => (int) $row->streak,
-            'best' => (int) $row->beststreak,
-            'freezes' => (int) $row->freezesused,
-            'badges' => (int) $row->badges,
+            'path' => $row->path ? util::paths()[$row->path]['short'] ?? '' : '',
             'isme' => $isme,
             'place' => ['1' => 'gold', '2' => 'silver', '3' => 'bronze'][(string) $row->rank] ?? '',
         ];
         if ($isme) {
-            $data['me'] = ['rank' => $item['rank'], 'streak' => $item['streak'], 'total' => count($rows),
-                'top' => $item['rank'] <= 3];
+            $data['me'] = ['rank' => $item['rank'], 'points' => $item['points'], 'total' => count($rows),
+                'top' => $item['rank'] <= 5];
         }
         if ($row->rank <= 3) {
             $data['podium'][] = $item;
@@ -88,9 +93,16 @@ if (!$path) {
     }
     // Bục: hạng 2 bên trái, hạng 1 ở giữa, hạng 3 bên phải.
     usort($data['podium'], fn($a, $b) => [2 => 0, 1 => 1, 3 => 2][$a['rank']] <=> [2 => 0, 1 => 1, 3 => 2][$b['rank']]);
-    $data['hasrest'] = !empty($data['rest']);
-    $data['haspodium'] = !empty($data['podium']);
+    if (!$data['isprev'] && util::is_student((int) $USER->id, $courseid)) {
+        $b = points::breakdown((int) $USER->id, $monthstart, points::month_start(1));
+        $data['mine'] = ['day' => $b['day'], 'star' => $b['star'], 'lesson' => $b['lesson'], 'srs' => $b['srs']];
+        if (!$data['me']) {
+            $data['nome'] = true;
+        }
+    }
 }
+$data['haspodium'] = !empty($data['podium']);
+$data['hasrest'] = !empty($data['rest']);
 $data['hasme'] = $data['me'] !== null;
 
 echo $OUTPUT->header();

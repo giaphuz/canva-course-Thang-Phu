@@ -41,7 +41,7 @@ $PAGE->set_heading('Trang cá nhân và thành tích');
 
 $st = state::get($userid);
 $sum = state::summary($st);
-$rank = $st->path ? leaderboard::rank_of($userid, $st->path, $courseid) : 0;
+$rank = leaderboard::rank_of($userid, $courseid);
 $progress = \core_completion\progress::get_course_progress_percentage($course, $userid);
 
 // Huy hiệu của khoá: đã nhận có màu, chưa nhận để xám.

@@ -8,6 +8,7 @@
 
 namespace local_edtech;
 
+use local_edtech\local\points;
 use local_edtech\local\state;
 use local_edtech\local\srs;
 use local_edtech\local\util;
@@ -285,6 +286,15 @@ class observer {
         }
     }
 
+    /** Nhận huy hiệu Sao bạc (hoàn thành một bài): cộng điểm tháng. */
+    public static function badge_awarded(\core\event\badge_awarded $event): void {
+        global $DB;
+        $badge = $DB->get_record('badge', ['id' => $event->objectid], 'id, courseid, name');
+        if ($badge && points::is_lesson_badge($badge)) {
+            points::award((int) $event->relateduserid, 'lesson', (int) $badge->id, points::value('lesson'));
+        }
+    }
+
     /** Đăng xuất: bỏ "Giữ tôi đăng nhập" trên mọi máy của người này. */
     public static function user_loggedout(\core\event\user_loggedout $event): void {
         \local_edtech\local\authflow::forget((int) $event->objectid);
@@ -295,7 +305,7 @@ class observer {
         global $DB;
         $userid = (int) $event->objectid;
         foreach (['local_edtech_state', 'local_edtech_day', 'local_edtech_srs', 'local_edtech_stars',
-                'local_edtech_request', 'local_edtech_remember'] as $table) {
+                'local_edtech_request', 'local_edtech_remember', 'local_edtech_points'] as $table) {
             $DB->delete_records($table, ['userid' => $userid]);
         }
     }

@@ -53,25 +53,10 @@ class hub {
             $badgetotal = $DB->count_records_select('badge', 'courseid = ? AND status IN (1, 3)', [$courseid]);
         }
 
-        // Bảng xếp hạng: học viên chỉ thấy bảng của lộ trình mình; giáo viên thấy cả 4.
-        $boards = [];
-        if ($canall && !$isstudent) {
-            $first = true;
-            foreach (util::paths() as $key => $def) {
-                $b = leaderboard::export($key, (int) $user->id, 5, $courseid);
-                $b['active'] = $first;
-                $b['key'] = $key;
-                $b['short'] = $def['short'];
-                $boards[] = $b;
-                $first = false;
-            }
-        } else if ($st->path) {
-            $b = leaderboard::export($st->path, (int) $user->id, 5, $courseid);
-            $b['active'] = true;
-            $b['key'] = $st->path;
-            $b['short'] = util::paths()[$st->path]['short'];
-            $boards[] = $b;
-        }
+        // Bảng xếp hạng tháng: một bảng chung cho mọi lộ trình.
+        $board = leaderboard::export((int) $user->id, 5, $courseid);
+        $monthstart = points::month_start();
+        $board['mypoints'] = points::total((int) $user->id, $monthstart, points::month_start(1));
 
         $slots = [];
         for ($i = 1; $i <= $sum['maxfreezes']; $i++) {
@@ -95,9 +80,7 @@ class hub {
             'badgecount' => $badgecount,
             'badgetotal' => $badgetotal,
             'hasbadges' => !empty($badges),
-            'boards' => $boards,
-            'hasboards' => !empty($boards),
-            'multiboard' => count($boards) > 1,
+            'board' => $board,
             'nopath' => $isstudent && !$st->path,
             'pathchoiceurl' => $pathcm,
             'profileurl' => (new \moodle_url('/local/edtech/profile.php'))->out(false),

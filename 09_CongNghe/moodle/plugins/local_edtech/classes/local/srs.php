@@ -236,6 +236,10 @@ class srs {
         }
         $new = self::schedule($card, $grade);
         $DB->update_record('local_edtech_srs', $new);
+        // Ôn hết thẻ đến hạn trong ngày: +điểm tháng, tối đa một lần mỗi ngày.
+        if (!$DB->record_exists_select('local_edtech_srs', 'userid = ? AND due <= ?', [$userid, time()])) {
+            points::award($userid, 'srs', util::daykey(), points::value('srs'));
+        }
         return $new;
     }
 }
