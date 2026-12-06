@@ -657,10 +657,7 @@ foreach ($gold as $oldid => [$num, $title, $cmids]) {
 }
 
 // Ảnh huy hiệu trong trang hướng dẫn tính năng.
-$bimg = fn($key) => moodle_url::make_pluginfile_url($ctx->id, 'badges', 'badgeimage', $badgeids[$key], '/', 'f1', false)->out_as_local_url(false);
-$practice = '/local/edtech/pix/badge-practice.png';
-$featurescontent = str_replace(['/pluginfile.php/BADGE_SILVER', '/pluginfile.php/BADGE_GOLD', '/pluginfile.php/BADGE_PRACTICE'],
-    [$bimg('bac-0.1'), $bimg('vang-M0'), $practice], $C['features']);
+$featurescontent = edtech_fill_badges($C['features']);
 $DB->set_field('page', 'content', $featurescontent, ['id' => $features->instance]);
 
 // =====================================================================================================================

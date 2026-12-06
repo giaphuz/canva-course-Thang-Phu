@@ -309,8 +309,8 @@ function local_edtech_overview_badges(): array {
     return [
         ['img' => $img('Sao bạc%'), 'name' => 'Sao bạc', 'desc' => 'khi xong một bài học'],
         ['img' => $img('Huy hiệu vàng%'), 'name' => 'Huy hiệu vàng', 'desc' => 'khi xong một module'],
-        ['img' => (new moodle_url('/local/edtech/pix/badge-practice.png'))->out(false), 'name' => 'Huy hiệu thực hành',
-            'desc' => 'dự trù, sẽ mở sau'],
+        ['img' => $img('Chuỗi 7 ngày%'), 'name' => 'Chuỗi 7 ngày', 'desc' => 'học đủ 7 ngày liên tiếp (còn có Chuỗi 30 ngày)'],
+        ['img' => $img('Hoàn thành khóa học%'), 'name' => 'Hoàn thành khoá', 'desc' => 'khi thử thách cuối khoá đạt từ 70 điểm'],
     ];
 }
 
