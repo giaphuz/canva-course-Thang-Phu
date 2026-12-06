@@ -51,6 +51,6 @@ node render.js 1.2 --thumbs        # chỉ thumbnail của bài 1.2
 - **Trang bảng màu:** mở trực tiếp file `08_UXUI/DesignSystem/bang-mau-edtech.html` bằng trình duyệt, thêm `?theme=dark` để xem chế độ tối.
 
 ## Lưu ý khi đẩy lên GitHub
-- **Nên để repo ở chế độ riêng tư (private).** Logo, linh vật và template của CLB là tài sản của CLB.
+- **Kho đang để công khai (public)**, ai cũng xem được. Vì vậy chỉ đưa lên những gì được phép công khai; logo, linh vật và template của CLB đã nằm trong kho, cân nhắc kỹ trước khi thêm tài sản mới.
 - **Tên file tài nguyên dùng chữ không dấu, không dấu cách**, để tránh lỗi khi dùng chung giữa Windows và Mac.
 - **Không commit file trong `00_QuanLy/` và các file sinh tự động.** `.gitignore` đã chặn sẵn.
