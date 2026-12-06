@@ -559,6 +559,30 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
         });
     }
 
+    // Bài đọc (hoạt động Trang): hai nút xem / tải bản PDF của bài, nằm ngay dưới tiêu đề.
+    function initPagePdf() {
+        if (CFG.modname !== 'page' || !CFG.pdf) { return; }
+        var bar = document.createElement('div');
+        bar.className = 'edt-pdfbar';
+        var icon = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+        bar.innerHTML = '<a class="edt-pdfbar__btn" href="' + esc(CFG.pdf.view) + '" target="_blank" rel="noopener">'
+            + icon + '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Xem PDF</a>'
+            + '<a class="edt-pdfbar__btn edt-pdfbar__btn--main" href="' + esc(CFG.pdf.download) + '" download>'
+            + icon + '<path d="M12 3v12m0 0-4-4m4 4 4-4M4 20h16"/></svg>Tải PDF</a>';
+        bar.addEventListener('click', function(e) {
+            var a = e.target.closest('a');
+            if (!a) { return; }
+            var span = document.createElement('span');
+            span.className = 'edt-pdfbar__wait';
+            span.textContent = 'Đang chuẩn bị PDF, lần đầu có thể mất vài giây…';
+            bar.appendChild(span);
+            setTimeout(function() { span.remove(); }, 9000);
+        });
+        var anchor = $('.activity-header') || $('[role="main"] h1') || $('#region-main');
+        if (!anchor) { return; }
+        if (anchor.classList.contains('activity-header')) { anchor.appendChild(bar); } else { anchor.parentNode.insertBefore(bar, anchor.nextSibling); }
+    }
+
     function initRate() {
         var r = CFG.rate;
         if (!r || !r.items || !r.items.length || r.kind !== 'quiz') { return; }
@@ -961,6 +985,7 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
             initRate();
             initVideoPopup();
             initScormNext();
+            initPagePdf();
             initHub();
             initHeartbeat();
             initTranscript();
