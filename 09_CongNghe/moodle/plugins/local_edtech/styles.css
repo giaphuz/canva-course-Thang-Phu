@@ -5070,19 +5070,45 @@ html[data-edtech-motion="reduce"] .edtech-review.is-due .edtech-review__sum > .e
 .edt-rate .edtech-grades__title {
     margin-top: 0;
 }
-/* Popup câu hỏi video có chiều cao cố định và ẩn phần tràn: cho phần câu hỏi cuộn, hàng nút luôn thấy ở đáy. */
-#message .modal-content:has(> .edt-rate) {
+/* Popup câu hỏi video có chiều cao cố định và ẩn phần tràn: phần câu hỏi cuộn, phần cuối (chọn độ khó, Tiếp tục) luôn thấy ở đáy. */
+#message .modal-content:has(> .edt-popend) {
     display: flex;
     flex-direction: column;
 }
-#message .modal-content:has(> .edt-rate) > #content {
+#message .modal-content:has(> .edt-popend) > #content {
     flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
 }
-.modal-content > .edt-rate {
+.edt-popend {
+    display: flex;
     flex: none;
+    flex-direction: column;
+    gap: 10px;
     margin: 0 16px 16px;
+}
+.edt-popend .edt-rate {
+    margin: 0;
+}
+.edt-continue {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-end;
+    gap: 6px;
+    padding: 9px 18px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--edt-teal);
+    box-shadow: 0 3px 0 var(--edt-teal-600);
+    color: var(--edt-on-teal, #062c2e);
+    font-weight: 800;
+}
+.edt-continue:hover {
+    filter: brightness(1.05);
+}
+.edt-continue:active {
+    box-shadow: none;
+    transform: translateY(3px);
 }
 .edt-rate__done {
     margin: 0;

@@ -30,11 +30,25 @@ return [
             ['Chỉ PDF mới giữ được màu', false, 'PNG cũng giữ màu; PDF giữ chữ ở dạng văn bản.'],
             ['Canva tự lưu thiết kế dưới dạng PDF', false, 'Canva tự lưu thiết kế, còn PDF là để giữ chữ dạng văn bản khi nộp.']]],
     ],
+    // Bài 0.2 (video thật, bài soạn M00_BaiSoan_0.2): câu hiện ngay sau phần vừa dạy.
     '02' => [
-        ['t' => 10.5, 'name' => '0.2 · Ưu tiên khi rối mắt', 'q' => 'Khi một thiết kế rối mắt, hai yếu tố nào nên ưu tiên chỉnh đầu tiên? (DEMO)', 'a' => [
-            ['Phân cấp và căn lề', true, 'Đúng! Rõ thứ tự đọc và thẳng hàng là gọn hẳn.'], ['Thêm hiệu ứng và sticker', false, ''],
-            ['Đổi sang font viết tay', false, ''], ['Tăng thêm màu cho nổi', false, '']]],
-        ['t' => 28.5, 'name' => '0.2 · Số font', 'q' => 'Một thiết kế gọn mắt nên dùng tối đa bao nhiêu font?', 'a' => [
-            ['2 font', true, 'Chuẩn! Ít mà nhất quán.'], ['1 font là bắt buộc', false, ''], ['4 font', false, ''], ['Không giới hạn', false, '']]],
+        ['t' => 10.5, 'at' => 'D05', 'name' => '0.2 · Cỡ tiêu đề',
+            'q' => 'Khi chọn cỡ chữ, tiêu đề nên lớn khoảng bao nhiêu lần chữ nội dung?', 'a' => [
+            ['Khoảng 2 đến 3 lần, rồi chỉnh theo độ dài tiêu đề', true, 'Đúng! Tiêu đề lớn và đậm để mắt nhận ra tên sự kiện trước.'],
+            ['Bằng chữ nội dung, chỉ cần in đậm', false, 'Chỉ in đậm thì tiêu đề vẫn lẫn với các dải chữ.'],
+            ['Càng lớn càng tốt, chiếm nửa poster', false, 'Quá lớn sẽ lấn chỗ của ngày giờ, địa điểm và ba ý chính.'],
+            ['Nhỏ hơn chữ nội dung cho gọn', false, 'Tiêu đề nhỏ thì người xem không biết đọc gì trước.']]],
+        ['t' => 28.5, 'at' => 'D10', 'name' => '0.2 · Số font',
+            'q' => 'Theo bài, một poster gọn mắt nên dùng tối đa bao nhiêu font?', 'a' => [
+            ['2 font: kiểu đậm cho tiêu đề, một kiểu dễ đọc cho nội dung', true, 'Chuẩn! Ít font mà nhất quán, kèm 3 đến 4 màu.'],
+            ['1 font duy nhất là bắt buộc', false, 'Được phép 2 font; quan trọng là mỗi font có vai trò rõ.'],
+            ['4 font cho sinh động', false, 'Nhiều font làm poster rối, mắt không biết theo nhóm nào.'],
+            ['Không giới hạn, miễn đẹp', false, 'Bài khuyên tối đa 2 font để chữ đọc như một nhóm.']]],
+        ['t' => 40.5, 'at' => 'D12', 'name' => '0.2 · Ưu tiên khi rối mắt',
+            'q' => 'Khi một thiết kế rối mắt, hai yếu tố nào nên ưu tiên chỉnh đầu tiên?', 'a' => [
+            ['Phân cấp thị giác và căn lề', true, 'Đúng! Có phân cấp và lề chung thì đã dễ đọc hơn hẳn, trước khi tính đến màu.'],
+            ['Hiệu ứng đổ bóng và viền chữ', false, 'Thêm hiệu ứng thường làm rối hơn.'],
+            ['Đổi sang mẫu khác hoàn toàn', false, 'Sửa theo thứ tự: phân cấp, căn lề, khoảng trắng, rồi mới màu và font.'],
+            ['Tăng độ bão hòa màu', false, 'Màu là bước cuối; trước hết cần điểm nhìn và lề chung.']]],
     ],
 ];

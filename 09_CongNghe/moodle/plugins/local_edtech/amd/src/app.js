@@ -541,25 +541,39 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
     }
     function initRate() {
         var r = CFG.rate;
-        if (!r || !r.items || !r.items.length) { return; }
-        if (r.kind === 'quiz') {
-            r.items.forEach(function(it) {
-                var q = document.getElementById('question-' + r.usage + '-' + it.slot);
-                if (q) { (q.querySelector('.content') || q).appendChild(rateBar('quiz', 0, it)); }
-            });
-            return;
-        }
+        if (!r || !r.items || !r.items.length || r.kind !== 'quiz') { return; }
+        r.items.forEach(function(it) {
+            var q = document.getElementById('question-' + r.usage + '-' + it.slot);
+            if (q) { (q.querySelector('.content') || q).appendChild(rateBar('quiz', 0, it)); }
+        });
+    }
+    // Popup câu hỏi trong video: khi video đã ghi nhận câu trả lời ("Completed") thì thêm phần cuối popup gồm
+    // hàng chọn độ khó (nếu câu chưa chọn) và nút "Tiếp tục xem video" (đóng popup, video tự chạy tiếp).
+    function initVideoPopup() {
+        if (CFG.modname !== 'interactivevideo') { return; }
+        var r = CFG.rate && CFG.rate.kind === 'video' ? CFG.rate : {items: [], cmid: CFG.cmid};
         var items = {};
-        r.items.forEach(function(it) { items[String(it.refid)] = it; });
-        // Không gắn vào H5P (dễ chen ngang bộ nghe của video tương tác): đợi video tự đánh dấu câu là "Completed",
-        // tức là kết quả đã lưu lên máy chủ, rồi mới hiện hàng nút.
+        (r.items || []).forEach(function(it) { items[String(it.refid)] = it; });
         var scan = function() {
             $$('#message[data-id]').forEach(function(msg) {
-                var item = items[msg.getAttribute('data-id')];
-                var done = msg.querySelector('#completiontoggle.mark-undone');
-                if (item && done && !msg.querySelector('.edt-rate')) {
-                    (msg.querySelector('.modal-content') || msg).appendChild(rateBar('video', r.cmid, item));
+                var id = msg.getAttribute('data-id');
+                if (msg.querySelector('.edt-popend') || !msg.querySelector('#completiontoggle.mark-undone')) { return; }
+                var end = document.createElement('div');
+                end.className = 'edt-popend';
+                if (items[id]) {
+                    end.appendChild(rateBar('video', r.cmid, items[id]));
+                    delete items[id];
                 }
+                var go = document.createElement('button');
+                go.type = 'button';
+                go.className = 'edt-continue';
+                go.innerHTML = 'Tiếp tục xem video <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>';
+                go.addEventListener('click', function() {
+                    var close = document.getElementById('close-' + id) || msg.querySelector('[id^="close-"]');
+                    if (close) { close.click(); }
+                });
+                end.appendChild(go);
+                (msg.querySelector('.modal-content') || msg).appendChild(end);
             });
         };
         new MutationObserver(scan).observe(document.body,
@@ -922,6 +936,7 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
             initHero();
             initReview();
             initRate();
+            initVideoPopup();
             initHub();
             initHeartbeat();
             initTranscript();
