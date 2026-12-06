@@ -41,7 +41,10 @@ foreach ($list as [$name, $file, $desc]) {
         mtrace("+ Tạo huy hiệu: $name");
     }
     $badge = new badge($id);
-    badges_process_badge_image($badge, $dir . DIRECTORY_SEPARATOR . $file . '.png');
+    // Moodle xoá tệp ảnh sau khi nạp: đưa bản sao tạm, giữ ảnh gốc.
+    $tmp = make_request_directory() . '/' . $file . '.png';
+    copy($dir . DIRECTORY_SEPARATOR . $file . '.png', $tmp);
+    badges_process_badge_image($badge, $tmp);
     $DB->set_field('badge', 'description', $desc, ['id' => $id]);
     if (!$DB->record_exists('badge_criteria', ['badgeid' => $id])) {
         award_criteria::build(['criteriatype' => BADGE_CRITERIA_TYPE_OVERALL, 'badgeid' => $id])
