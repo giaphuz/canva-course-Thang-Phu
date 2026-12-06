@@ -381,3 +381,101 @@ body.edtech-staff .tertiary-navigation:empty {
     font-weight: 900;
     text-decoration: none !important;
 }
+
+/* ---- Trang cài đặt hệ thống: mỗi cài đặt là một thẻ, mô tả nhạt, nút lưu dính đáy ---- */
+body.edtech-admin #adminsettings .form-item,
+body.edtech-admin .admin_settingspage .form-item {
+    margin-bottom: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--a-line);
+    border-radius: 18px;
+    background: var(--a-card);
+}
+
+body.edtech-admin #adminsettings .form-description,
+body.edtech-admin .form-defaultinfo,
+body.edtech-admin .form-shortname {
+    color: var(--a-mute);
+    font-size: .85rem;
+}
+
+body.edtech-admin #adminsettings .form-label label,
+body.edtech-admin #adminsettings .form-label b {
+    font-weight: 800;
+    color: var(--a-ink);
+}
+
+body.edtech-admin #adminsettings > .row.mb-3 ~ .form-buttons,
+body.edtech-admin #adminsettings .form-buttons,
+body.edtech-admin form.mform .form-group.fitem:last-child .felement {
+    margin-top: 6px;
+}
+
+body.edtech-admin #adminsettings .form-buttons,
+body.edtech-admin .admin_settingspage .form-buttons {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    padding: 12px 0;
+    background: linear-gradient(0deg, var(--a-bg) 70%, transparent);
+}
+
+/* Biểu mẫu sửa hoạt động của Moodle: nhóm gập, hàng và nút gọn như các trang Edtech */
+body.edtech-admin .mform .fitem {
+    padding: 6px 4px;
+}
+
+body.edtech-admin .mform .form-text,
+body.edtech-admin .mform .text-muted {
+    color: var(--a-mute) !important;
+}
+
+body.edtech-admin .mform #id_submitbutton,
+body.edtech-admin .mform #id_submitbutton2,
+body.edtech-admin .mform .btn-primary {
+    min-width: 140px;
+}
+
+body.edtech-admin .mform .collapsible-actions a {
+    font-weight: 800;
+}
+
+/* Lịch, tin nhắn, kho nội dung, hồ sơ gốc */
+body.edtech-admin table.calendarmonth td,
+body.edtech-admin table.calendarmonth th {
+    border-color: var(--a-line);
+}
+
+body.edtech-admin .calendarmonth td.today {
+    background: var(--a-soft);
+    box-shadow: inset 0 0 0 2px var(--a-blue);
+}
+
+body.edtech-admin .calendar_event_course,
+body.edtech-admin .calendar_event_user {
+    border-radius: 8px;
+}
+
+body.edtech-admin .message-app,
+body.edtech-admin [data-region="message-drawer"] {
+    border-radius: 20px;
+    background: var(--a-card);
+    font-family: var(--a-font);
+}
+
+body.edtech-admin .contentbank-item,
+body.edtech-admin .cb-card {
+    border: 1px solid var(--a-line);
+    border-radius: 18px;
+    background: var(--a-card);
+}
+
+body.edtech-admin #page-user-profile .card,
+body.edtech-admin #page-user-view .card {
+    border-radius: 20px;
+}
+
+body.edtech-admin .userprofile .description,
+body.edtech-admin .profile_tree {
+    color: var(--a-ink2);
+}

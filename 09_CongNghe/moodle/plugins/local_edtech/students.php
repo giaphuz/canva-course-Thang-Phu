@@ -150,7 +150,7 @@ $tabs = ['list' => 'Danh sách', 'enrol' => 'Ghi danh', 'progress' => 'Tiến đ
         $pic = new user_picture($u);
         $pic->size = 100;
         ?>
-        <a class="mg__row" href="<?php echo s((new moodle_url('/user/view.php', ['id' => $u->id, 'course' => $course->id]))->out(false)); ?>">
+        <a class="mg__row" href="<?php echo s((new moodle_url('/local/edtech/member.php', ['id' => $u->id]))->out(false)); ?>">
             <img src="<?php echo s($pic->get_url($PAGE)->out(false)); ?>" alt="" width="44" height="44">
             <span class="mg__who"><strong><?php echo s(fullname($u)); ?></strong><small><?php echo s($u->email); ?></small></span>
             <span class="mg__bar" role="progressbar" aria-valuenow="<?php echo $pct; ?>" aria-valuemin="0" aria-valuemax="100"><i style="width:<?php echo $pct; ?>%"></i></span>

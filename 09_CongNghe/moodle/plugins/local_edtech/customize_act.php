@@ -73,7 +73,7 @@ $rl = ['keep' => 'Giữ nguyên', 'none' => 'Không theo dõi', 'view' => 'Xem l
   <label>Điều kiện mở khoá<?php echo $cond ? ' <small>(' . s($cond) . ')</small>' : ''; ?><select name="lock[<?php echo $id; ?>]"><option value="keep">Giữ nguyên</option><option value="none">Mở tự do</option><?php foreach ($tracked as $tid => $tn) : if ($tid == $id) { continue; } ?><option value="<?php echo $tid; ?>">Sau khi xong: <?php echo s($tn); ?></option><?php endforeach; ?></select></label>
   <?php if ($df && $df[0]) : ?><label><?php echo s($df[2]); ?><input type="datetime-local" name="open[<?php echo $id; ?>]" value="<?php echo $dt($rec->{$df[0]} ?? 0); ?>"></label><?php endif; ?>
   <?php if ($df) : ?><label><?php echo s($df[3]); ?><input type="datetime-local" name="close[<?php echo $id; ?>]" value="<?php echo $dt($rec->{$df[1]} ?? 0); ?>"></label><?php endif; ?>
-  <label>Cài đặt đầy đủ của Moodle<a href="<?php echo s((new moodle_url('/course/modedit.php', ['update' => $id]))->out(false)); ?>">Mở trang cài đặt</a></label>
+  <label>Cài đặt chi tiết<a href="<?php echo s((new moodle_url('/local/edtech/activity.php', ['id' => $id]))->out(false)); ?>">Sửa mô tả, ngày, số lần làm, điểm đạt</a></label>
 </div>
 </details>
 <?php endforeach; endforeach; ?>

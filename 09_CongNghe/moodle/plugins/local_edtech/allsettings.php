@@ -22,9 +22,22 @@ $top = [];
 foreach ($groups as $path => $items) {
     $top[explode(' › ', $path)[0]][$path] = $items;
 }
+// Các cài đặt hay dùng nhất, đặt tên bằng tiếng Việt thường; chỉ hiện nếu trang đó có thật và được phép vào.
+$common = ['frontpagesettings' => 'Tên và mô tả trang web', 'outgoingmailconfig' => 'Email gửi đi (SMTP)', 'langsettings' => 'Ngôn ngữ',
+    'locationsettings' => 'Múi giờ và quốc gia', 'manageauths' => 'Cách đăng nhập', 'sitepolicies' => 'Mật khẩu và bảo mật',
+    'managemessageoutputs' => 'Thông báo gửi qua đâu', 'themesettings' => 'Giao diện chung', 'maintenancemode' => 'Chế độ bảo trì',
+    'purgecaches' => 'Xoá bộ nhớ đệm', 'pluginsoverview' => 'Các plugin đang cài', 'backupgeneralsettings' => 'Sao lưu mặc định'];
+$quick = [];
+foreach ($common as $sec => $label) {
+    $node = $root->locate($sec);
+    if ($node && !$node->hidden && $node->check_access()) {
+        $quick[] = [$label, $node instanceof admin_settingpage ? (new moodle_url('/admin/settings.php', ['section' => $sec]))->out(false) : (new moodle_url($node->url))->out(false)];
+    }
+}
 echo $OUTPUT->header();
 echo edt_manage_head('Mọi cài đặt', 'Gõ từ khoá để lọc, ví dụ "đăng nhập", "email", "điểm", "giao diện".');
 ?>
+<?php if ($quick) : ?><div class="mg__card"><strong>Hay dùng</strong><div class="mg__pills"><?php foreach ($quick as [$n, $u]) : ?><a class="mg__b pri" href="<?php echo s($u); ?>"><?php echo s($n); ?></a><?php endforeach; ?></div></div><?php endif; ?>
 <input class="mg__q" id="mgq" type="search" placeholder="Tìm cài đặt..." aria-label="Tìm cài đặt" autofocus>
 <?php foreach ($top as $name => $subs) : ?>
 <details class="mg__card mg__g" open><summary><strong><?php echo s($name); ?></strong></summary>

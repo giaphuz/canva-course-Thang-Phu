@@ -43,23 +43,27 @@ $groups = [
         ['Nhóm lớp', 'Chia học viên thành nhóm.', 'user-round', $u('/local/edtech/groups.php')],
         ['Huy hiệu và chứng nhận', 'Ai đã nhận gì.', 'award', $u('/local/edtech/achievements.php')],
         ['Lịch hạn nộp', 'Các mốc mở và đóng bài.', 'timer', $u('/local/edtech/deadlines.php')],
+        ['Lịch khoá', 'Lưới tháng, thêm sự kiện cho lớp.', 'timer', $u('/local/edtech/calendar.php')],
+        ['Tin nhắn', 'Nhắn riêng với học viên, trả lời ngay.', 'message-circle', $u('/local/edtech/messages.php')],
         ['Báo cáo 14 ngày', 'Ai vào học mỗi ngày, bài nào được xem nhiều.', 'trending-up', $u('/local/edtech/reports.php')],
         ['Bảng xếp hạng', 'Xếp hạng chuỗi ngày học của lớp.', 'trophy', $u('/local/edtech/leaderboard.php')],
     ],
     'Soạn nội dung' => [
         ['Đổi màu và tên module', 'Chọn màu, đặt tên, xem trước ngay.', 'sparkles', $u('/local/edtech/customize.php', ['tab' => 'mod'])],
         ['Sắp xếp hoạt động', 'Đổi thứ tự, ẩn/hiện, ngày hạn, điều kiện mở.', 'book-open', $u('/local/edtech/customize.php', ['tab' => 'act'])],
+        ['Cài đặt từng hoạt động', 'Sửa mô tả, ngày hạn, số lần làm, điểm đạt, nhân đôi, xoá.', 'file-text', $u('/local/edtech/activity.php')],
         ['Thêm hoạt động mới', 'Chọn loại: bài học, video, quiz, bài tập...', 'file-text', $u('/local/edtech/addactivity.php')],
         ['Chỉnh sửa trực tiếp trong khoá', 'Kéo thả, sửa nhanh ở chế độ chỉnh sửa Moodle.', 'pencil-ruler', $u('/course/view.php', ['id' => $cid, 'classic' => 1])],
         ['Lời thoại video', 'Sửa chữ chạy theo video.', 'presentation', $u('/local/edtech/transcripts.php')],
         ['Ngân hàng câu hỏi', 'Soạn và sửa câu hỏi trắc nghiệm.', 'brain', $u('/local/edtech/questions.php')],
+        ['Kho nội dung', 'Bài H5P và nội dung tương tác dùng lại được.', 'presentation', $u('/local/edtech/contentbank.php')],
     ],
     'Cài đặt khoá' => [
         ['Tên, ngày, đăng ký, chuỗi, sao', 'Mở/đóng khoá, ngày học, phần thưởng.', 'target', $u('/local/edtech/customize.php', ['tab' => 'site'])],
         ['Duyệt giáo viên', 'Người xin làm giáo viên đang chờ.', 'shield-check', $u('/local/edtech/teachers.php')],
         ['Hộp thư góp ý', 'Thư học viên gửi qua nút Góp ý.', 'message-circle', $u('/local/edtech/feedbacks.php')],
         ['Sao lưu và khôi phục', 'Tạo bản sao khoá bằng một nút, tải về.', 'undo-2', $u('/local/edtech/backups.php')],
-        ['Cài đặt khoá nâng cao', 'Nhóm, ngôn ngữ, định dạng (trang gốc của Moodle).', 'house', $u('/course/edit.php', ['id' => $cid])],
+        ['Cài đặt khoá nâng cao', 'Mã tham gia lớp, ngôn ngữ, nhóm, điểm, dung lượng tệp.', 'house', $u('/local/edtech/coursesettings.php')],
     ],
 ];
 if (is_siteadmin()) {
