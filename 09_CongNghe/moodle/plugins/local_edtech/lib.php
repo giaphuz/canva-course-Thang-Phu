@@ -41,18 +41,9 @@ function local_edtech_myprofile_navigation(\core_user\output\myprofile\tree $tre
  * @param context_course $context
  */
 function local_edtech_extend_navigation_course($navigation, $course, $context) {
-    global $DB;
-    // Đơn vào khoá: admin và giáo viên của khoá (khoá có nhận đơn).
-    if ($DB->record_exists('local_edtech_coursecfg', ['courseid' => $course->id])
-            && \local_edtech\local\requests::can_approve((int) $course->id)) {
-        $navigation->add('Đơn vào khoá', new moodle_url('/local/edtech/requests.php', ['courseid' => $course->id]),
-            navigation_node::TYPE_CUSTOM, null, 'edtechrequests', new pix_icon('i/enrolusers', ''));
-    }
     if ((int) $course->id !== \local_edtech\local\util::courseid()) {
         return;
     }
-    $navigation->add('Hiệu suất học', new moodle_url('/local/edtech/hieusuat.php'), navigation_node::TYPE_CUSTOM, null,
-        'edtechperf', new pix_icon('i/stats', ''));
     $navigation->add('Bảng xếp hạng', new moodle_url('/local/edtech/leaderboard.php'), navigation_node::TYPE_CUSTOM, null, 'edtechboard',
         new pix_icon('i/report', ''));
     if (has_capability('moodle/course:update', $context)) {

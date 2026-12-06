@@ -11,16 +11,18 @@ namespace local_edtech\local;
 /**
  * Ôn tập lặp lại ngắt quãng (kiểu Anki, biến thể SM-2).
  *
- * Mỗi câu hỏi trắc nghiệm người học đã làm trong bài kiểm tra nhanh trở thành một thẻ.
- * Sau khi trả lời thẻ, người học tự chọn: Lại / Khó / Được / Dễ.
+ * Mỗi câu hỏi trắc nghiệm người học đã làm (trong bài kiểm tra nhanh hoặc trong video tương tác) trở thành một thẻ.
+ * Người học tự chọn độ khó trên 5 mức: Rất khó / Khó / Vừa / Dễ / Rất dễ.
  *
- *   Lần ôn đầu (reps = 0): Lại 10 phút · Khó 1 ngày · Được 3 ngày · Dễ 5 ngày
- *   Các lần sau (khoảng cách I ngày, hệ số dễ E mặc định 2,5):
- *     Lại  -> 10 phút, E - 0,20, đếm lại từ đầu
- *     Khó  -> I x 1,2 (ít nhất 1 ngày), E - 0,15
- *     Được -> I x E
- *     Dễ   -> I x E x 1,3, E + 0,15
- *   E không thấp hơn 1,3; khoảng cách tối đa 60 ngày. Ôn tập không cộng sao.
+ *   Lần chọn đầu (ngay sau lần làm đầu tiên): Rất khó 10 phút, Khó 1 ngày, Vừa 3 ngày, Dễ 7 ngày, Rất dễ 14 ngày
+ *   Các lần ôn sau (khoảng cách I phút, hệ số dễ E mặc định 2,5):
+ *     Rất khó -> 10 phút, E - 0,20, đếm lại từ đầu
+ *     Khó     -> I x 1,2 (ít nhất 1 ngày), E - 0,15
+ *     Vừa     -> I x E
+ *     Dễ      -> I x E x 1,3, E + 0,15
+ *     Rất dễ  -> I x E x 1,6, E + 0,25
+ *   E không thấp hơn 1,3; khoảng cách tối đa 60 ngày. Làm lại câu hỏi ngay trong bài học hoặc video
+ *   không hỏi độ khó và không đổi lịch; chỉ lần chọn đầu và các lần ở mục Ôn tập mới đổi lịch. Ôn tập không cộng sao.
  *
  * @package    local_edtech
  * @copyright  2026 CLB EdTech Bách Khoa
@@ -34,18 +36,29 @@ class srs {
     /** Khoảng cách tối đa (phút). */
     const MAXIVL = 60 * 1440;
 
-    /** Các mức tự đánh giá. */
-    const GRADES = ['again', 'hard', 'good', 'easy'];
+    /** Các mức độ khó (chỉ chữ cái, dùng làm tham số dịch vụ web). */
+    const GRADES = ['vhard', 'hard', 'ok', 'easy', 'veasy'];
 
-    /** Thêm thẻ khi người học làm một câu hỏi lần đầu (true nếu vừa tạo). Sai thì 10 phút sau gặp lại, đúng thì ngày mai. */
-    public static function add_card(int $userid, int $questionid, bool $correct): bool {
+    /** Nguồn thẻ: câu hỏi quiz. */
+    const SRC_QUIZ = 'q';
+
+    /** Nguồn thẻ: câu hỏi trong video tương tác (mã là mã mục của video). */
+    const SRC_VIDEO = 'v';
+
+    /**
+     * Thêm thẻ khi người học làm một câu hỏi lần đầu. Sai thì 10 phút sau gặp lại, đúng thì ngày mai
+     * (đến khi người học chọn độ khó). Đã có thẻ thì không làm gì: làm lại không đổi lịch.
+     *
+     * @return bool true nếu vừa tạo thẻ mới
+     */
+    public static function add_card(int $userid, int $questionid, bool $correct, string $source = self::SRC_QUIZ): bool {
         global $DB;
-        if ($DB->record_exists('local_edtech_srs', ['userid' => $userid, 'questionid' => $questionid])) {
+        if ($DB->record_exists('local_edtech_srs', ['userid' => $userid, 'source' => $source, 'questionid' => $questionid])) {
             return false;
         }
         try {
             $DB->insert_record('local_edtech_srs', (object) [
-                'userid' => $userid, 'questionid' => $questionid, 'ease' => 2.5, 'ivl' => 0,
+                'userid' => $userid, 'source' => $source, 'questionid' => $questionid, 'ease' => 2.5, 'ivl' => 0,
                 'due' => time() + ($correct ? self::DAY : 10) * 60, 'reps' => 0, 'lapses' => 0,
                 'lastreview' => 0, 'timecreated' => time(),
             ]);
@@ -55,55 +68,31 @@ class srs {
         return true;
     }
 
-    /** Số thẻ luôn đến hạn ở chế độ xem thử. */
-    const DEMODUE = 3;
-
     /**
-     * Chế độ xem thử (cài đặt local_edtech/srsdemousers: danh sách id người dùng, cách nhau dấu phẩy):
-     * luôn giữ ít nhất 3 thẻ đến hạn để xem và thử tính năng ôn tập. Thiếu thẻ thì tạo từ câu hỏi
-     * trắc nghiệm / đúng-sai trong các bài kiểm tra nhanh của khoá; thẻ đã có thì kéo hạn về "bây giờ".
+     * Các thẻ chưa chọn độ khó lần nào, theo nguồn và mã câu hỏi.
+     *
+     * @param int[] $ids
+     * @return \stdClass[] khoá là mã câu hỏi
      */
-    public static function ensure_demo(int $userid): void {
+    public static function unrated(int $userid, string $source, array $ids): array {
         global $DB;
-        $ids = array_filter(array_map('intval', explode(',', (string) get_config('local_edtech', 'srsdemousers'))));
-        if (!$ids || !in_array($userid, $ids, true)) {
-            return;
+        if (!$ids) {
+            return [];
         }
-        $now = time();
-        $due = $DB->count_records_select('local_edtech_srs', 'userid = ? AND due <= ?', [$userid, $now]);
-        if ($due >= self::DEMODUE) {
-            return;
+        [$insql, $params] = $DB->get_in_or_equal(array_map('intval', $ids), SQL_PARAMS_NAMED);
+        $params += ['userid' => $userid, 'source' => $source];
+        $rows = $DB->get_records_select('local_edtech_srs',
+            "userid = :userid AND source = :source AND lastreview = 0 AND questionid $insql", $params);
+        $out = [];
+        foreach ($rows as $row) {
+            $out[(int) $row->questionid] = $row;
         }
-        $need = self::DEMODUE - $due;
-        // Thẻ có sẵn chưa đến hạn: kéo hạn về bây giờ.
-        foreach ($DB->get_records_select('local_edtech_srs', 'userid = ? AND due > ?', [$userid, $now], 'due ASC', 'id', 0, $need) as $c) {
-            $DB->set_field('local_edtech_srs', 'due', $now, ['id' => $c->id]);
-            $need--;
-        }
-        if ($need <= 0) {
-            return;
-        }
-        // Chưa đủ: tạo thẻ mới từ câu hỏi của khoá (chỉ loại ôn được: trắc nghiệm, đúng-sai).
-        $sql = "SELECT DISTINCT qv.questionid
-                  FROM {quiz} qz
-                  JOIN {quiz_slots} s ON s.quizid = qz.id
-                  JOIN {question_references} qr ON qr.itemid = s.id AND qr.component = 'mod_quiz' AND qr.questionarea = 'slot'
-                  JOIN {question_versions} qv ON qv.questionbankentryid = qr.questionbankentryid
-                  JOIN {question} q ON q.id = qv.questionid
-                 WHERE qz.course = ? AND q.qtype IN ('multichoice', 'truefalse')
-                   AND NOT EXISTS (SELECT 1 FROM {local_edtech_srs} c WHERE c.userid = ? AND c.questionid = qv.questionid)";
-        $qids = array_keys($DB->get_records_sql($sql, [util::courseid(), $userid]));
-        shuffle($qids);
-        foreach (array_slice($qids, 0, $need) as $qid) {
-            self::add_card($userid, (int) $qid, true);
-            $DB->set_field('local_edtech_srs', 'due', $now, ['userid' => $userid, 'questionid' => $qid]);
-        }
+        return $out;
     }
 
     /** Số thẻ đến hạn. */
     public static function due_count(int $userid): int {
         global $DB;
-        self::ensure_demo($userid);
         return $DB->count_records_select('local_edtech_srs', 'userid = ? AND due <= ?', [$userid, time()]);
     }
 
@@ -126,7 +115,6 @@ class srs {
      */
     public static function next_card(int $userid): ?array {
         global $DB;
-        self::ensure_demo($userid);
         $cards = $DB->get_records_select('local_edtech_srs', 'userid = ? AND due <= ?', [$userid, time()], 'due ASC', '*', 0, 5);
         foreach ($cards as $card) {
             $data = self::export($card);
@@ -145,23 +133,51 @@ class srs {
      * @return array|null
      */
     public static function export(\stdClass $card): ?array {
+        $q = ($card->source ?? self::SRC_QUIZ) === self::SRC_VIDEO ? self::video_question((int) $card->questionid)
+            : self::quiz_question((int) $card->questionid);
+        if (!$q) {
+            return null;
+        }
+        return [
+            'id' => (int) $card->id,
+            'question' => $q['question'],
+            'mode' => $q['mode'],
+            'options' => $q['options'],
+            'grades' => self::grades_for($card),
+            'reps' => (int) $card->reps,
+        ];
+    }
+
+    /** Năm mức độ khó kèm lần ôn sau (theo lịch tính từ thẻ này). */
+    public static function grades_for(\stdClass $card): array {
+        $preview = [];
+        foreach (self::GRADES as $g) {
+            $preview[] = ['grade' => $g, 'label' => self::grade_label($g), 'interval' => util::format_minutes(self::schedule($card, $g)->ivl)];
+        }
+        return $preview;
+    }
+
+    /** Làm sạch HTML của câu hỏi: bỏ ảnh, giữ công thức và định dạng. */
+    protected static function clean(string $html, $format, \context $context): string {
+        $html = preg_replace('~<img[^>]*>~i', '', $html);
+        return format_text($html, $format, ['context' => $context, 'para' => false, 'filter' => true]);
+    }
+
+    /** Câu hỏi quiz: trắc nghiệm hoặc đúng/sai. */
+    protected static function quiz_question(int $questionid): ?array {
         global $CFG;
         require_once($CFG->libdir . '/questionlib.php');
         try {
-            $q = \question_bank::load_question($card->questionid);
+            $q = \question_bank::load_question($questionid);
         } catch (\Throwable $e) {
             return null;
         }
         $type = $q->get_type_name();
         $context = \context::instance_by_id($q->contextid, IGNORE_MISSING) ?: \context_system::instance();
-        $clean = function(string $html, $format) use ($context): string {
-            $html = preg_replace('~<img[^>]*>~i', '', $html);
-            return format_text($html, $format, ['context' => $context, 'para' => false, 'filter' => true]);
-        };
         $options = [];
         if ($type === 'multichoice') {
             foreach ($q->answers as $answer) {
-                $options[] = ['id' => (int) $answer->id, 'text' => $clean($answer->answer, $answer->answerformat),
+                $options[] = ['id' => (int) $answer->id, 'text' => self::clean($answer->answer, $answer->answerformat, $context),
                     'correct' => $answer->fraction > 0.0];
             }
             shuffle($options);
@@ -173,35 +189,61 @@ class srs {
         } else {
             return null;
         }
-        $preview = self::grade_preview($card);
-        return [
-            'id' => (int) $card->id,
-            'question' => $clean($q->questiontext, $q->questiontextformat),
-            'mode' => $mode,
-            'options' => $options,
-            'grades' => $preview,
-            'reps' => (int) $card->reps,
-        ];
+        return ['question' => self::clean($q->questiontext, $q->questiontextformat, $context), 'mode' => $mode, 'options' => $options];
     }
 
-    /** +1 sao cho một lượt ôn (tối đa N sao/ngày, cài đặt srsstarmax), không có XP; đủ lượt thì trao "Chăm ôn tập". */
-    public static function review_star(int $userid): bool {
+    /**
+     * Câu hỏi H5P trắc nghiệm (H5P.MultiChoice) nằm trong video tương tác, đọc từ gói .h5p trong ngân hàng nội dung.
+     * Loại câu hỏi khác thì trả về null (không vào bộ ôn tập).
+     */
+    protected static function video_question(int $itemid): ?array {
         global $DB;
-        $day = util::daykey() * 100;
-        $done = $DB->count_records_select('local_edtech_stars', "userid = ? AND reason = 'srsrev' AND refid >= ? AND refid < ?",
-            [$userid, $day, $day + 100]);
-        $max = min(99, util::setting('srsstarmax', 10));
-        $amount = util::setting('srsstar', 1);
-        if ($done >= $max || !state::award_stars($userid, $amount, 'srsrev', $day + $done, false)) {
-            return false;
+        static $cache = [];
+        if (array_key_exists($itemid, $cache)) {
+            return $cache[$itemid];
         }
-        achievements::check_review($userid);
-        return true;
+        $cache[$itemid] = null;
+        $item = $DB->get_record('interactivevideo_items', ['id' => $itemid, 'type' => 'contentbank'], 'id, contentid');
+        $content = $item ? $DB->get_record('contentbank_content', ['id' => $item->contentid]) : false;
+        if (!$content) {
+            return null;
+        }
+        $files = get_file_storage()->get_area_files($content->contextid, 'contentbank', 'public', $content->id, 'id', false);
+        $file = $files ? reset($files) : null;
+        if (!$file || !class_exists('\ZipArchive')) {
+            return null;
+        }
+        $tmp = $file->copy_content_to_temp();
+        $zip = new \ZipArchive();
+        if (!$tmp || $zip->open($tmp) !== true) {
+            return null;
+        }
+        $meta = json_decode((string) $zip->getFromName('h5p.json'), true);
+        $json = json_decode((string) $zip->getFromName('content/content.json'), true);
+        $zip->close();
+        @unlink($tmp);
+        if (($meta['mainLibrary'] ?? '') !== 'H5P.MultiChoice' || empty($json['answers']) || !is_array($json['answers'])) {
+            return null;
+        }
+        $context = \context_system::instance();
+        $options = [];
+        $right = 0;
+        foreach (array_values($json['answers']) as $i => $answer) {
+            $ok = !empty($answer['correct']);
+            $right += $ok ? 1 : 0;
+            $options[] = ['id' => $i + 1, 'text' => self::clean((string) ($answer['text'] ?? ''), FORMAT_HTML, $context), 'correct' => $ok];
+        }
+        if ($right === 0) {
+            return null;
+        }
+        shuffle($options);
+        return $cache[$itemid] = ['question' => self::clean((string) ($json['question'] ?? ''), FORMAT_HTML, $context),
+            'mode' => $right > 1 ? 'multi' : 'single', 'options' => $options];
     }
 
-    /** Nhãn tiếng Việt cho mức tự đánh giá. */
+    /** Nhãn tiếng Việt cho mức độ khó. */
     public static function grade_label(string $grade): string {
-        return ['again' => 'Lại', 'hard' => 'Khó', 'good' => 'Được', 'easy' => 'Dễ'][$grade] ?? $grade;
+        return ['vhard' => 'Rất khó', 'hard' => 'Khó', 'ok' => 'Vừa', 'easy' => 'Dễ', 'veasy' => 'Rất dễ'][$grade] ?? $grade;
     }
 
     /** Tính lịch mới cho thẻ (không ghi vào CSDL). */
@@ -210,26 +252,35 @@ class srs {
         $ease = (float) $card->ease;
         $ivl = (int) $card->ivl;
         $reps = (int) $card->reps;
-        switch ($grade) {
-            case 'again':
-                $new->ivl = 10;
-                $new->ease = max(1.3, $ease - 0.2);
-                $new->reps = 0;
-                $new->lapses = (int) $card->lapses + 1;
-                break;
-            case 'hard':
-                $new->ivl = $reps === 0 ? self::DAY : max(self::DAY, (int) round($ivl * 1.2));
-                $new->ease = max(1.3, $ease - 0.15);
-                $new->reps = $reps + 1;
-                break;
-            case 'easy':
-                $new->ivl = $reps === 0 ? 5 * self::DAY : (int) round(max($ivl, self::DAY) * $ease * 1.3);
-                $new->ease = $ease + 0.15;
-                $new->reps = $reps + 1;
-                break;
-            default: // Được.
-                $new->ivl = $reps === 0 ? 3 * self::DAY : (int) round(max($ivl, self::DAY) * $ease);
-                $new->reps = $reps + 1;
+        $base = max($ivl, self::DAY);
+        if ($grade === 'vhard') {
+            $new->ivl = 10;
+            $new->ease = max(1.3, $ease - 0.2);
+            $new->reps = 0;
+            $new->lapses = (int) $card->lapses + ($reps > 0 ? 1 : 0);
+        } else if ($reps === 0) {
+            // Lần chọn đầu, hoặc ôn lại sau khi quên: mốc cố định.
+            $new->ivl = ['hard' => self::DAY, 'ok' => 3 * self::DAY, 'easy' => 7 * self::DAY, 'veasy' => 14 * self::DAY][$grade] ?? self::DAY;
+            $new->ease = $grade === 'hard' ? max(1.3, $ease - 0.15) : ($grade === 'easy' ? $ease + 0.15 : ($grade === 'veasy' ? $ease + 0.25 : $ease));
+            $new->reps = 1;
+        } else {
+            switch ($grade) {
+                case 'hard':
+                    $new->ivl = max(self::DAY, (int) round($ivl * 1.2));
+                    $new->ease = max(1.3, $ease - 0.15);
+                    break;
+                case 'easy':
+                    $new->ivl = (int) round($base * $ease * 1.3);
+                    $new->ease = $ease + 0.15;
+                    break;
+                case 'veasy':
+                    $new->ivl = (int) round($base * $ease * 1.6);
+                    $new->ease = $ease + 0.25;
+                    break;
+                default: // Vừa.
+                    $new->ivl = (int) round($base * $ease);
+            }
+            $new->reps = $reps + 1;
         }
         $new->ivl = min(self::MAXIVL, (int) $new->ivl);
         $new->due = time() + $new->ivl * 60;
@@ -237,49 +288,38 @@ class srs {
         return $new;
     }
 
-    /** Nút tự đánh giá kèm khoảng gặp lại; $card null = thẻ mới chưa ôn lần nào. */
-    public static function grade_preview(?\stdClass $card): array {
-        $card = $card ?? (object) ['ease' => 2.5, 'ivl' => 0, 'reps' => 0, 'lapses' => 0];
-        $out = [];
-        foreach (self::GRADES as $g) {
-            $out[] = ['grade' => $g, 'label' => self::grade_label($g), 'interval' => util::format_minutes(self::schedule($card, $g)->ivl)];
-        }
-        return $out;
-    }
-
     /**
-     * Học viên tự chọn độ khó ngay sau khi trả lời (trang xem lại bài kiểm tra, câu hỏi trong video):
-     * xếp lịch ôn của câu đó theo lựa chọn. Chỉ áp dụng cho thẻ chưa ôn/chọn lần nào (lastreview = 0).
-     *
-     * @return \stdClass|null thẻ sau khi xếp lịch, null nếu không có thẻ hoặc đã chọn rồi
+     * Ghi độ khó người học chọn khi ôn một thẻ đã đến hạn.
      */
-    public static function rate(int $userid, int $questionid, string $grade): ?\stdClass {
-        global $DB;
-        $card = $DB->get_record('local_edtech_srs', ['userid' => $userid, 'questionid' => $questionid]);
-        if (!$card || (int) $card->lastreview > 0) {
-            return null;
-        }
-        return self::answer($userid, (int) $card->id, $grade, false);
-    }
-
-    /**
-     * Ghi kết quả tự đánh giá. $review = true (ô Ôn tập nhanh): +1 sao mỗi thẻ, tối đa 10 sao/ngày, không có XP;
-     * false (chọn độ khó ngay sau khi trả lời): chỉ xếp lịch.
-     */
-    public static function answer(int $userid, int $cardid, string $grade, bool $review = true): ?\stdClass {
+    public static function answer(int $userid, int $cardid, string $grade): ?\stdClass {
         global $DB;
         if (!in_array($grade, self::GRADES, true)) {
             return null;
         }
         $card = $DB->get_record('local_edtech_srs', ['id' => $cardid, 'userid' => $userid]);
-        if (!$card) {
+        if (!$card || (int) $card->due > time()) {
             return null;
         }
         $new = self::schedule($card, $grade);
         $DB->update_record('local_edtech_srs', $new);
-        if ($review) {
-            self::review_star($userid);
+        return $new;
+    }
+
+    /**
+     * Ghi độ khó ngay sau lần làm đầu tiên (ở trang xem lại bài quiz hoặc ngay trong video). Mỗi thẻ chỉ chọn được một lần:
+     * làm lại câu hỏi trong bài học hoặc video không hỏi và không đổi lịch.
+     */
+    public static function rate_first(int $userid, int $cardid, string $grade): ?\stdClass {
+        global $DB;
+        if (!in_array($grade, self::GRADES, true)) {
+            return null;
         }
+        $card = $DB->get_record('local_edtech_srs', ['id' => $cardid, 'userid' => $userid]);
+        if (!$card || (int) $card->lastreview !== 0) {
+            return null;
+        }
+        $new = self::schedule($card, $grade);
+        $DB->update_record('local_edtech_srs', $new);
         return $new;
     }
 }

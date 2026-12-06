@@ -23,10 +23,7 @@ $tasks = [
     // 19:30 mỗi ngày: ếch Tếch nhắc ai chưa học đủ để giữ chuỗi (thông báo + email).
     ['classname' => \local_edtech\task\study_reminders::class, 'blocking' => 0,
         'minute' => '30', 'hour' => '19', 'day' => '*', 'month' => '*', 'dayofweek' => '*'],
-    // Tự duyệt yêu cầu "Xoá tài khoản của tôi" sau số ngày chờ (cài đặt deletedelaydays, mặc định 3).
-    ['classname' => \local_edtech\task\approve_delete_requests::class, 'blocking' => 0,
-        'minute' => '20', 'hour' => '*', 'day' => '*', 'month' => '*', 'dayofweek' => '*'],
-    // 08:00 ngày 1 hằng tháng: chúc mừng và gửi phần thưởng cho top 5 bảng tháng vừa qua và người tiến bộ nhất.
+    // 08:00 ngày 1 hằng tháng: chúc mừng và gửi phần thưởng cho top 5 mỗi bảng lộ trình.
     ['classname' => \local_edtech\task\monthly_rewards::class, 'blocking' => 0,
         'minute' => '0', 'hour' => '8', 'day' => '1', 'month' => '*', 'dayofweek' => '*'],
 ];

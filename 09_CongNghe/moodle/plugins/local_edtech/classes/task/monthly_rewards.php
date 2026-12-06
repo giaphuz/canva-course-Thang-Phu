@@ -9,11 +9,10 @@
 namespace local_edtech\task;
 
 use local_edtech\local\leaderboard;
-use local_edtech\local\points;
 use local_edtech\local\util;
 
 /**
- * Ngày 1 hằng tháng: gửi lời chúc mừng và phần thưởng cho top 5 bảng tháng vừa qua và người tiến bộ nhất (thông báo + email).
+ * Ngày 1 hằng tháng: gửi lời chúc mừng và phần thưởng cho top 5 mỗi bảng lộ trình (thông báo + email).
  * Phần thưởng hiện là DEMO (thư chúc mừng + thông tin nhận quà); ban tổ chức thay nội dung quà thật trong cài đặt plugin.
  *
  * @package    local_edtech
@@ -30,52 +29,40 @@ class monthly_rewards extends \core\task\scheduled_task {
     /** Thực thi. */
     public function execute(): void {
         $courseid = util::courseid();
-        $month = points::month_label(points::month_start(-1));
-        $sent = 0;
-        $top = array_slice(leaderboard::month(-1, $courseid), 0, 5);
-        foreach ($top as $row) {
-            $sent += (int) $this->send((int) $row->id, "Top {$row->rank} bảng xếp hạng tháng {$month}",
-                "Bạn đứng hạng {$row->rank} bảng xếp hạng tháng {$month} với {$row->pts} XP.", $courseid);
-        }
-        $improved = leaderboard::most_improved(-1, array_map(fn($r) => (int) $r->id, $top), $courseid);
-        if ($improved) {
-            $sent += (int) $this->send((int) $improved->id, "Tiến bộ nhất tháng {$month}",
-                "Bạn là người tiến bộ nhất tháng {$month}: {$improved->pts} XP, tăng {$improved->gain} XP so với tháng trước.",
-                $courseid);
-        }
-        mtrace("local_edtech: đã gửi thư chúc mừng tháng {$month} cho {$sent} người.");
-    }
-
-    /** Gửi một thư chúc mừng (thông báo + email); chưa xác nhận Gmail thì chỉ nhắc xác nhận. */
-    protected function send(int $userid, string $title, string $line, int $courseid): bool {
         $reward = get_config('local_edtech', 'rewardtext') ?: 'Phần quà DEMO: ban tổ chức sẽ liên hệ qua email này để gửi quà.';
-        $url = new \moodle_url('/local/edtech/leaderboard.php', ['view' => 'prev']);
-        $user = \core_user::get_user($userid);
-        $text = "Chúc mừng {$user->firstname}! {$line} {$reward}";
-        if (!\local_edtech\local\verify::is_verified($userid)) {
-            $text = "Chúc mừng {$user->firstname}! {$line} "
-                . 'Hãy xác nhận Gmail (bấm link trong thư của ếch Tếch, hoặc Gửi lại thư trong khoá học) để ban tổ chức gửi quà cho bạn.';
+        $month = userdate(strtotime('-1 day'), '%m/%Y');
+        $url = new \moodle_url('/local/edtech/leaderboard.php');
+        $sent = 0;
+        foreach (util::paths() as $path => $def) {
+            foreach (array_slice(leaderboard::rows($path, $courseid), 0, 5) as $row) {
+                if ((int) $row->streak <= 0) {
+                    continue;
+                }
+                $user = \core_user::get_user($row->id);
+                $text = "Chúc mừng {$user->firstname}! Bạn đứng hạng {$row->rank} bảng {$def['label']} tháng {$month} "
+                    . "với chuỗi {$row->streak} ngày. {$reward}";
+                $message = new \core\message\message();
+                $message->component = 'local_edtech';
+                $message->name = 'monthlyreward';
+                $message->userfrom = \core_user::get_noreply_user();
+                $message->userto = $user;
+                $message->subject = "🏆 Top {$row->rank} bảng {$def['label']} tháng {$month}";
+                $message->fullmessage = $text;
+                $message->fullmessageformat = FORMAT_PLAIN;
+                $message->fullmessagehtml = '<p>' . s($text) . '</p><p><a href="' . $url->out() . '">Xem bảng xếp hạng</a></p>';
+                $message->smallmessage = "Bạn vào top 5 bảng {$def['label']} tháng {$month}!";
+                $message->notification = 1;
+                $message->contexturl = $url->out(false);
+                $message->contexturlname = 'Bảng xếp hạng';
+                $message->courseid = $courseid;
+                try {
+                    message_send($message);
+                    $sent++;
+                } catch (\Throwable $e) {
+                    mtrace('  lỗi gửi thưởng cho ' . $row->id . ': ' . $e->getMessage());
+                }
+            }
         }
-        $message = new \core\message\message();
-        $message->component = 'local_edtech';
-        $message->name = 'monthlyreward';
-        $message->userfrom = \core_user::get_noreply_user();
-        $message->userto = $user;
-        $message->subject = "{$title}";
-        $message->fullmessage = $text;
-        $message->fullmessageformat = FORMAT_PLAIN;
-        $message->fullmessagehtml = '<p>' . s($text) . '</p><p><a href="' . $url->out() . '">Xem bảng xếp hạng</a></p>';
-        $message->smallmessage = $title;
-        $message->notification = 1;
-        $message->contexturl = $url->out(false);
-        $message->contexturlname = 'Bảng xếp hạng';
-        $message->courseid = $courseid;
-        try {
-            message_send($message);
-            return true;
-        } catch (\Throwable $e) {
-            mtrace('  lỗi gửi thưởng cho ' . $userid . ': ' . $e->getMessage());
-            return false;
-        }
+        mtrace("local_edtech: đã gửi thư chúc mừng top 5 cho {$sent} người.");
     }
 }

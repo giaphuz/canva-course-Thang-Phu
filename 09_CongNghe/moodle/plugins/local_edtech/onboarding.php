@@ -52,8 +52,8 @@ echo html_writer::div(
     html_writer::tag('h2', 'Chào ' . s($USER->firstname) . '! Bạn tham gia với vai trò nào?') .
     html_writer::tag('p', 'Chọn một lần, sau này ban quản trị có thể đổi giúp bạn.', ['class' => 'edtech-muted']) .
     html_writer::div(
-        $card('student', '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>', 'Học viên', 'Gửi đơn vào khoá, học khi được duyệt.') .
-        $card('teacher', '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>', 'Giáo viên', 'Gửi yêu cầu, ban quản trị duyệt rồi mới dạy được.'),
+        $card('student', '<svg class="edtech-i" aria-hidden="true"><use href="#edt-i-graduation-cap"/></svg>', 'Học viên', 'Vào học ngay.') .
+        $card('teacher', '<svg class="edtech-i" aria-hidden="true"><use href="#edt-i-presentation"/></svg>', 'Giáo viên', 'Gửi yêu cầu, ban quản trị duyệt rồi mới dạy được.'),
         'edtech-roles'),
     'edtech-center');
 echo $OUTPUT->footer();

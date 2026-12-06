@@ -9,10 +9,10 @@
 namespace local_edtech\local;
 
 /**
- * Bảng xếp hạng tháng: một bảng chung cho mọi lộ trình, xếp theo điểm tháng (xem points), ngày 1 về 0.
+ * Bảng xếp hạng theo lộ trình.
  *
- * Thứ tự: điểm tháng cao hơn xếp trên; bằng điểm thì chuỗi hiện tại dài hơn; vẫn bằng thì ai đạt số điểm đó sớm hơn.
- * Bảng vàng: kỷ lục chuỗi từ trước đến nay, chỉ để vinh danh, không tính thưởng.
+ * Thứ tự: chuỗi dài hơn xếp trên; bằng chuỗi thì ai dùng ít thẻ bảo vệ hơn xếp trên;
+ * vẫn bằng thì nhiều huy hiệu hơn xếp trên; cuối cùng theo tên A-Z.
  *
  * @package    local_edtech
  * @copyright  2026 CLB EdTech Bách Khoa
@@ -20,42 +20,35 @@ namespace local_edtech\local;
  */
 class leaderboard {
 
-    /** Điều kiện "học viên đang học của khoá" (giáo viên không có quyền này nên không lọt vào bảng). */
-    protected static function enrolled(int $courseid): ?array {
-        $context = \context_course::instance($courseid, IGNORE_MISSING);
-        if (!$context) {
-            return null;
-        }
-        return get_enrolled_sql($context, 'moodle/course:isincompletionreports', 0, true);
-    }
-
     /**
-     * Bảng của khoảng [from, to), đã xếp hạng; chỉ gồm người có điểm.
+     * Toàn bộ bảng của một lộ trình, đã xếp hạng.
      *
      * @return array<int, \stdClass> theo thứ hạng
      */
-    public static function rows(int $from, int $to, int $courseid = 0): array {
+    public static function rows(string $path, int $courseid = 0): array {
         global $DB;
         $courseid = $courseid ?: util::courseid();
-        if (!$enrolled = self::enrolled($courseid)) {
+        $context = \context_course::instance($courseid, IGNORE_MISSING);
+        if (!$context) {
             return [];
         }
-        [$esql, $eparams] = $enrolled;
+        // Chỉ học viên đang học (giáo viên không có quyền này nên không lọt vào bảng).
+        [$esql, $eparams] = get_enrolled_sql($context, 'moodle/course:isincompletionreports', 0, true);
         $userfields = \core_user\fields::for_userpic()->get_sql('u', false, '', '', false)->selects;
-        $sql = "SELECT $userfields, COALESCE(s.streak, 0) AS streak, COALESCE(s.beststreak, 0) AS beststreak, s.path,
-                       p.pts, p.lastat
+        $sql = "SELECT $userfields, s.streak, s.freezesused, s.stars, s.beststreak,
+                       (SELECT COUNT(1) FROM {badge_issued} bi JOIN {badge} b ON b.id = bi.badgeid
+                         WHERE bi.userid = u.id AND b.courseid = :cid) AS badges
                   FROM {user} u
                   JOIN ($esql) je ON je.id = u.id
-                  JOIN (SELECT userid, SUM(points) AS pts, MAX(timecreated) AS lastat
-                          FROM {local_edtech_points}
-                         WHERE timecreated >= :pfrom AND timecreated < :pto
-                      GROUP BY userid) p ON p.userid = u.id
-             LEFT JOIN {local_edtech_state} s ON s.userid = u.id
-                 WHERE u.deleted = 0 AND u.suspended = 0 AND p.pts > 0";
-        $rows = array_values($DB->get_records_sql($sql, $eparams + ['pfrom' => $from, 'pto' => $to]));
+                  JOIN {local_edtech_state} s ON s.userid = u.id
+                 WHERE s.path = :path AND u.deleted = 0 AND u.suspended = 0";
+        $params = $eparams + ['cid' => $courseid, 'path' => $path];
+        $rows = array_values($DB->get_records_sql($sql, $params));
         usort($rows, function($a, $b) {
-            return [(int) $b->pts, (int) $b->streak, (int) $a->lastat] <=> [(int) $a->pts, (int) $a->streak, (int) $b->lastat]
-                ?: strcmp(\core_text::strtolower($a->firstname), \core_text::strtolower($b->firstname));
+            return [(int) $b->streak, (int) $a->freezesused, (int) $b->badges]
+                <=> [(int) $a->streak, (int) $b->freezesused, (int) $a->badges]
+                ?: \core_collator::compare($a->firstname, $b->firstname)
+                ?: \core_collator::compare($a->lastname, $b->lastname);
         });
         foreach ($rows as $i => $row) {
             $row->rank = $i + 1;
@@ -63,14 +56,9 @@ class leaderboard {
         return $rows;
     }
 
-    /** Bảng của tháng ($offset = -1 là tháng trước). */
-    public static function month(int $offset = 0, int $courseid = 0): array {
-        return self::rows(points::month_start($offset), points::month_start($offset + 1), $courseid);
-    }
-
-    /** Thứ hạng tháng này của một người (0 nếu chưa có điểm). */
-    public static function rank_of(int $userid, int $courseid = 0): int {
-        foreach (self::month(0, $courseid) as $row) {
+    /** Thứ hạng của một người trong bảng lộ trình của họ (0 nếu không có trong bảng). */
+    public static function rank_of(int $userid, string $path, int $courseid = 0): int {
+        foreach (self::rows($path, $courseid) as $row) {
             if ((int) $row->id === $userid) {
                 return (int) $row->rank;
             }
@@ -79,68 +67,13 @@ class leaderboard {
     }
 
     /**
-     * Bảng vàng: kỷ lục chuỗi dài nhất của học viên đang học.
-     *
-     * @return array<int, \stdClass>
-     */
-    public static function hall_of_fame(int $limit = 10, int $courseid = 0): array {
-        global $DB;
-        $courseid = $courseid ?: util::courseid();
-        if (!$enrolled = self::enrolled($courseid)) {
-            return [];
-        }
-        [$esql, $eparams] = $enrolled;
-        $userfields = \core_user\fields::for_userpic()->get_sql('u', false, '', '', false)->selects;
-        $sql = "SELECT $userfields, s.beststreak, s.streak
-                  FROM {user} u
-                  JOIN ($esql) je ON je.id = u.id
-                  JOIN {local_edtech_state} s ON s.userid = u.id
-                 WHERE u.deleted = 0 AND u.suspended = 0 AND s.beststreak > 0
-              ORDER BY s.beststreak DESC, s.streak DESC, u.firstname ASC";
-        $rows = array_values($DB->get_records_sql($sql, $eparams, 0, $limit));
-        foreach ($rows as $i => $row) {
-            $row->rank = $i + 1;
-        }
-        return $rows;
-    }
-
-    /**
-     * Người tiến bộ nhất của tháng: tăng điểm nhiều nhất so với tháng trước, không tính những người đã vào top
-     * và người chưa đạt mức điểm tối thiểu (cài đặt improvedmin).
-     *
-     * @param int $offset tháng xét (-1 = tháng vừa qua)
-     * @param int[] $exclude mã người dùng bỏ qua
-     * @return \stdClass|null dòng bảng tháng, thêm prev (điểm tháng trước) và gain
-     */
-    public static function most_improved(int $offset, array $exclude, int $courseid = 0): ?\stdClass {
-        global $DB;
-        $from = points::month_start($offset - 1);
-        $to = points::month_start($offset);
-        $prev = $DB->get_records_sql_menu('SELECT userid, SUM(points) FROM {local_edtech_points}
-                                            WHERE timecreated >= ? AND timecreated < ? GROUP BY userid', [$from, $to]);
-        $best = null;
-        $min = util::setting('improvedmin', 50);
-        foreach (self::month($offset, $courseid) as $row) {
-            if (in_array((int) $row->id, $exclude, true) || (int) $row->pts < $min) {
-                continue;
-            }
-            $row->prev = (int) ($prev[$row->id] ?? 0);
-            $row->gain = (int) $row->pts - $row->prev;
-            if ($row->gain > 0 && (!$best || $row->gain > $best->gain)) {
-                $best = $row;
-            }
-        }
-        return $best;
-    }
-
-    /**
-     * Dữ liệu cho ô ở cột phải: top N tháng này và dòng của chính mình (kể cả khi chưa có điểm).
+     * Dữ liệu cho giao diện: top N và dòng của chính mình nếu ngoài top.
      *
      * @return array
      */
-    public static function export(int $userid, int $limit = 5, int $courseid = 0): array {
-        global $OUTPUT;
-        $rows = self::month(0, $courseid);
+    public static function export(string $path, int $userid, int $limit = 5, int $courseid = 0): array {
+        global $OUTPUT, $PAGE;
+        $rows = self::rows($path, $courseid);
         $out = [];
         $me = null;
         foreach ($rows as $row) {
@@ -149,11 +82,12 @@ class leaderboard {
                 'rank' => (int) $row->rank,
                 'name' => fullname($row),
                 'avatar' => $OUTPUT->user_picture($row, ['size' => 64, 'link' => false, 'alttext' => false, 'class' => 'edtech-lb-pic']),
-                'points' => (int) $row->pts,
                 'streak' => (int) $row->streak,
+                'badges' => (int) $row->badges,
+                'freezesused' => (int) $row->freezesused,
                 'isme' => $isme,
                 'top3' => $row->rank <= 3,
-                'medal' => $row->rank <= 3,
+                'medal' => (int) $row->rank <= 3 ? (string) $row->rank : '',
             ];
             if ($row->rank <= $limit) {
                 $out[] = $item;
@@ -162,7 +96,8 @@ class leaderboard {
             }
         }
         return [
-            'monthlabel' => points::month_label(points::month_start()),
+            'path' => $path,
+            'pathlabel' => util::path_label($path),
             'rows' => $out,
             'me' => $me,
             'hasme' => $me !== null,

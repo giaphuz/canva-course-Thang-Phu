@@ -15,7 +15,7 @@ use core_external\external_value;
 use local_edtech\local\srs;
 
 /**
- * Ghi mức tự đánh giá của một thẻ ôn tập, trả về thẻ tiếp theo. Không cộng sao.
+ * Ghi độ khó người học chọn khi ôn một thẻ, trả về thẻ tiếp theo. Không cộng sao.
  *
  * @package    local_edtech
  * @copyright  2026 CLB EdTech Bách Khoa
@@ -27,7 +27,7 @@ class srs_answer extends external_api {
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
             'cardid' => new external_value(PARAM_INT, 'Mã thẻ'),
-            'grade' => new external_value(PARAM_ALPHA, 'again, hard, good hoặc easy'),
+            'grade' => new external_value(PARAM_ALPHA, 'vhard, hard, ok, easy hoặc veasy'),
         ]);
     }
 

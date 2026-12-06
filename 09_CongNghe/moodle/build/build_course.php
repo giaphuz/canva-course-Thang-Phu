@@ -14,9 +14,6 @@
 //  4. Module 1–3 và thử thách: hiện tên bài, khoá bằng ngày mở (bản demo).
 //  5. Huy hiệu: sao bạc mỗi bài, vàng mỗi module. Nhóm theo lộ trình. Khối cột phải.
 //
-// Sau đó chạy cau_hoi_video_on_tap.php để câu hỏi trong video vào được Ôn tập nhanh, rồi video_bai.php 01 để thay
-// video DEMO bài 0.1 bằng video thật (mục lục, câu hỏi, lời thoại theo bài soạn).
-//
 // Bản sao lưu trước khi chạy: 07_SaoLuu/Moodle/*.mbz
 
 define('CLI_SCRIPT', true);
@@ -148,7 +145,42 @@ function set_completion(int $cmid, array $fields): void {
     $DB->update_record('course_modules', (object) (['id' => $cmid, 'completion' => COMPLETION_TRACKING_AUTOMATIC] + $fields));
 }
 
-require_once(__DIR__ . '/h5p_mc.php'); // make_h5p(), mc_params()
+/** Gói H5P chỉ chứa nội dung (thư viện đã cài trên site). */
+function make_h5p(string $out, string $title, string $lib, int $maj, int $min, array $params): string {
+    $zip = new ZipArchive();
+    $zip->open($out, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+    $zip->addFromString('h5p.json', json_encode([
+        'title' => $title, 'language' => 'vi', 'mainLibrary' => $lib, 'embedTypes' => ['iframe'], 'license' => 'U',
+        'defaultLanguage' => 'vi', 'preloadedDependencies' => [['machineName' => $lib, 'majorVersion' => $maj, 'minorVersion' => $min]],
+    ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+    $zip->addFromString('content/content.json', json_encode($params, JSON_UNESCAPED_UNICODE));
+    $zip->close();
+    return $out;
+}
+
+/** Câu hỏi trắc nghiệm H5P (MultiChoice). $answers = [[text, correct, feedback], ...] */
+function mc_params(string $question, array $answers): array {
+    return [
+        'media' => ['disableImageZooming' => false],
+        'question' => '<p>' . s($question) . '</p>',
+        'answers' => array_map(fn($a) => [
+            'correct' => (bool) $a[1], 'text' => '<div>' . s($a[0]) . '</div>',
+            'tipsAndFeedback' => ['tip' => '', 'chosenFeedback' => !empty($a[2]) ? '<div>' . s($a[2]) . '</div>' : '', 'notChosenFeedback' => ''],
+        ], $answers),
+        'overallFeedback' => [['from' => 0, 'to' => 100]],
+        'behaviour' => ['enableRetry' => true, 'enableSolutionsButton' => true, 'enableCheckButton' => true, 'type' => 'auto',
+            'singlePoint' => false, 'randomAnswers' => true, 'showSolutionsRequiresInput' => true, 'confirmCheckDialog' => false,
+            'confirmRetryDialog' => false, 'autoCheck' => false, 'passPercentage' => 100, 'showScorePoints' => true],
+        'UI' => ['checkAnswerButton' => 'Kiểm tra', 'submitAnswerButton' => 'Nộp', 'showSolutionButton' => 'Xem đáp án',
+            'tryAgainButton' => 'Thử lại', 'tipsLabel' => 'Gợi ý', 'scoreBarLabel' => 'Bạn được :num/:total điểm',
+            'tipAvailable' => 'Có gợi ý', 'feedbackAvailable' => 'Có nhận xét', 'readFeedback' => 'Đọc nhận xét',
+            'wrongAnswer' => 'Chưa đúng', 'correctAnswer' => 'Đúng', 'shouldCheck' => 'Nên chọn', 'shouldNotCheck' => 'Không nên chọn',
+            'noInput' => 'Chọn một đáp án trước khi kiểm tra nhé', 'a11yCheck' => 'Kiểm tra đáp án', 'a11yShowSolution' => 'Xem đáp án đúng',
+            'a11yRetry' => 'Làm lại câu này'],
+        'confirmCheck' => ['header' => 'Kết thúc?', 'body' => 'Bạn chắc chứ?', 'cancelLabel' => 'Huỷ', 'confirmLabel' => 'Kết thúc'],
+        'confirmRetry' => ['header' => 'Làm lại?', 'body' => 'Bạn chắc chứ?', 'cancelLabel' => 'Huỷ', 'confirmLabel' => 'Làm lại'],
+    ];
+}
 
 /** Đưa gói H5P vào ngân hàng nội dung của khoá (dùng lại nếu đã có cùng tên). */
 function contentbank_h5p(string $name, string $path): int {
@@ -185,7 +217,8 @@ if (!in_array('email', $auths)) {
 set_config('customusermenuitems', "Trang cá nhân & thành tích|/local/edtech/profile.php\n"
     . "profile,moodle|/user/profile.php\ngrades,grades|/grade/report/mygrades.php\ncalendar,core_calendar|/calendar/view.php?view=month\n"
     . "privatefiles,moodle|/user/files.php");
-set_config('custommenuitems', "Tổng quan khoá học|/local/edtech/tongquan.php");
+set_config('custommenuitems', "Khoá học Canva|/course/view.php?id=" . COURSEID . "\nBảng xếp hạng|/local/edtech/leaderboard.php\n"
+    . "Giới thiệu khoá|/local/edtech/index.php?view=1");
 
 // Trường hồ sơ "Bạn đăng ký với vai trò" hiện ở form đăng ký (không bắt buộc với tài khoản cũ để không bị kẹt).
 $catid = $DB->get_field('user_info_category', 'id', ['name' => 'Thông tin đăng ký']);
@@ -232,7 +265,7 @@ set_config('enablefooterbutton', 'enablefooterbuttonnone', 'theme_boost_union');
 set_config('footnote', '<footer class="edtech-footer">'
     . '<div><img src="/local/edtech/pix/logo-full.png" alt="CLB EdTech Bách Khoa"><p>Khoá học Canva miễn phí của CLB EdTech Bách Khoa: '
     . 'học thiết kế bằng cách làm ra sản phẩm của chính bạn.</p></div>'
-    . '<div><h4>Khoá học</h4><ul><li><a href="/course/view.php?id=' . COURSEID . '">Vào học</a></li><li><a href="/local/edtech/tongquan.php">Tổng quan khoá học</a></li>'
+    . '<div><h4>Khoá học</h4><ul><li><a href="/course/view.php?id=' . COURSEID . '">Vào học</a></li><li><a href="/local/edtech/index.php?view=1">Giới thiệu khoá</a></li>'
     . '<li><a href="/local/edtech/leaderboard.php">Bảng xếp hạng</a></li><li><a href="/local/edtech/profile.php">Trang cá nhân</a></li></ul></div>'
     . '<div><h4>Hỗ trợ</h4><ul><li>Hỏi bài: Diễn đàn Hỏi đáp trong khoá</li><li>Góp ý, báo lỗi: nút <b>Góp ý</b> góc dưới phải</li>'
     . '<li>Email: <span class="edtech-demo">ĐIỀN EMAIL KHOÁ</span></li><li>Fanpage CLB: <span class="edtech-demo">ĐIỀN LINK</span></li></ul></div>'
@@ -265,7 +298,7 @@ $DB->update_record('label', (object) ['id' => $label->instance, 'name' => 'Chào
 
 // Khảo sát: thêm tên và tuổi ở đầu.
 $fbcm = cmrec(cm('SURVEY_IN'));
-$DB->update_record('feedback', (object) ['id' => $fbcm->instance, 'name' => '① Chào bạn! Bạn là ai?', 'intro' => $C['survey_intro'],
+$DB->update_record('feedback', (object) ['id' => $fbcm->instance, 'name' => 'Chào bạn! Bạn là ai?', 'intro' => $C['survey_intro'],
     'introformat' => FORMAT_HTML, 'completionsubmit' => 1,
     'page_after_submit' => '<p>Cảm ơn bạn! Ếch Tếch đã nhớ tên bạn rồi. Bấm <b>Tiếp theo</b> để xem cách dùng khoá học.</p>',
     'page_after_submitformat' => FORMAT_HTML]);
@@ -284,7 +317,7 @@ set_completion(cm('SURVEY_IN'), ['completionview' => 0]);
 $features = cm_by_idnumber('edtech_features');
 if (!$features) {
     $mi = newmod((object) ['modulename' => 'page', 'course' => COURSEID, 'section' => 0, 'visible' => 1,
-        'name' => '② Hướng dẫn sử dụng khoá học và các tính năng', 'intro' => $C['features_intro'], 'introformat' => FORMAT_HTML,
+        'name' => 'Hướng dẫn sử dụng khoá học và các tính năng', 'intro' => $C['features_intro'], 'introformat' => FORMAT_HTML,
         'content' => '', 'contentformat' => FORMAT_HTML, 'display' => 5, 'printintro' => 0, 'printlastmodified' => 0,
         'completion' => COMPLETION_TRACKING_AUTOMATIC, 'completionview' => 1, 'cmidnumber' => 'edtech_features']);
     $features = cmrec($mi->coursemodule);
@@ -299,12 +332,12 @@ $pathcm = cm_by_idnumber('edtech_path');
 if (!$pathcm) {
     $paths = \local_edtech\local\util::paths();
     $mi = newmod((object) ['modulename' => 'choice', 'course' => COURSEID, 'section' => 0, 'visible' => 1,
-        'name' => '④ Chọn lộ trình học của bạn', 'intro' => $C['path_intro'], 'introformat' => FORMAT_HTML,
+        'name' => 'Chọn lộ trình học của bạn', 'intro' => $C['path_intro'], 'introformat' => FORMAT_HTML,
         'option' => [
             '1 tháng · ' . $paths['1m']['target'] . ' phút mỗi ngày (giữ chuỗi từ 13 phút)',
             '3 tháng · ' . $paths['3m']['target'] . ' phút mỗi ngày (giữ chuỗi từ 5 phút)',
             '6 tháng · ' . $paths['6m']['target'] . ' phút mỗi ngày (giữ chuỗi từ 3 phút)',
-            'Tự do · học ít nhất 5 phút mỗi ngày (giữ chuỗi từ 5 phút)',
+            'Không giới hạn · chỉ cần vào học mỗi ngày',
         ],
         'limit' => [0, 0, 0, 0], 'limitanswers' => 0, 'allowupdate' => 1, 'allowmultiple' => 0, 'showunanswered' => 0,
         'includeinactive' => 0, 'showresults' => 0, 'publish' => 0, 'display' => 1, 'showpreview' => 0, 'showavailable' => 0,
@@ -313,13 +346,37 @@ if (!$pathcm) {
 }
 
 // Tự kiểm tra đầu vào (SCORM): hoàn thành khi có điểm.
-$DB->set_field('scorm', 'name', '⑤ Bài tự kiểm tra đầu vào: bạn đang ở mức nào?', ['id' => cmrec(cm('TKDV'))->instance]);
+$DB->set_field('scorm', 'name', 'Bài tự kiểm tra đầu vào: bạn đang ở mức nào?', ['id' => cmrec(cm('TKDV'))->instance]);
 set_completion(cm('TKDV'), ['completiongradeitemnumber' => 0, 'completionview' => 0]);
 
 // =====================================================================================================================
 say('3. Câu hỏi trong video (H5P) và video tương tác');
 $tmp = make_request_directory();
-$questions = require(__DIR__ . '/cau_hoi_video_data.php');
+$questions = [
+    'v1' => [
+        ['t' => 22.5, 'name' => 'V1 · Thử thách cuối khoá', 'q' => 'Thử thách cuối khoá của khoá học là gì?', 'a' => [
+            ['Một infographic chủ đề tự chọn, đạt từ 70 điểm nhận chứng nhận', true, 'Chính xác!'],
+            ['Một bài thi trắc nghiệm 50 câu', false, ''], ['Một video giới thiệu bản thân', false, ''], ['Không có thử thách cuối khoá', false, '']]],
+    ],
+    '01' => [
+        ['t' => 16.5, 'name' => '0.1 · Khoá lớp nền', 'q' => 'Làm thế nào để khoá một lớp nền để không kéo nhầm khi chỉnh thiết kế?', 'a' => [
+            ['Chọn lớp nền rồi bấm biểu tượng ổ khoá (Khoá) trên thanh công cụ', true, 'Đúng! Lớp đã khoá sẽ không bị kéo nhầm.'],
+            ['Bấm Ctrl + G', false, 'Ctrl + G là nhóm thành phần.'], ['Đưa lớp nền ra sau cùng là đủ', false, ''],
+            ['Xoá ảnh nền rồi chèn lại', false, '']]],
+        ['t' => 28.5, 'name' => '0.1 · Phím tắt nhóm', 'q' => 'Phím tắt nào dùng để nhóm (Group) nhiều thành phần lại với nhau?', 'a' => [
+            ['Ctrl + G', true, 'Chuẩn!'], ['Ctrl + D', false, 'Ctrl + D là nhân bản.'], ['Ctrl + Z', false, 'Ctrl + Z là hoàn tác.'],
+            ['Ctrl + B', false, '']]],
+        ['t' => 34.5, 'name' => '0.1 · Định dạng tải về', 'q' => 'Muốn đăng thiết kế lên mạng xã hội, nên tải về định dạng nào?', 'a' => [
+            ['PNG', true, 'Đúng! PDF hợp để in.'], ['PDF in', false, 'PDF hợp để in.'], ['MP4', false, ''], ['SVG', false, '']]],
+    ],
+    '02' => [
+        ['t' => 10.5, 'name' => '0.2 · Ưu tiên khi rối mắt', 'q' => 'Khi một thiết kế rối mắt, hai yếu tố nào nên ưu tiên chỉnh đầu tiên? (DEMO)', 'a' => [
+            ['Phân cấp và căn lề', true, 'Đúng! Rõ thứ tự đọc và thẳng hàng là gọn hẳn.'], ['Thêm hiệu ứng và sticker', false, ''],
+            ['Đổi sang font viết tay', false, ''], ['Tăng thêm màu cho nổi', false, '']]],
+        ['t' => 28.5, 'name' => '0.2 · Số font', 'q' => 'Một thiết kế gọn mắt nên dùng tối đa bao nhiêu font?', 'a' => [
+            ['2 font', true, 'Chuẩn! Ít mà nhất quán.'], ['1 font là bắt buộc', false, ''], ['4 font', false, ''], ['Không giới hạn', false, '']]],
+    ],
+];
 $contentids = [];
 foreach ($questions as $vid => $list) {
     foreach ($list as $i => $q) {
@@ -329,6 +386,8 @@ foreach ($questions as $vid => $list) {
 }
 
 $videos = [
+    'v1' => ['idnumber' => 'edtech_iv_v1', 'section' => 0, 'name' => 'Video mở đầu khoá học', 'intro' => $C['iv_v1_intro'],
+        'dir' => 'MV', 'file' => 'V1_MoDauKhoa', 'thumb' => 'V1_MoDauKhoa_Thumbnail_v1.png'],
     '01' => ['idnumber' => 'edtech_iv_01', 'section' => 7, 'name' => 'Bài 0.1 · Video tương tác: Thao tác nền', 'intro' => $C['iv_01_intro'],
         'dir' => 'M00', 'file' => 'B0.1_ThaoTacNen', 'thumb' => 'B0.1_ThaoTacNen_Thumbnail_v1.png'],
     '02' => ['idnumber' => 'edtech_iv_02', 'section' => 8, 'name' => 'Bài 0.2 · Video tương tác: Bốn nguyên tắc nhìn', 'intro' => $C['iv_02_intro'],
@@ -395,15 +454,15 @@ foreach (['FORUM_QA', 'FORUM_GALLERY'] as $fk) {
     $DB->set_field('forum', 'completionposts', 1, ['id' => cmrec(cm($fk))->instance]);
     set_completion(cm($fk), ['completionview' => 0]);
 }
-order_section(0, [cm('WELCOME'), cm('SURVEY_IN'), (int) $features->id, cm('GUIDE'), (int) $pathcm->id, cm('FORUM_QA'), cm('FORUM_GALLERY'), cm('TKDV')]);
+order_section(0, [cm('WELCOME'), cm('SURVEY_IN'), (int) $features->id, cm('GUIDE'), (int) $pathcm->id, $iv['v1'], cm('FORUM_QA'), cm('FORUM_GALLERY'), cm('TKDV')]);
 set_avail(cm('SURVEY_IN'), null);
 set_avail((int) $features->id, avail_after([cm('SURVEY_IN')]));
 set_avail(cm('GUIDE'), avail_after([(int) $features->id]));
-$DB->set_field('page', 'name', '③ Hướng dẫn học tập và lộ trình', ['id' => $guide->instance]);
+$DB->set_field('page', 'name', 'Hướng dẫn học tập và lộ trình', ['id' => $guide->instance]);
 $DB->set_field('page', 'content', $C['guide'], ['id' => $guide->instance]);
 set_avail((int) $pathcm->id, avail_after([cm('GUIDE')]));
-// (Đã bỏ video mở đầu: bài tự kiểm tra mở sau khi xong bước chọn lộ trình.)
-set_avail(cm('TKDV'), avail_after([(int) $pathcm->id]));
+set_avail($iv['v1'], avail_after([(int) $pathcm->id]));
+set_avail(cm('TKDV'), avail_after([$iv['v1']]));
 
 // =====================================================================================================================
 say('4. Module 0: điều kiện hoàn thành, thứ tự, khoá tuần tự');
@@ -662,7 +721,10 @@ foreach ($gold as $oldid => [$num, $title, $cmids]) {
 }
 
 // Ảnh huy hiệu trong trang hướng dẫn tính năng.
-$featurescontent = edtech_fill_badges($C['features']);
+$bimg = fn($key) => moodle_url::make_pluginfile_url($ctx->id, 'badges', 'badgeimage', $badgeids[$key], '/', 'f1', false)->out_as_local_url(false);
+$practice = '/local/edtech/pix/badge-practice.png';
+$featurescontent = str_replace(['/pluginfile.php/BADGE_SILVER', '/pluginfile.php/BADGE_GOLD', '/pluginfile.php/BADGE_PRACTICE'],
+    [$bimg('bac-0.1'), $bimg('vang-M0'), $practice], $C['features']);
 $DB->set_field('page', 'content', $featurescontent, ['id' => $features->instance]);
 
 // =====================================================================================================================
@@ -671,8 +733,7 @@ $page = new moodle_page();
 $page->set_course($course);
 $page->set_pagetype('course-view-topics');
 $page->blocks->add_regions(['side-pre'], false);
-// Khối Level up XP và Tiến độ hoàn thành đã thay bằng ô "Cấp độ và tiến độ" của block_edtech (một hệ điểm, đỡ rối).
-foreach (['activity_results', 'completionstatus', 'badges', 'xp', 'completion_progress'] as $old) {
+foreach (['activity_results', 'completionstatus', 'badges'] as $old) {
     foreach ($DB->get_records('block_instances', ['blockname' => $old, 'parentcontextid' => $ctx->id]) as $bi) {
         blocks_delete_instance($bi);
     }
@@ -681,6 +742,9 @@ if (!$DB->record_exists('block_instances', ['blockname' => 'edtech', 'parentcont
     $page->blocks->add_block('edtech', 'side-pre', -10, true, '*');
 }
 $DB->set_field('block_instances', 'defaultweight', -10, ['blockname' => 'edtech', 'parentcontextid' => $ctx->id]);
+foreach (['xp' => 1, 'completion_progress' => 2] as $bn => $w) {
+    $DB->set_field('block_instances', 'defaultweight', $w, ['blockname' => $bn, 'parentcontextid' => $ctx->id]);
+}
 
 // Mở sẵn hai cột cho học viên đang có.
 foreach (get_enrolled_users($ctx, 'moodle/course:isincompletionreports', 0, 'u.id') as $u) {
@@ -692,9 +756,6 @@ foreach (get_enrolled_users($ctx, 'moodle/course:isincompletionreports', 0, 'u.i
 }
 
 // =====================================================================================================================
-// Chứng nhận chỉ mở (và chỉ tự gửi) khi học viên đã xác nhận Gmail (xem local_edtech\local\verify).
-\local_edtech\local\verify::gate_certificates(COURSEID);
-
 say('9. Làm mới bộ nhớ đệm');
 rebuild_course_cache(COURSEID, true);
 try { \cache_helper::purge_by_event('changesincompletion'); } catch (\Throwable $e) { /* không có sự kiện này */ }

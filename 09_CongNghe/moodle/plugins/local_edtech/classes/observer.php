@@ -8,7 +8,6 @@
 
 namespace local_edtech;
 
-use local_edtech\local\points;
 use local_edtech\local\state;
 use local_edtech\local\srs;
 use local_edtech\local\util;
@@ -29,7 +28,7 @@ class observer {
     const PATHCHOICE = 'edtech_path';
 
     /**
-     * Người dùng mới (tự đăng ký): học viên gửi đơn vào khoá chính, giáo viên chờ duyệt vai trò.
+     * Người dùng mới (tự đăng ký): học viên được ghi danh ngay, giáo viên chờ duyệt.
      */
     public static function user_created(\core\event\user_created $event): void {
         global $DB;
@@ -52,13 +51,8 @@ class observer {
                         'profile_field_' . self::ROLEFIELD => $role === 'teacher' ? 'Giáo viên' : 'Học viên']);
                 }
                 self::apply_role($userid, $role);
-                \local_edtech\local\verify::mark($userid, true); // Google đã xác minh Gmail.
             }
             return; // Tài khoản do admin tạo: không tự ghi danh.
-        }
-        // Admin tạo tay hoặc nhập danh sách bằng tệp (có cột vai trò): admin tự ghi danh, không tạo đơn chờ duyệt.
-        if (!\local_edtech\local\authflow::$signingup) {
-            return;
         }
         self::apply_role($userid, \core_text::strpos(\core_text::strtolower($value), 'giáo viên') !== false ? 'teacher' : 'student');
     }
@@ -76,13 +70,7 @@ class observer {
         } else {
             $st->rolestatus = 'approved';
             state::save($st);
-            // Học viên mới không vào thẳng khoá nữa: tạo đơn vào khoá chính, chờ admin / giáo viên duyệt.
-            global $SESSION;
-            $source = (string) ($SESSION->edtech_presource ?? '');
-            $note = (string) ($SESSION->edtech_prenote ?? '');
-            $code = (string) ($SESSION->edtech_precode ?? '');
-            unset($SESSION->edtech_presource, $SESSION->edtech_prenote, $SESSION->edtech_precode);
-            \local_edtech\local\requests::submit($userid, util::courseid(), $source, $note, true, $code);
+            self::enrol($userid, 'student');
         }
     }
 
@@ -133,7 +121,7 @@ class observer {
     }
 
     /**
-     * Đăng nhập: chốt chuỗi (dùng thẻ bảo vệ cho ngày lỡ) và đưa học viên thẳng vào khoá.
+     * Đăng nhập: chốt chuỗi (lộ trình không giới hạn được giữ chuỗi khi đăng nhập) và đưa học viên thẳng vào khoá.
      */
     public static function user_loggedin(\core\event\user_loggedin $event): void {
         global $SESSION, $CFG;
@@ -142,13 +130,8 @@ class observer {
             return;
         }
         // Ô "Giữ tôi đăng nhập" ở khung Đăng nhập.
-        // Đăng nhập bằng Google không đi qua ô đó: luôn giữ đăng nhập 30 ngày (đăng xuất sẽ xoá).
-        if (!(defined('CLI_SCRIPT') && CLI_SCRIPT) && !\local_edtech\local\authflow::$autologging) {
-            global $DB;
-            $google = $DB->get_field('user', 'auth', ['id' => $userid]) === 'oauth2';
-            if ($google || optional_param('edtech_remember', 0, PARAM_BOOL)) {
-                \local_edtech\local\authflow::remember($userid);
-            }
+        if (optional_param('edtech_remember', 0, PARAM_BOOL) && !(defined('CLI_SCRIPT') && CLI_SCRIPT)) {
+            \local_edtech\local\authflow::remember($userid);
         }
         try {
             if (util::is_student($userid)) {
@@ -159,14 +142,6 @@ class observer {
                 if ($wants === '' || in_array($wants, $home, true)) {
                     $SESSION->wantsurl = (new \moodle_url('/course/view.php', ['id' => util::courseid()]))->out(false);
                 }
-            } else if (!is_siteadmin($userid) && !enrol_get_all_users_courses($userid, true, 'id')) {
-                // Chưa vào khoá nào (đơn đang chờ hoặc chưa gửi đơn): về Tổng quan khoá học để gửi / xem đơn.
-                $home = [$CFG->wwwroot, $CFG->wwwroot . '/', $CFG->wwwroot . '/my/', $CFG->wwwroot . '/my/index.php',
-                    $CFG->wwwroot . '/index.php'];
-                $wants = isset($SESSION->wantsurl) ? (string) $SESSION->wantsurl : '';
-                if ($wants === '' || in_array($wants, $home, true)) {
-                    $SESSION->wantsurl = (new \moodle_url('/local/edtech/tongquan.php'))->out(false);
-                }
             }
         } catch (\Throwable $e) {
             debugging('local_edtech: ' . $e->getMessage(), DEBUG_DEVELOPER);
@@ -174,14 +149,13 @@ class observer {
     }
 
     /**
-     * Nộp bài kiểm tra: mỗi câu vào bộ ôn tập; câu đúng ở lần làm đầu được +10 sao, đúng hết +10 sao nữa;
-     * làm lại đúng câu lần đầu sai được +5 XP (không sao).
+     * Nộp bài kiểm tra: mỗi câu vào bộ ôn tập (độ khó chọn ở trang xem lại bài); câu đúng ở lần làm đầu được +10 sao, đúng hết +10 sao nữa.
      */
-    public static function quiz_submitted(\core\event\base $event): void {
+    public static function quiz_submitted(\mod_quiz\event\attempt_graded $event): void {
         global $DB, $CFG;
         require_once($CFG->libdir . '/questionlib.php');
         $attempt = $DB->get_record('quiz_attempts', ['id' => $event->objectid]);
-        if (!$attempt || !empty($attempt->preview) || $attempt->state !== 'finished') {
+        if (!$attempt || !empty($attempt->preview)) {
             return;
         }
         $quiz = $DB->get_record('quiz', ['id' => $attempt->quiz], 'id, course, name');
@@ -194,8 +168,6 @@ class observer {
         $correct = 0;
         $total = 0;
         $earned = 0;
-        $retrypts = 0;
-        $retryany = false;
         foreach ($quba->get_slots() as $slot) {
             $qa = $quba->get_question_attempt($slot);
             $fraction = $qa->get_fraction();
@@ -209,34 +181,20 @@ class observer {
                 $correct++;
             }
             if (in_array($question->get_type_name(), ['multichoice', 'truefalse'], true)) {
-                srs::add_card($userid, (int) $question->id, $ok);
+                srs::add_card($userid, (int) $question->id, $ok, srs::SRC_QUIZ);
             }
             if ($ok && $first && state::award_stars($userid, util::stars_per_correct(), 'quizq', (int) $question->id)) {
                 $earned += util::stars_per_correct();
             }
-            // Làm lại đúng câu lần đầu làm sai: ít XP hơn, không sao, mỗi câu một lần.
-            if ($ok && !$first
-                    && !$DB->record_exists('local_edtech_stars', ['userid' => $userid, 'reason' => 'quizq', 'refid' => $question->id])
-                    && points::award($userid, 'retry', (int) $question->id, points::value('retry'))) {
-                $retrypts += points::value('retry');
-            }
-            if ($ok && !$first && $DB->record_exists('local_edtech_points', ['userid' => $userid, 'reason' => 'retry',
-                    'refid' => $question->id])) {
-                $retryany = true;
-            }
         }
-        $graded = $total > 0 && $total === count($quba->get_slots());
-        if ($first && $graded && $correct === $total
+        if ($first && $total > 0 && $correct === $total
                 && state::award_stars($userid, util::perfect_bonus(), 'quizperfect', (int) $quiz->id)) {
             $earned += util::perfect_bonus();
         }
-        // Hàm chạy ở cả lúc nộp và lúc chấm xong: lời nhắc làm lại chỉ gửi một lần, khi đã chấm đủ.
         if ($earned > 0) {
             self::queue_toast($userid, "+{$earned} sao từ " . format_string($quiz->name) . ($correct === $total ? ' · đúng hết, giỏi quá!' : ''));
-        } else if ($retrypts > 0) {
-            self::queue_toast($userid, "+{$retrypts} XP vì làm lại đúng câu từng sai. Sao chỉ tính ở lần làm đầu.");
-        } else if (!$first && !$retryany && $graded && $event instanceof \mod_quiz\event\attempt_graded) {
-            self::queue_toast($userid, 'Làm lại để nhớ lâu hơn. Sao và XP chỉ tính ở lần làm đầu, câu sai đã vào ô Ôn tập nhanh.');
+        } else if (!$first) {
+            self::queue_toast($userid, 'Làm lại để nhớ lâu hơn. Sao chỉ tính ở lần làm đầu; lịch ôn giữ nguyên, câu cần ôn nằm ở mục Ôn tập.');
         }
     }
 
@@ -260,66 +218,16 @@ class observer {
         $text = $DB->get_field_sql(
             "SELECT o.text FROM {choice_answers} a JOIN {choice_options} o ON o.id = a.optionid
               WHERE a.choiceid = ? AND a.userid = ? ORDER BY a.timemodified DESC", [$cm->instance, $userid], IGNORE_MULTIPLE);
-        $path = $text !== false ? self::path_from_text((string) $text) : '';
-        $r = state::request_path($userid, $path);
-        $st = state::get($userid);
-        $fmt = fn(int $time) => userdate($time, '%d/%m');
-        switch ($r['status']) {
-            case 'now':
-                self::sync_path_group($userid, $path, (int) $cm->course);
-                self::queue_toast($userid, 'Đã chọn ' . util::path_label($path) . '. Mục tiêu mỗi ngày của bạn đã cập nhật.');
-                break;
-            case 'tomorrow':
-                self::queue_toast($userid, 'Từ ngày mai (' . $fmt(time() + DAYSECS) . ') bạn học theo ' . util::path_label($path)
-                    . '. Hôm nay vẫn tính theo ' . util::path_label($st->path) . '.');
-                break;
-            case 'cancel':
-                self::queue_toast($userid, 'Đã huỷ đổi lộ trình, bạn tiếp tục ' . util::path_label($st->path) . '.');
-                break;
-            case 'wait':
-                self::queue_toast($userid, 'Mỗi 7 ngày được đổi lộ trình một lần. Bạn vừa đổi ngày ' . $fmt((int) $st->pathchanged)
-                    . ', có thể đổi lại từ ngày ' . $fmt($r['until']) . '.');
-                break;
+        $path = '';
+        if ($text !== false) {
+            $t = \core_text::strtolower(strip_tags($text));
+            $path = str_contains($t, '1 tháng') ? '1m' : (str_contains($t, '3 tháng') ? '3m'
+                : (str_contains($t, '6 tháng') ? '6m' : 'free'));
         }
-        // Lựa chọn không được nhận (đang chờ 7 ngày, hoặc bỏ chọn): đưa ô chọn về đúng lộ trình đang theo.
-        if (in_array($r['status'], ['wait', 'same'], true)) {
-            self::restore_path_answer((int) $cm->instance, $userid, (string) ($st->nextpath ?: $st->path));
-        }
-    }
-
-    /** Lộ trình từ chữ của lựa chọn ("1 tháng · ...", "Tự do · ..."). */
-    public static function path_from_text(string $text): string {
-        $t = \core_text::strtolower(strip_tags($text));
-        return str_contains($t, '1 tháng') ? '1m' : (str_contains($t, '3 tháng') ? '3m'
-            : (str_contains($t, '6 tháng') ? '6m' : 'free'));
-    }
-
-    /** Đặt lại câu trả lời của hoạt động "Chọn lộ trình" về một lộ trình (không phát sự kiện). */
-    protected static function restore_path_answer(int $choiceid, int $userid, string $path): void {
-        global $DB;
-        if ($path === '') {
-            return;
-        }
-        $optionid = 0;
-        foreach ($DB->get_records('choice_options', ['choiceid' => $choiceid], 'id', 'id, text') as $o) {
-            if (self::path_from_text((string) $o->text) === $path) {
-                $optionid = (int) $o->id;
-                break;
-            }
-        }
-        if (!$optionid) {
-            return;
-        }
-        $answers = $DB->get_records('choice_answers', ['choiceid' => $choiceid, 'userid' => $userid]);
-        if (!$answers) {
-            $DB->insert_record('choice_answers', (object) ['choiceid' => $choiceid, 'userid' => $userid, 'optionid' => $optionid,
-                'timemodified' => time()]);
-            return;
-        }
-        foreach ($answers as $a) {
-            if ((int) $a->optionid !== $optionid) {
-                $DB->set_field('choice_answers', 'optionid', $optionid, ['id' => $a->id]);
-            }
+        state::set_path($userid, $path);
+        self::sync_path_group($userid, $path, (int) $cm->course);
+        if ($path) {
+            self::queue_toast($userid, 'Đã chọn ' . util::path_label($path) . '. Mục tiêu và bảng xếp hạng của bạn đã cập nhật.');
         }
     }
 
@@ -354,16 +262,6 @@ class observer {
         }
     }
 
-    /** Nhận huy hiệu có XP (xong bài, xong module, xong khoá, thiết kế xuất sắc): cộng XP. */
-    public static function badge_awarded(\core\event\badge_awarded $event): void {
-        global $DB;
-        $badge = $DB->get_record('badge', ['id' => $event->objectid], 'id, courseid, name');
-        $reason = $badge ? points::badge_reason($badge) : '';
-        if ($reason) {
-            points::award((int) $event->relateduserid, $reason, (int) $badge->id, points::value($reason));
-        }
-    }
-
     /** Đăng xuất: bỏ "Giữ tôi đăng nhập" trên mọi máy của người này. */
     public static function user_loggedout(\core\event\user_loggedout $event): void {
         \local_edtech\local\authflow::forget((int) $event->objectid);
@@ -373,8 +271,7 @@ class observer {
     public static function user_deleted(\core\event\user_deleted $event): void {
         global $DB;
         $userid = (int) $event->objectid;
-        foreach (['local_edtech_state', 'local_edtech_day', 'local_edtech_srs', 'local_edtech_stars',
-                'local_edtech_request', 'local_edtech_remember', 'local_edtech_points'] as $table) {
+        foreach (['local_edtech_state', 'local_edtech_day', 'local_edtech_srs', 'local_edtech_stars'] as $table) {
             $DB->delete_records($table, ['userid' => $userid]);
         }
     }

@@ -40,14 +40,6 @@ class settle_streaks extends \core\task\scheduled_task {
             }
         }
         $rs->close();
-        // Lộ trình đã đổi hôm qua: bắt đầu dùng từ hôm nay.
-        $rs = $DB->get_recordset_select('local_edtech_state', "nextpath <> '' AND nextpathday > 0 AND nextpathday <= ?", [$today]);
-        foreach ($rs as $st) {
-            if (state::apply_pending_path($st, $today)) {
-                state::save($st);
-            }
-        }
-        $rs->close();
         mtrace("local_edtech: đã chốt chuỗi cho {$count} người.");
     }
 }

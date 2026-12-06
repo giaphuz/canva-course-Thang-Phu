@@ -24,7 +24,4 @@ $messageproviders = [
     'feedback' => ['capability' => 'local/edtech:manage', 'defaults' => ['popup' => $on, 'email' => $on]],
     'studyreminder' => ['defaults' => ['popup' => $on, 'email' => $on]],
     'monthlyreward' => ['defaults' => ['popup' => $on, 'email' => $on]],
-    // Có đơn vào khoá mới (báo trong web; thư email để người nhận tự bật).
-    'courserequest' => ['defaults' => ['popup' => $on, 'email' => MESSAGE_PERMITTED]],
-    'requestdecision' => ['defaults' => ['popup' => $on, 'email' => $on]],
 ];

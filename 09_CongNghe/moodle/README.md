@@ -31,10 +31,10 @@
 | Script dựng khoá id 5 (chạy lặp lại được) và nội dung chữ | `build/build_course.php`, `build/content.php` |
 | Tài khoản thử `hv_demo` (mật khẩu trong `.env`) | `build/test_accounts.php [--reset]` |
 | Phông Be Vietnam Pro cho PDF chứng nhận (chép phông chuẩn sang `moodledata/fonts` rồi thêm Be Vietnam Pro) | `build/install_pdf_fonts.php` |
-| 80 bản dịch tiếng Việt còn thiếu trong Moodle 5.3 (ghi vào `moodledata/lang/vi_local`) | `build/vi_local_strings.php` |
-| Chỉ 3 vai trò: Admin, Giáo viên, Học viên (gộp trợ giảng/quản lý thành Giáo viên; giáo viên chỉ gán được Học viên) | `build/vai_tro.php` |
+| Giao diện LMS (cùng ngôn ngữ với landing: Nunito, teal #00C4CC + tím #5A32FA, nút 3D, thẻ viền 2px, icon Lucide, logo thật trên thanh trên). Nằm trong `styles.css`; phần "Lớp phủ Moodle" đổi nút, thẻ, biểu mẫu, thanh trên của Moodle; trang đăng nhập thay khối "500M users" bằng nền thương hiệu. Icon: chạy `python 09_CongNghe/tools/lms_icons.py` sau khi thêm icon | `plugins/local_edtech/styles.css`, `templates/icons.mustache` |
+| 78 bản dịch tiếng Việt còn thiếu trong Moodle 5.3 (ghi vào `moodledata/lang/vi_local`) | `build/vi_local_strings.php` |
 
-Cập nhật sau khi sửa mã:
+Cập nhật sau khi sửa mã (nếu trình duyệt vẫn hiện CSS cũ thì tải lại cứng; Moodle đặt tên file CSS theo số phiên bản chung):
 ```
 python 09_CongNghe/moodle/deploy.py
 C:\wamp64\bin\php\php8.3.28\php.exe -d max_input_vars=5000 C:\wamp64\www\moodle\admin\cli\upgrade.php --non-interactive
@@ -59,8 +59,7 @@ Các bước dưới đây ví dụ trên WampServer, PHP ở `C:\wamp64\bin\php
    Script tự lấy file `.mbz` mới nhất trong `khoa-hoc/`, tạo khoá `CANVA-EDTECH-01`, rồi chạy `import_site_settings.php`. Nếu máy đã có khoá này thì thêm `--replace`: nội dung cũ bị xoá và khôi phục đè, ghi danh được giữ.
 4. Tuỳ chọn:
    - phông Be Vietnam Pro cho PDF chứng nhận: `build/install_pdf_fonts.php`;
-   - 80 bản dịch tiếng Việt còn thiếu: `build/vi_local_strings.php`;
-   - chỉ giữ 3 vai trò Admin, Giáo viên, Học viên: `build/vai_tro.php`;
+   - 78 bản dịch tiếng Việt còn thiếu: `build/vi_local_strings.php`;
    - tài khoản thử: `build/review_accounts.php` (mật khẩu đặt trong `.env` trên máy bạn).
 5. Chạy `php <moodle>/admin/cli/purge_caches.php` rồi mở khoá.
 

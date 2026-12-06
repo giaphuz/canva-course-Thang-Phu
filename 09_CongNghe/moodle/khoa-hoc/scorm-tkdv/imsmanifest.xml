@@ -16,7 +16,7 @@
   </organizations>
   <resources>
     <resource identifier="RES-CANVA_TKDV" type="webcontent" adlcp:scormtype="sco" href="index.html">
-      <file href="index.html"/><file href="scorm12.js"/><file href="designs.js"/><file href="style.css"/>
+      <file href="index.html"/><file href="scorm12.js"/><file href="posters.js"/><file href="style.css"/>
     </resource>
   </resources>
 </manifest>

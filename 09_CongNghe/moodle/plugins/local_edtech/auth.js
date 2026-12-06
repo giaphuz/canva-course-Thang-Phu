@@ -91,13 +91,12 @@
     var btn = signupForm.querySelector(".ea__btn");
     btn.textContent = role === "teacher" ? btn.dataset.teacher : btn.dataset.student;
     signupForm.querySelectorAll("[data-ea-google]").forEach(function (g) { g.href = g.href.replace(/role=\w+/, "role=" + role); });
-    signupForm.querySelectorAll("[data-ea-student]").forEach(function (b) { b.hidden = role === "teacher"; });
     return role;
   }
   signupForm.addEventListener("change", function (e) {
     if (e.target.name === "role") {
       var r = syncRole();
-      pose(r === "teacher" ? "letter" : "cheer", r === "teacher" ? "Giáo viên cần ban quản trị duyệt. Mình sẽ báo ngay!" : "Đăng ký xong, đơn vào khoá của bạn sẽ được duyệt sớm nhé!");
+      pose(r === "teacher" ? "letter" : "cheer", r === "teacher" ? "Giáo viên cần ban quản trị duyệt. Mình sẽ báo ngay!" : "Tuyệt! Đăng ký xong là vào học luôn.");
     }
   });
   syncRole();

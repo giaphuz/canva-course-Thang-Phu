@@ -18,10 +18,9 @@ namespace local_edtech\local;
 class transcript {
 
     /**
-     * Tách WebVTT thành các câu thoại. Câu có mốc từng chữ kiểu karaoke của WebVTT ("<00:00:01.200>chữ") thì kèm
-     * 'w' => [[giây, chữ], ...] để tô sáng đúng chữ đang đọc.
+     * Tách WebVTT thành các câu thoại.
      *
-     * @return array<int, array{s: float, e: float, t: string, w?: array}>
+     * @return array<int, array{s: float, e: float, t: string}>
      */
     public static function parse(string $vtt): array {
         $vtt = str_replace(["\r\n", "\r"], "\n", $vtt);
@@ -44,25 +43,7 @@ class transcript {
             if ($text === '') {
                 continue;
             }
-            $start = self::seconds($m[1]);
-            $cue = ['s' => $start, 'e' => self::seconds($m[2]),
-                't' => trim(preg_replace('/\s+/u', ' ', strip_tags(preg_replace('/<[\d:.]+>/', ' ', $text))))];
-            if (preg_match('/<\d+:\d+[\d:.]*>/', $text)) {
-                $words = [];
-                $parts = preg_split('/<([\d:.]+)>/', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
-                $at = $start;
-                foreach ($parts as $k => $part) {
-                    if ($k % 2 === 1) {
-                        $at = self::seconds($part);
-                        continue;
-                    }
-                    foreach (preg_split('/\s+/u', trim(strip_tags($part)), -1, PREG_SPLIT_NO_EMPTY) as $word) {
-                        $words[] = [$at, $word];
-                    }
-                }
-                $cue['w'] = $words;
-            }
-            $cues[] = $cue;
+            $cues[] = ['s' => self::seconds($m[1]), 'e' => self::seconds($m[2]), 't' => strip_tags($text)];
         }
         return $cues;
     }

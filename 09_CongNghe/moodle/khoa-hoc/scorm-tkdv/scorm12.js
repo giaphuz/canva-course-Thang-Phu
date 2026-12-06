@@ -32,8 +32,6 @@ var SCORM = (function () {
       var status = extraStatus || (passmark == null ? 'completed' : (raw >= passmark ? 'passed' : 'failed'));
       a.LMSSetValue('cmi.core.lesson_status', status);
       a.LMSCommit('');
-      // Báo trang Moodle (plugin local_edtech) để làm sáng nút "Học tiếp".
-      if (status !== 'incomplete') { try { window.top.postMessage({edtech: 'scorm-done', status: status}, '*'); } catch (e) {} }
     },
     finish: function () { var a = getAPI(); if (a) { try { a.LMSCommit(''); a.LMSFinish(''); } catch (e) {} } }
   };

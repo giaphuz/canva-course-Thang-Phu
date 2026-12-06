@@ -171,7 +171,7 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
         document.body.appendChild(canvas);
         var r = originEl ? originEl.getBoundingClientRect() : {left: innerWidth / 2, top: innerHeight / 3, width: 0, height: 0};
         var ox = r.left + r.width / 2, oy = r.top + r.height / 2;
-        var colors = ['#00C4CC', '#5A32FA', '#FF4B4B', '#FFC800', '#FF9600'];
+        var colors = ['#00C4CC', '#5A32FA', '#D50D38', '#FFC83D', '#7ED957'];
         var parts = [];
         for (var i = 0; i < 90; i++) {
             var a = Math.random() * Math.PI * 2, s = 4 + Math.random() * 7;
@@ -437,15 +437,10 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
     function renderReview(box, p) {
         var body = $('[data-region="edtech-review-body"]', box), chip = $('[data-region="edtech-due"]', box);
         if (chip) { chip.textContent = p.due + ' câu đến hạn'; }
-        // Ô ở cột phải chỉ báo số câu; câu hỏi hiện trong popup giữa màn hình.
-        box.classList.toggle('is-due', p.due > 0);
-        var num = $('[data-region="edtech-due-num"]', box), go = $('[data-action="edtech-review-open"]', box);
-        if (num) { num.textContent = p.due; }
-        if (go) { go.hidden = !p.hascard; }
         if (!p.hascard) {
             body.innerHTML = p.total
-                ? '<div class="edtech-empty is-done"><i class="edt-i3d edt-i3d--dau-tick edt-i3d--lg" aria-hidden="true"></i><p>Hết câu cần ôn rồi! ' + esc(p.nextdue || '') + '</p></div>'
-                : '<div class="edtech-empty"><i class="edt-i3d edt-i3d--bong-den edt-i3d--lg" aria-hidden="true"></i><p>Câu hỏi từ <b>bài kiểm tra nhanh</b> sẽ về đây để bạn ôn.</p></div>';
+                ? '<div class="edtech-empty is-done"><span aria-hidden="true"><svg class="edtech-i"><use href="#edt-i-party-popper"/></svg></span><p>Hết câu cần ôn rồi! ' + esc(p.nextdue || '') + '</p></div>'
+                : '<div class="edtech-empty"><span aria-hidden="true"><svg class="edtech-i"><use href="#edt-i-brain"/></svg></span><p>Làm <b>bài kiểm tra nhanh</b> hoặc câu hỏi trong video: câu hỏi sẽ vào đây để ôn lại đúng lúc sắp quên.</p></div>';
             return;
         }
         var c = p.card;
@@ -481,8 +476,8 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
             Sound.sfx(ok ? 'success' : 'error');
             $('.edtech-grades__title', body).textContent = ok ? 'Đúng rồi! Câu này với bạn thế nào?' : 'Chưa đúng. Hẹn ôn lại sớm nhé.';
             $$('.edtech-grade', body).forEach(function(g) {
-                if (!ok && (g.dataset.grade === 'good' || g.dataset.grade === 'easy')) { g.disabled = true; }
-                if ((ok && g.dataset.grade === 'good') || (!ok && g.dataset.grade === 'again')) { g.classList.add('is-suggested'); }
+                if (!ok && (g.dataset.grade === 'ok' || g.dataset.grade === 'easy' || g.dataset.grade === 'veasy')) { g.disabled = true; }
+                if ((ok && g.dataset.grade === 'ok') || (!ok && g.dataset.grade === 'vhard')) { g.classList.add('is-suggested'); }
             });
             grades.hidden = false;
         };
@@ -506,140 +501,15 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
             });
         });
     }
-    // Chọn độ khó ngay sau khi trả lời (trang xem lại bài kiểm tra, câu hỏi trong video): xếp lịch ôn câu đó.
-    function rateBar(kind, cmid, item) {
-        var bar = document.createElement('div');
-        bar.className = 'edtech-grades edt-rate';
-        var html = '<p class="edtech-grades__title">Câu này với bạn thế nào? Chọn để hẹn ngày ôn lại.</p><div class="edtech-grades__row">';
-        item.grades.forEach(function(g) {
-            html += '<button type="button" class="edtech-grade edtech-grade--' + g.grade + '" data-grade="' + g.grade + '"><b>'
-                + esc(g.label) + '</b><small>' + esc(g.interval) + '</small></button>';
-        });
-        bar.innerHTML = html + '</div>';
-        var send = function(grade, tries) {
-            call('local_edtech_rate', {kind: kind, cmid: cmid, refid: item.refid, grade: grade}).then(function(r) {
-                if (r.status === 'pending' && tries < 4) {
-                    setTimeout(function() { send(grade, tries + 1); }, 1500);
-                    return r;
-                }
-                bar.innerHTML = '<p class="edt-rate__done">' + esc(r.status === 'pending'
-                    ? 'Câu này sẽ vào ô Ôn tập nhanh trong ít phút nữa.' : r.message) + '</p>';
-                return r;
-            }).catch(function() {
-                $$('.edtech-grade', bar).forEach(function(x) { x.disabled = false; });
-                toast('Chưa lưu được, thử lại nhé.', 'magnifier');
-            });
-        };
-        $$('.edtech-grade', bar).forEach(function(g) {
-            g.addEventListener('click', function() {
-                $$('.edtech-grade', bar).forEach(function(x) { x.disabled = true; });
-                Sound.sfx('click');
-                send(g.dataset.grade, 0);
-            });
-        });
-        return bar;
-    }
-    // Trang chơi SCORM (phòng lab, game, bài tự kiểm tra): nút "Học tiếp" cạnh "Thoát khỏi hoạt động".
-    // Gói SCORM báo xong bằng postMessage({edtech: 'scorm-done'}) thì nút sáng lên và có lời nhắc.
-    function initScormNext() {
-        if (CFG.modname !== 'scorm' || !CFG.next || location.pathname.indexOf('/mod/scorm/player.php') < 0) { return; }
-        var exit = $('a.btn[href*="/mod/scorm/view.php"]');
-        if (!exit) { return; }
-        var go = document.createElement('a');
-        go.className = 'edt-nextbtn';
-        go.href = CFG.next.url;
-        go.innerHTML = '<span>Học tiếp: <b>' + esc(CFG.next.name) + '</b></span><span aria-hidden="true">→</span>';
-        exit.parentNode.insertBefore(go, exit.nextSibling);
-        var done = false;
-        window.addEventListener('message', function(e) {
-            if (done || e.origin !== location.origin || !e.data || e.data.edtech !== 'scorm-done') { return; }
-            done = true;
-            go.classList.add('is-ready');
-            toast('Xong rồi! Bấm "Học tiếp" để sang: ' + CFG.next.name + '.', 'cheer');
-        });
-    }
-
-    // Bài đọc (hoạt động Trang): hai nút xem / tải bản PDF của bài, nằm ngay dưới tiêu đề.
-    function initPagePdf() {
-        if (CFG.modname !== 'page' || !CFG.pdf) { return; }
-        var bar = document.createElement('div');
-        bar.className = 'edt-pdfbar';
-        var icon = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
-        bar.innerHTML = '<a class="edt-pdfbar__btn" href="' + esc(CFG.pdf.view) + '" target="_blank" rel="noopener">'
-            + icon + '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Xem PDF</a>'
-            + '<a class="edt-pdfbar__btn edt-pdfbar__btn--main" href="' + esc(CFG.pdf.download) + '" download>'
-            + icon + '<path d="M12 3v12m0 0-4-4m4 4 4-4M4 20h16"/></svg>Tải PDF</a>';
-        bar.addEventListener('click', function(e) {
-            var a = e.target.closest('a');
-            if (!a) { return; }
-            var span = document.createElement('span');
-            span.className = 'edt-pdfbar__wait';
-            span.textContent = 'Đang chuẩn bị PDF, lần đầu có thể mất vài giây…';
-            bar.appendChild(span);
-            setTimeout(function() { span.remove(); }, 9000);
-        });
-        var anchor = $('.activity-header') || $('[role="main"] h1') || $('#region-main');
-        if (!anchor) { return; }
-        if (anchor.classList.contains('activity-header')) { anchor.appendChild(bar); } else { anchor.parentNode.insertBefore(bar, anchor.nextSibling); }
-    }
-
-    function initRate() {
-        var r = CFG.rate;
-        if (!r || !r.items || !r.items.length || r.kind !== 'quiz') { return; }
-        r.items.forEach(function(it) {
-            var q = document.getElementById('question-' + r.usage + '-' + it.slot);
-            if (q) { (q.querySelector('.content') || q).appendChild(rateBar('quiz', 0, it)); }
-        });
-    }
-    // Popup câu hỏi trong video: khi video đã ghi nhận câu trả lời ("Completed") thì thêm phần cuối popup gồm
-    // hàng chọn độ khó (nếu câu chưa chọn) và nút "Tiếp tục xem video" (đóng popup, video tự chạy tiếp).
-    function initVideoPopup() {
-        if (CFG.modname !== 'interactivevideo') { return; }
-        var r = CFG.rate && CFG.rate.kind === 'video' ? CFG.rate : {items: [], cmid: CFG.cmid};
-        var items = {};
-        (r.items || []).forEach(function(it) { items[String(it.refid)] = it; });
-        var scan = function() {
-            $$('#message[data-id]').forEach(function(msg) {
-                var id = msg.getAttribute('data-id');
-                if (msg.querySelector('.edt-popend') || !msg.querySelector('#completiontoggle.mark-undone')) { return; }
-                var end = document.createElement('div');
-                end.className = 'edt-popend';
-                if (items[id]) {
-                    end.appendChild(rateBar('video', r.cmid, items[id]));
-                    delete items[id];
-                }
-                var go = document.createElement('button');
-                go.type = 'button';
-                go.className = 'edt-continue';
-                go.innerHTML = 'Tiếp tục xem video <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>';
-                go.addEventListener('click', function() {
-                    var close = document.getElementById('close-' + id) || msg.querySelector('[id^="close-"]');
-                    if (close) { close.click(); }
-                });
-                end.appendChild(go);
-                (msg.querySelector('.modal-content') || msg).appendChild(end);
-            });
-        };
-        new MutationObserver(scan).observe(document.body,
-            {childList: true, subtree: true, attributes: true, attributeFilter: ['class']});
-        scan();
-    }
     function initReview() {
-        var box = $('[data-region="edtech-review"]');
-        if (!box) { return; }
-        var modal = $('[data-region="edtech-review-modal"]', box);
-        if (modal) {
-            box.addEventListener('click', function(e) {
-                if (e.target.closest('[data-action="edtech-review-open"]') && modal.showModal) { modal.showModal(); Sound.sfx('click'); }
-                if (e.target.closest('[data-action="edtech-review-close"]')) { modal.close(); }
-            });
-            modal.addEventListener('click', function(e) { if (e.target === modal) { modal.close(); } });
-        }
-        var p = null;
-        try { p = JSON.parse(box.getAttribute('data-initial') || 'null'); } catch (e) { p = null; }
-        if (p) { renderReview(box, p); } else {
-            call('local_edtech_srs_next', {}).then(function(r) { renderReview(box, r); return r; }).catch(function() { /* bỏ qua */ });
-        }
+        // Có thể có hai ô (trang Ôn tập và khối trong ngăn Moodle, ẩn): dựng cả hai.
+        $$('[data-region="edtech-review"]').forEach(function(box) {
+            var p = null;
+            try { p = JSON.parse(box.getAttribute('data-initial') || 'null'); } catch (e) { p = null; }
+            if (p) { renderReview(box, p); } else {
+                call('local_edtech_srs_next', {}).then(function(r) { renderReview(box, r); return r; }).catch(function() { /* bỏ qua */ });
+            }
+        });
     }
     function updateStats(d) {
         $$('[data-region="edtech-streak"]').forEach(function(el) { el.textContent = d.streak; });
@@ -673,7 +543,7 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
                     var canbuy = r.stars >= price && r.freezes < max;
                     buy.setAttribute('aria-disabled', canbuy ? 'false' : 'true');
                     var note2 = $('[data-region="edtech-freeze-note"]');
-                    if (note2) { note2.textContent = r.freezes >= max ? 'Đang giữ tối đa ' + max + ' thẻ.' : (r.stars < price ? 'Còn thiếu ' + (price - r.stars) + ' sao.' : ''); }
+                    if (note2) { note2.textContent = r.freezes >= max ? 'Đang giữ tối đa ' + max + ' thẻ.' : (r.stars < price ? 'Còn thiếu ' + (price - r.stars) + ' sao.' : 'Lỡ một ngày, thẻ tự dùng.'); }
                     return r;
                 }).catch(function() { toast('Chưa đổi được, thử lại nhé.', 'magnifier'); }).then(function() { buy.disabled = false; });
             }
@@ -687,6 +557,63 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
         });
     }
 
+    // ------------------------------------------------------------------ Chọn độ khó ngay sau lần làm đầu (quiz, video)
+    function rateWidget(r, extra, onDone) {
+        var el = document.createElement('div');
+        el.className = 'edtech-rate' + (extra ? ' ' + extra : '');
+        var html = (r.question ? '<div class="edtech-rate__q">' + r.question + '</div>' : '')
+            + '<p class="edtech-grades__title">' + (r.ok ? 'Đúng rồi! Câu này với bạn thế nào?' : 'Chưa đúng. Câu này với bạn thế nào?') + '</p><div class="edtech-grades__row">';
+        r.grades.forEach(function(g) {
+            var off = !r.ok && (g.grade === 'ok' || g.grade === 'easy' || g.grade === 'veasy');
+            var hint = (r.ok && g.grade === 'ok') || (!r.ok && g.grade === 'vhard');
+            html += '<button type="button" class="edtech-grade edtech-grade--' + g.grade + (hint ? ' is-suggested' : '') + '" data-grade="' + g.grade + '"' + (off ? ' disabled' : '') + '>'
+                + '<b>' + esc(g.label) + '</b><small>' + esc(g.interval) + '</small></button>';
+        });
+        html += '</div>' + (extra ? '<button type="button" class="edtech-rate__skip" data-action="edtech-rate-skip">Để sau</button>' : '');
+        el.innerHTML = html;
+        el.addEventListener('click', function(e) {
+            if (e.target.closest('[data-action="edtech-rate-skip"]')) { el.remove(); if (onDone) { onDone(); } return; }
+            var b = e.target.closest('[data-grade]');
+            if (!b || b.disabled) { return; }
+            $$('.edtech-grade', el).forEach(function(x) { x.disabled = true; });
+            Sound.sfx('click');
+            call('local_edtech_srs_rate', {cardid: r.card, grade: b.dataset.grade}).then(function(res) {
+                el.innerHTML = '<p class="edtech-rate__done">' + (res.saved
+                    ? 'Đã hẹn ôn lại sau ' + esc(res.interval) + '. Câu này sẽ hiện ở mục Ôn tập.'
+                    : 'Câu này đã chọn độ khó trước đó rồi.') + '</p>';
+                if (extra) { setTimeout(function() { el.remove(); if (onDone) { onDone(); } }, 2600); }
+                return res;
+            }).catch(function() {
+                $$('.edtech-grade', el).forEach(function(x) { x.disabled = false; });
+                toast('Chưa lưu được, thử lại nhé.', 'magnifier');
+            });
+        });
+        return el;
+    }
+    // Trang xem lại bài quiz: 5 nút dưới từng câu mới làm lần đầu.
+    function initQuizRate() {
+        (CFG.rate || []).forEach(function(r) {
+            var que = document.getElementById(r.dom);
+            if (!que) { return; }
+            (que.querySelector('.content') || que).appendChild(rateWidget({card: r.card, ok: r.ok, grades: r.grades}));
+        });
+    }
+    // Câu hỏi trong video: hộp nhỏ nổi trong khung video (vẫn hiện khi toàn màn hình), từng câu một.
+    var videoRateQueue = [], videoRateOpen = false;
+    function showVideoRate(cards) {
+        (cards || []).forEach(function(c) { videoRateQueue.push({card: c.id, ok: c.ok, grades: c.grades, question: c.question}); });
+        if (videoRateOpen || !videoRateQueue.length) { return; }
+        var host = document.getElementById('wrapper') || document.body;
+        if (host !== document.body && getComputedStyle(host).position === 'static') { host.style.position = 'relative'; }
+        videoRateOpen = true;
+        var next = function() {
+            var r = videoRateQueue.shift();
+            if (!r) { videoRateOpen = false; return; }
+            host.appendChild(rateWidget(r, 'edtech-rate--video', next));
+        };
+        next();
+    }
+
     // ------------------------------------------------------------------ Nhịp học 30 giây (tính chuỗi)
     function initHeartbeat() {
         if (!CFG.heartbeat) { return; }
@@ -698,11 +625,11 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
         var watching = function() {
             return $$('video').some(function(v) { return !v.paused && !v.ended && v.readyState > 2; });
         };
-        var beat = function() {
+        var beat = function(force) {
             if (document.visibilityState !== 'visible') { return; }
             var inFrame = document.activeElement && document.activeElement.tagName === 'IFRAME';
-            if (Date.now() - last > 120000 && !watching() && !inFrame) { return; }
-            call('local_edtech_heartbeat', {courseid: CFG.courseid, seconds: 30, cmid: CFG.modname === 'interactivevideo' ? CFG.cmid : 0})
+            if (force !== true && Date.now() - last > 120000 && !watching() && !inFrame) { return; }
+            call('local_edtech_heartbeat', {courseid: CFG.courseid, seconds: force === true ? 0 : 30, cmid: CFG.modname === 'interactivevideo' ? CFG.cmid : 0})
                 .then(function(d) {
                     updateStats(d);
                     if (d.justearned) {
@@ -710,10 +637,19 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
                         toast('Giữ chuỗi thành công! ' + d.streak + ' ngày liên tiếp.', 'cheer');
                     }
                     if (d.starsearned > 0) { Sound.sfx('star'); toast('+' + d.starsearned + ' sao từ câu hỏi trong video!', 'cheer'); }
+                    if (d.newcards && d.newcards.length) { showVideoRate(d.newcards); }
                     return d;
                 }).catch(function() { /* mạng chập chờn: bỏ qua nhịp này */ });
         };
         setInterval(beat, 30000);
+        // Video tương tác báo "completionupdated" mỗi khi lưu xong một câu: đồng bộ ngay để hỏi độ khó đúng lúc.
+        if (CFG.modname === 'interactivevideo') {
+            var pending = null;
+            document.addEventListener('completionupdated', function() {
+                clearTimeout(pending);
+                pending = setTimeout(function() { beat(true); }, 1500);
+            });
+        }
     }
 
     // ------------------------------------------------------------------ Lời thoại video (khung bên phải)
@@ -724,21 +660,14 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
         var cues = [];
         try { cues = JSON.parse(data.textContent); } catch (e) { return; }
         if (!cues.length) { return; }
-        var textOf = function(c) {
-            if (!c.w) { return '<span class="edtech-tx__text">' + esc(c.t) + '</span>'; }
-            return '<span class="edtech-tx__text">' + c.w.map(function(w, j) {
-                return '<span class="edtech-tx__w" data-j="' + j + '">' + esc(w[1]) + '</span>';
-            }).join(' ') + '</span>';
-        };
         var panel = document.createElement('aside');
         panel.className = 'edtech-tx';
         panel.setAttribute('aria-label', 'Lời thoại video');
         panel.innerHTML = '<header class="edtech-tx__head"><h2>Lời thoại</h2>'
-            + '<button type="button" class="edtech-cc-btn" data-action="edtech-cc" aria-pressed="false" title="Bật/tắt phụ đề trên video">Phụ đề</button>'
             + '<button type="button" class="edtech-x" data-action="edtech-tx-toggle" aria-label="Ẩn lời thoại"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"/></svg></button></header>'
             + '<label class="edtech-tx__search"><span class="visually-hidden">Tìm trong lời thoại</span><input type="search" placeholder="Tìm trong lời thoại…"></label>'
             + '<ol class="edtech-tx__list">' + cues.map(function(c, i) {
-                return '<li><button type="button" data-i="' + i + '" data-t="' + c.s + '"><span class="edtech-tx__time">' + fmt(c.s) + '</span>' + textOf(c) + '</button></li>';
+                return '<li><button type="button" data-i="' + i + '" data-t="' + c.s + '"><span class="edtech-tx__time">' + fmt(c.s) + '</span><span class="edtech-tx__text">' + esc(c.t) + '</span></button></li>';
             }).join('') + '</ol>'
             + '<p class="edtech-note">Bấm một câu để tua tới đoạn đó.</p>';
         document.body.appendChild(panel);
@@ -765,102 +694,24 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
             var q = e.target.value.trim().toLowerCase();
             items.forEach(function(b, i) { b.parentNode.hidden = q && cues[i].t.toLowerCase().indexOf(q) === -1; });
         });
-
-        // Phụ đề trên video: một lớp chữ đặt đè lên khung video, bật/tắt bằng nút "Phụ đề" (nhớ lựa chọn trên máy).
-        var cc = document.createElement('div');
-        cc.className = 'edtech-cc';
-        cc.setAttribute('aria-hidden', 'true');
-        var ccOn = true;
-        try { ccOn = localStorage.getItem('edtech-cc') !== '0'; } catch (e) { ccOn = true; }
-        var ccBtns = [panel.querySelector('[data-action="edtech-cc"]')];
-        // Nút trong thanh điều khiển của video (cạnh tốc độ), cùng kiểu với các nút có sẵn; còn hiện khi toàn màn hình.
-        var ccFloat = document.createElement('button');
-        ccFloat.type = 'button'; ccFloat.className = 'btn border-0 btn-sm btn-control text-white edtech-cc-ctl';
-        ccFloat.setAttribute('data-action', 'edtech-cc');
-        ccFloat.title = 'Phụ đề tiếng Việt';
-        ccFloat.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm-8 7H9.5v-.5h-2v3h2V13H11v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1Zm7 0h-1.5v-.5h-2v3h2V13H18v1a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1Z"/></svg>';
-        ccBtns.push(ccFloat);
-        var paintCC = function() {
-            cc.hidden = !ccOn;
-            ccBtns.forEach(function(b) {
-                b.setAttribute('aria-pressed', ccOn ? 'true' : 'false');
-                b.setAttribute('aria-label', ccOn ? 'Tắt phụ đề tiếng Việt' : 'Bật phụ đề tiếng Việt');
-                b.classList.toggle('is-on', ccOn);
-            });
-        };
-        ccBtns.forEach(function(b) {
-            b.addEventListener('click', function() {
-                ccOn = !ccOn;
-                try { localStorage.setItem('edtech-cc', ccOn ? '1' : '0'); } catch (e) { /* trình duyệt chặn */ }
-                paintCC();
-            });
-        });
-        paintCC();
-
-        var video = null, current = -1, word = -1, tries = 0, raf = 0;
-        var tick = function() {
-            var t = video.currentTime, i = -1;
-            for (var k = 0; k < cues.length; k++) { if (t >= cues[k].s && t < cues[k].e) { i = k; break; } }
-            if (i !== current) {
-                if (current >= 0 && items[current]) {
-                    items[current].classList.remove('is-now');
-                    $$('.edtech-tx__w', items[current]).forEach(function(w) { w.classList.remove('is-said', 'is-word'); });
-                }
-                current = i; word = -1;
-                cc.innerHTML = i >= 0 ? '<span class="edtech-cc__line">' + textOf(cues[i]) + '</span>' : '';
-                if (i >= 0 && items[i]) {
-                    items[i].classList.add('is-now');
-                    if (Date.now() - userScroll > 4000) {
-                        var off = items[i].getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
-                        list.scrollTo({top: off - list.clientHeight / 3, behavior: reduce ? 'auto' : 'smooth'});
-                    }
-                }
-            }
-            var c = cues[current];
-            if (c && c.w) {
-                var j = -1;
-                for (var m = 0; m < c.w.length; m++) { if (t >= c.w[m][0]) { j = m; } else { break; } }
-                if (j !== word) {
-                    word = j;
-                    [items[current], cc].forEach(function(box) {
-                        $$('.edtech-tx__w', box).forEach(function(w, n) {
-                            w.classList.toggle('is-said', n <= j);
-                            w.classList.toggle('is-word', n === j);
-                        });
-                    });
-                }
-            }
-        };
-        var loop = function() {
-            tick();
-            raf = video && !video.paused ? requestAnimationFrame(loop) : 0;
-        };
+        var video = null, current = -1, tries = 0;
         var find = function() {
             video = $('video');
             if (!video && tries++ < 60) { setTimeout(find, 500); return; }
             if (!video) { return; }
-            var host = video.parentElement;
-            if (getComputedStyle(host).position === 'static') { host.style.position = 'relative'; }
-            host.appendChild(cc);
-            var rate = document.getElementById('changerate');
-            if (rate && rate.parentElement) {
-                rate.parentElement.insertBefore(ccFloat, rate);
-            } else {
-                host.appendChild(ccFloat);
-                ccFloat.classList.add('is-loose');
-            }
-            // Cỡ chữ phụ đề theo bề rộng khung video (khung nhỏ hay toàn màn hình đều cân), không theo cửa sổ.
-            var fit = function() {
-                var w = video.getBoundingClientRect().width || host.getBoundingClientRect().width;
-                cc.style.fontSize = Math.max(11, Math.min(34, Math.round(w * 0.0162))) + 'px';
-            };
-            fit();
-            if (window.ResizeObserver) { new ResizeObserver(fit).observe(video); } else { window.addEventListener('resize', fit); }
-            document.addEventListener('fullscreenchange', function() { setTimeout(fit, 150); });
-            video.addEventListener('play', function() { if (!raf) { raf = requestAnimationFrame(loop); } });
-            video.addEventListener('timeupdate', tick);
-            video.addEventListener('seeked', tick);
-            tick();
+            video.addEventListener('timeupdate', function() {
+                var t = video.currentTime, i = -1;
+                for (var k = 0; k < cues.length; k++) { if (t >= cues[k].s && t < cues[k].e) { i = k; break; } }
+                if (i === current) { return; }
+                if (current >= 0 && items[current]) { items[current].classList.remove('is-now'); }
+                current = i;
+                if (i >= 0 && items[i]) {
+                    items[i].classList.add('is-now');
+                    if (Date.now() - userScroll > 4000) {
+                        list.scrollTo({top: items[i].offsetTop - list.clientHeight / 3, behavior: reduce ? 'auto' : 'smooth'});
+                    }
+                }
+            });
         };
         find();
         list.addEventListener('click', function(e) {
@@ -928,13 +779,13 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
         wrap.setAttribute('role', 'radiogroup');
         wrap.setAttribute('aria-label', 'Bạn đăng ký với vai trò');
         var info = {
-            'học viên': ['<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>', 'Vào học ngay sau khi xác nhận email.'],
-            'giáo viên': ['<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>', 'Gửi yêu cầu, ban quản trị duyệt rồi mới dạy được.']
+            'học viên': ['graduation-cap', 'Vào học ngay sau khi xác nhận email.'],
+            'giáo viên': ['presentation', 'Gửi yêu cầu, ban quản trị duyệt rồi mới dạy được.']
         };
         wrap.innerHTML = '<p class="edtech-roles__label">Bạn đăng ký với vai trò</p>' + opts.map(function(o) {
-            var k = o.text.toLowerCase(), d = info[k] || ['', ''];
+            var k = o.text.toLowerCase(), d = info[k] || ['sparkles', ''];
             return '<button type="button" role="radio" class="edtech-role" data-value="' + esc(o.value) + '" aria-checked="false">'
-                + '<span class="edtech-role__icon" aria-hidden="true">' + d[0] + '</span><b>' + esc(o.text) + '</b><small>' + esc(d[1]) + '</small></button>';
+                + '<span class="edtech-role__icon" aria-hidden="true"><svg class="edtech-i"><use href="#edt-i-' + d[0] + '"/></svg></span><b>' + esc(o.text) + '</b><small>' + esc(d[1]) + '</small></button>';
         }).join('');
         // Đưa lựa chọn vai trò lên đầu form đăng ký; nhóm "Thông tin đăng ký" cũ chỉ còn trường ẩn nên giấu luôn.
         var form = sel.closest('form');
@@ -972,9 +823,6 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
             var el = $('#edtech-config');
             try { CFG = el ? JSON.parse(el.textContent) : {}; } catch (e) { CFG = {}; }
             CFG.prefs = CFG.prefs || {};
-            // Nút Góp ý, hộp góp ý, cài đặt và thông báo nổi phải nằm ngoài #page-content: Moodle thấy phần tử đang
-            // được focus nằm trong #page-content mà chồng lên thanh bên phải thì đẩy thanh bên văng ra ngoài trang.
-            $$('.edtech-toasts, .edtech-fab, .edtech-panel').forEach(function(n) { document.body.appendChild(n); });
             applyPrefs();
             initPanels();
             initFeedback();
@@ -982,10 +830,7 @@ define('local_edtech/app', ['core/ajax'], function(Ajax) {
             initLogin();
             initHero();
             initReview();
-            initRate();
-            initVideoPopup();
-            initScormNext();
-            initPagePdf();
+            initQuizRate();
             initHub();
             initHeartbeat();
             initTranscript();

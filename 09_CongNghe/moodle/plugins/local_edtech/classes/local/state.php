@@ -12,7 +12,7 @@ namespace local_edtech\local;
  * Chuỗi ngày học, sao và thẻ bảo vệ.
  *
  * Luật:
- *  - Mỗi ngày học đủ 50% thời gian mục tiêu của lộ trình thì được giữ chuỗi (lộ trình Tự do: học đủ 5 phút).
+ *  - Mỗi ngày học đủ 50% thời gian mục tiêu của lộ trình thì được giữ chuỗi (lộ trình không giới hạn: chỉ cần vào học).
  *  - Ngày bỏ lỡ: dùng 1 thẻ bảo vệ nếu còn, hết thẻ thì chuỗi về 0.
  *  - Sao: +10 cho mỗi câu đúng ở lần làm đầu tiên, +10 nếu đúng hết lần đầu. Ôn tập không có sao.
  *  - Thẻ bảo vệ: 100 sao/thẻ, giữ tối đa 2 thẻ.
@@ -31,7 +31,7 @@ class state {
             return $rec;
         }
         $rec = (object) [
-            'userid' => $userid, 'path' => '', 'nextpath' => '', 'nextpathday' => 0, 'pathchanged' => 0, 'stars' => 0, 'freezes' => 0, 'freezesused' => 0,
+            'userid' => $userid, 'path' => '', 'stars' => 0, 'freezes' => 0, 'freezesused' => 0,
             'streak' => 0, 'beststreak' => 0, 'lastday' => 0, 'role' => '', 'rolestatus' => '',
             'prefs' => '', 'timecreated' => time(), 'timemodified' => time(),
         ];
@@ -121,17 +121,14 @@ class state {
         $today = util::daykey();
         $st = self::get($userid);
         $settle = self::settle($st, $today);
-        $switched = self::apply_pending_path($st, $today);
-        $changed = $settle['changed'] || $switched;
+        $changed = $settle['changed'];
 
         $day = self::get_day($userid, $today);
         if ($seconds > 0) {
             $now = time();
             // Chống cộng trùng khi mở nhiều thẻ: nhịp cách nhau dưới 25 giây thì bỏ qua.
             if ($now - (int) $day->lastbeat >= 25) {
-                // Không cộng quá thời gian thật đã trôi qua kể từ nhịp trước (chống gửi nhịp giả 60 giây mỗi 25 giây).
-                $elapsed = $day->lastbeat ? $now - (int) $day->lastbeat : 30;
-                $day->seconds += min($seconds, 60, $elapsed);
+                $day->seconds += min($seconds, 60);
                 $day->lastbeat = $now;
                 self::update_day($day);
             }
@@ -154,11 +151,6 @@ class state {
             self::update_day($day);
             $justearned = true;
             $changed = true;
-            achievements::check_streak($userid, (int) $st->beststreak);
-        }
-        // Điểm tháng cho ngày học: cộng đúng lúc vừa giữ chuỗi.
-        if ($justearned) {
-            points::award($userid, 'day', $today, points::value('day'));
         }
         if ($changed) {
             self::save($st);
@@ -186,7 +178,6 @@ class state {
             'freezesused' => (int) $st->freezesused,
             'path' => $path,
             'pathlabel' => util::path_label($path),
-            'nextpathlabel' => !empty($st->nextpath) ? util::path_label($st->nextpath) : '',
             'targetminutes' => (int) ($paths[$path]['target'] ?? 0),
             'needminutes' => (int) ceil($need / 60),
             'todayminutes' => (int) floor(($day->seconds ?? 0) / 60),
@@ -205,20 +196,17 @@ class state {
      *
      * @return bool true nếu đã cộng
      */
-    public static function award_stars(int $userid, int $amount, string $reason, int $refid, bool $xp = true): bool {
+    public static function award_stars(int $userid, int $amount, string $reason, int $refid): bool {
         global $DB;
         if ($amount <= 0 || $DB->record_exists('local_edtech_stars', ['userid' => $userid, 'reason' => $reason, 'refid' => $refid])) {
             return false;
         }
         try {
-            $id = $DB->insert_record('local_edtech_stars', (object) [
+            $DB->insert_record('local_edtech_stars', (object) [
                 'userid' => $userid, 'amount' => $amount, 'reason' => $reason, 'refid' => $refid, 'timecreated' => time(),
             ]);
         } catch (\dml_write_exception $e) {
             return false;
-        }
-        if ($xp) {
-            points::award($userid, 'star', (int) $id, $amount * points::value('star'));
         }
         $st = self::get($userid);
         $st->stars += $amount;
@@ -256,67 +244,7 @@ class state {
             'stars' => (int) $st->stars, 'freezes' => (int) $st->freezes];
     }
 
-    /** Số ngày phải chờ giữa hai lần đổi lộ trình. */
-    const PATHCOOLDOWN = 7;
-
-    /**
-     * Học viên chọn lộ trình. Lần chọn đầu: dùng ngay. Đổi lộ trình: có hiệu lực từ hôm sau (hôm nay vẫn tính mốc cũ,
-     * để không đổi sang lộ trình nhẹ hơn chỉ để cứu chuỗi), và 7 ngày mới được đổi một lần. Chọn lại lộ trình đang dùng
-     * khi đang chờ đổi thì huỷ việc đổi.
-     *
-     * @return array{status: string, until: int} status: now, tomorrow, pending (đã chờ sẵn), cancel, same, wait (until = lúc được đổi lại)
-     */
-    public static function request_path(int $userid, string $path): array {
-        $st = self::get($userid);
-        $current = (string) $st->path;
-        $pending = (string) ($st->nextpath ?? '');
-        if (!array_key_exists($path, util::paths())) {
-            return ['status' => 'same', 'until' => 0];
-        }
-        if ($current === '') {
-            $st->path = $path;
-            $st->nextpath = '';
-            $st->nextpathday = 0;
-            $st->pathchanged = 0; // Lần chọn đầu không tính vào 7 ngày chờ: chọn nhầm thì đổi được ngay (từ hôm sau).
-            self::save($st);
-            return ['status' => 'now', 'until' => 0];
-        }
-        if ($path === $current) {
-            if ($pending === '') {
-                return ['status' => 'same', 'until' => 0];
-            }
-            $st->nextpath = '';
-            $st->nextpathday = 0;
-            self::save($st);
-            return ['status' => 'cancel', 'until' => 0];
-        }
-        if ($path === $pending) {
-            return ['status' => 'pending', 'until' => 0];
-        }
-        $until = (int) $st->pathchanged + self::PATHCOOLDOWN * DAYSECS;
-        if ((int) $st->pathchanged > 0 && time() < $until) {
-            return ['status' => 'wait', 'until' => $until];
-        }
-        $st->nextpath = $path;
-        $st->nextpathday = util::dayshift(util::daykey(), 1);
-        $st->pathchanged = time();
-        self::save($st);
-        return ['status' => 'tomorrow', 'until' => 0];
-    }
-
-    /** Tới ngày áp dụng thì chuyển sang lộ trình đã đổi (gọi khi tính chuỗi và ở tác vụ chốt chuỗi 00:10). */
-    public static function apply_pending_path(\stdClass $st, int $today): bool {
-        if (empty($st->nextpath) || (int) $st->nextpathday === 0 || $today < (int) $st->nextpathday) {
-            return false;
-        }
-        $st->path = $st->nextpath;
-        $st->nextpath = '';
-        $st->nextpathday = 0;
-        \local_edtech\observer::sync_path_group((int) $st->userid, (string) $st->path, util::courseid());
-        return true;
-    }
-
-    /** Đặt lộ trình ngay (dùng cho quản trị, không qua luật đổi). */
+    /** Đặt lộ trình. */
     public static function set_path(int $userid, string $path): void {
         if (!array_key_exists($path, util::paths()) && $path !== '') {
             return;
