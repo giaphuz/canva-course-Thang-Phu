@@ -118,5 +118,13 @@
   "minutes": 5.0,
   "type": "Slide (hướng dẫn)",
   "heading": "Bài V4. Video hướng dẫn thử thách (5 phút)"
+ },
+ {
+  "code": "V0",
+  "module": "V",
+  "name": "Hướng dẫn sử dụng khoá học: bố cục, video, sao và XP, ôn tập, xếp hạng",
+  "minutes": 6.5,
+  "type": "Video hướng dẫn (quay màn hình khoá học)",
+  "heading": "Bài V0. Hướng dẫn sử dụng khoá học (7 phút)"
  }
 ]

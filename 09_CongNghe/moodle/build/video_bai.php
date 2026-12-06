@@ -26,6 +26,17 @@ $VIDEOS = [
             'D17' => 'Lỗi thường gặp', 'D18' => 'Tự kiểm tra', 'D19' => 'Tổng kết',
         ],
     ],
+    // Video mục ② Hướng dẫn sử dụng khoá học (tạo hoạt động bằng video_huongdan_tao.php, rồi chạy script này với 'hd').
+    'hd' => [
+        'idnumber' => 'edtech_iv_hd', 'base' => '04_VideoHoanChinh/MV/V0_HuongDanSuDungKhoaHoc_v1',
+        'chapters' => [
+            'D00' => 'Giới thiệu', 'D02' => 'Bố cục màn hình', 'D03' => 'Tiếp tục học', 'D04' => 'Video tương tác',
+            'D05' => 'Phụ đề và lời thoại', 'D06' => 'Bài đọc PDF và phòng lab', 'D07' => 'Sao và XP', 'D08' => 'Cấp độ',
+            'D09' => 'Ôn tập nhanh', 'D10' => 'Chuỗi ngày học và đổi lộ trình', 'D11' => 'Bảng xếp hạng',
+            'D12' => 'Huy hiệu và chứng nhận', 'D13' => 'Giao diện và cài đặt', 'D14' => 'Trang cá nhân', 'D15' => 'Cần giúp',
+            'D16' => 'Tổng kết',
+        ],
+    ],
     '02' => [
         'idnumber' => 'edtech_iv_02', 'base' => '04_VideoHoanChinh/M00/B0.2_BonNguyenTacNhin_v1',
         'chapters' => [

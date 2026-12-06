@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Slide video mục ②</title>
+<!-- Khung hình giống 2 video bài 0.1 và 0.2: thanh tiêu đề gradient, thẻ nền xanh nhạt, chân trang có logo EDTECH BK.
+     Nhận dữ liệu từ #<JSON> (xem video_muc2.json). video_muc2.js chụp từng trang ra PNG 1920x1080. -->
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family: "BVP"; src: url("../../06_TaiNguyenChung/ThuongHieu/Font/BeVietnamPro/BeVietnamPro-ExtraBold.ttf"); font-weight: 800; }
+:root { --navy: #0b2060; --ink: #12286b; --crimson: #d50d38; --card: #f5f8ff; --line: #e1e9f8; }
+* { box-sizing: border-box; }
+html, body { width: 1920px; height: 1080px; margin: 0; overflow: hidden; background: #fff; color: var(--navy); font-family: Mulish, BVP, "Be Vietnam Pro", sans-serif; }
+#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+svg.waves { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; }
+
+/* Logo */
+.logo { position: absolute; display: flex; align-items: center; gap: 16px; }
+.logo img { height: 96px; }
+.logo b { display: block; font: 800 27px/1.05 Mulish, sans-serif; color: #2a56c6; letter-spacing: .5px; }
+.logo small { display: block; font: 800 22px/1.2 Mulish, sans-serif; color: #2a56c6; }
+.logo--small img { height: 64px; }
+.logo--small b { font-size: 19px; }
+.logo--small small { font-size: 15px; }
+
+/* Thanh tiêu đề (slide nội dung) */
+.hdr { position: absolute; left: 0; top: 0; width: 1920px; height: 102px; background: linear-gradient(90deg, #ff1744 0%, #b0286f 22%, #7b3fa0 45%, #4054c7 66%, #1e90e8 82%, #14c8ff 100%); }
+.hdr h1 { margin: 0; padding: 0 0 0 46px; font: 900 76px/102px Mulish, BVP, sans-serif; color: #fff; letter-spacing: .5px; text-transform: uppercase; white-space: nowrap; }
+.hline { position: absolute; left: 0; top: 124px; width: 1920px; height: 6px; background: linear-gradient(90deg, #ff1744, #7b3fa0 50%, #14c8ff); }
+.sub { position: absolute; left: 100px; top: 146px; margin: 0; font: 800 44px/1.2 Mulish, sans-serif; color: var(--navy); }
+.card { position: absolute; left: 96px; top: 214px; width: 1728px; height: 728px; border-radius: 34px; background: var(--card); border: 2px solid var(--line); overflow: hidden; }
+.foot { position: absolute; left: 260px; right: 0; top: 1015px; height: 3px; background: linear-gradient(90deg, #ff1744, #7b3fa0 50%, #14c8ff); }
+
+/* Ảnh chụp màn hình trong thẻ */
+.stage { position: absolute; left: 22px; top: 22px; width: 1682px; height: 684px; overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 8px 28px rgba(20, 40, 110, .14); }
+.stage .pic { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.stage .pic img { display: block; }
+.hl { position: absolute; border: 6px solid var(--crimson); border-radius: 18px; box-shadow: 0 0 0 5px rgba(213, 13, 56, .20), 0 10px 26px rgba(213, 13, 56, .28); }
+.hl.spot { box-shadow: 0 0 0 4000px rgba(11, 32, 96, .40), 0 0 0 5px rgba(255, 255, 255, .9); border-color: #fff; }
+.pill { position: absolute; display: flex; align-items: center; gap: 12px; padding: 8px 22px 8px 8px; border-radius: 999px; background: var(--navy); color: #fff; font: 800 34px/1.1 Mulish, sans-serif; white-space: nowrap; box-shadow: 0 10px 24px rgba(11, 32, 96, .35); }
+.pill i { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #ff1744, #7b3fa0 55%, #14c8ff); font: 900 28px/1 Mulish, sans-serif; font-style: normal; }
+.pill.nonum { padding-left: 24px; }
+
+/* Bảng */
+table.t { border-collapse: separate; border-spacing: 0 12px; width: 100%; font-size: 36px; }
+table.t th { text-align: left; padding: 0 24px 6px; font: 800 30px/1.2 Mulish, sans-serif; color: #5a6bb0; text-transform: uppercase; letter-spacing: .6px; }
+table.t td { background: #fff; padding: 20px 24px; font-weight: 700; line-height: 1.25; }
+table.t td:first-child { border-radius: 18px 0 0 18px; }
+table.t td:last-child { border-radius: 0 18px 18px 0; }
+table.t td.n { font: 900 40px/1.1 Mulish, sans-serif; color: #0a3fb3; white-space: nowrap; }
+table.t td.n.zero { color: #9aa6c9; }
+table.t td small { display: block; margin-top: 4px; font-size: 26px; font-weight: 600; color: #5a6bb0; }
+.tag { display: inline-block; padding: 6px 20px; border-radius: 12px; font: 900 34px/1.1 Mulish, sans-serif; color: #fff; }
+.tag.again { background: #e0314b; } .tag.hard { background: #f08a00; } .tag.good { background: #2e9f2e; } .tag.easy { background: #0a8fcf; }
+
+/* Hai loại điểm */
+.duo { position: absolute; inset: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-content: center; }
+.duo > div { background: #fff; border-radius: 28px; padding: 44px 48px 48px; box-shadow: 0 6px 22px rgba(20, 40, 110, .09); }
+.duo h2 { display: flex; align-items: center; gap: 22px; margin: 0 0 18px; font: 900 56px/1.1 Mulish, sans-serif; }
+.duo h2 img { width: 92px; height: 92px; object-fit: contain; }
+.duo .xpb { display: grid; place-items: center; width: 92px; height: 92px; border-radius: 26px; background: linear-gradient(135deg, #ff1744, #7b3fa0 55%, #14c8ff); color: #fff; font: 900 44px/1 Mulish, sans-serif; }
+.duo p { margin: 0 0 16px; font: 700 42px/1.3 Mulish, sans-serif; color: #26397d; }
+.duo .big { margin-top: 30px; padding: 22px 28px; border-radius: 18px; background: #eef3ff; font: 900 42px/1.25 Mulish, sans-serif; color: #0a3fb3; }
+
+/* Cấp độ */
+.steps { position: absolute; left: 40px; right: 40px; bottom: 36px; top: 40px; display: flex; align-items: flex-end; gap: 16px; }
+.steps div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border-radius: 22px 22px 0 0; padding: 20px 8px 18px; color: #fff; text-align: center; background: linear-gradient(180deg, #14c8ff, #4054c7 55%, #7b3fa0); }
+.steps div b { font: 900 34px/1.15 Mulish, sans-serif; }
+.steps div span { margin-top: 8px; font: 800 30px/1 Mulish, sans-serif; opacity: .92; }
+.steps div.now { box-shadow: 0 0 0 8px var(--crimson); }
+.steps div.top { background: linear-gradient(180deg, #ff6b35, #ff1744 60%, #b0286f); }
+
+/* Thẻ ảnh minh hoạ ngang */
+.row2 { position: absolute; inset: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.row2 > div { position: relative; background: #fff; border-radius: 28px; padding: 28px 36px; box-shadow: 0 6px 22px rgba(20, 40, 110, .09); overflow: hidden; }
+.row2 h2 { margin: 0 0 12px; font: 900 46px/1.15 Mulish, sans-serif; }
+.row2 p { margin: 0 0 12px; font: 700 33px/1.3 Mulish, sans-serif; color: #26397d; }
+.row2 img.fit { display: block; max-width: 100%; max-height: 520px; margin: 14px auto 0; border-radius: 12px; box-shadow: 0 6px 18px rgba(20, 40, 110, .18); }
+.icons { display: flex; gap: 22px; margin: 18px 0 8px; }
+.icons figure { margin: 0; text-align: center; width: 190px; font: 700 26px/1.2 Mulish, sans-serif; }
+.icons img { width: 130px; height: 130px; object-fit: contain; }
+
+/* Tiêu đề, mục lục, tổng kết */
+.t-small { position: absolute; margin: 0; font: 600 56px/1.2 Mulish, sans-serif; }
+.t-big { position: absolute; margin: 0; font: 900 104px/1.1 Mulish, sans-serif; color: var(--navy); letter-spacing: 1px; white-space: nowrap; }
+.t-red { position: absolute; margin: 0; font: 800 54px/1.1 Mulish, sans-serif; color: var(--crimson); letter-spacing: .5px; white-space: nowrap; }
+.lab { position: absolute; left: 90px; margin: 0; font: 800 50px/1.1 Mulish, sans-serif; color: #4b5bd6; }
+.lab2 { position: absolute; left: 90px; margin: 0; font: 700 27px/1.1 Mulish, sans-serif; color: var(--navy); letter-spacing: .5px; }
+.side { position: absolute; left: 0; top: 0; width: 696px; height: 1080px; background: linear-gradient(90deg, #ff1744 0%, #a3306f 28%, #5a45b8 62%, #1e90e8 86%, #14c8ff 100%); overflow: hidden; }
+.side h2 { position: absolute; left: 0; right: 0; top: 462px; margin: 0; text-align: center; font: 900 66px/1 Mulish, sans-serif; color: #fff; letter-spacing: 1px; }
+.side .soc { position: absolute; left: 60px; bottom: 54px; display: flex; gap: 64px; font: 700 29px/1 Mulish, sans-serif; color: #fff; }
+.side .soc i { display: inline-block; width: 40px; height: 40px; margin-right: 12px; vertical-align: middle; border-radius: 50%; background: #fff; }
+.h2 { position: absolute; left: 820px; right: 0; margin: 0; display: flex; align-items: center; gap: 28px; font: 800 52px/1 Mulish, sans-serif; color: var(--navy); }
+.h2::after { content: ""; flex: 1; height: 3px; background: #1f3f87; }
+.agenda { position: absolute; left: 820px; margin: 0; padding: 0; list-style: none; font: 800 42px/1.45 Mulish, sans-serif; color: var(--navy); }
+.nums { position: absolute; left: 820px; margin: 0; padding: 0; list-style: none; font: 600 38px/1.3 Mulish, sans-serif; }
+.nums li { display: flex; align-items: center; gap: 28px; margin-bottom: 24px; }
+.nums i { display: grid; place-items: center; flex: none; width: 66px; height: 66px; border-radius: 16px; background: linear-gradient(135deg, #ff1744, #7b3fa0 55%, #14c8ff); color: #fff; font: 900 36px/1 Mulish, sans-serif; font-style: normal; }
+.sum { position: absolute; left: 100px; top: 230px; width: 1100px; margin: 0; padding: 0; list-style: none; }
+.sum li { display: flex; align-items: center; gap: 30px; margin-bottom: 30px; padding: 20px 30px; border-radius: 22px; background: #fff; box-shadow: 0 6px 20px rgba(20, 40, 110, .09); font: 800 42px/1.25 Mulish, sans-serif; color: var(--navy); }
+.sum i { display: grid; place-items: center; flex: none; width: 76px; height: 76px; border-radius: 18px; background: linear-gradient(135deg, #ff1744, #7b3fa0 55%, #14c8ff); color: #fff; font: 900 42px/1 Mulish, sans-serif; font-style: normal; }
+.frog { position: absolute; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const d = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+const root = document.getElementById('root');
+const el = (html) => { const t = document.createElement('div'); t.innerHTML = html.trim(); return t.firstElementChild; };
+const css = (e, o) => Object.assign(e.style, o);
+const ASSET = '../../06_TaiNguyenChung/', PIX = '../moodle/plugins/local_edtech/pix/';
+
+// Đường sóng trang trí (giống nền slide tiêu đề của hai video trước)
+function waves(kind) {
+  const defs = '<defs><linearGradient id="gw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d81b60"/><stop offset=".5" stop-color="#5a45b8"/><stop offset="1" stop-color="#14c8ff"/></linearGradient>'
+    + '<linearGradient id="gw2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7b3fa0"/><stop offset=".55" stop-color="#3f6fe0"/><stop offset="1" stop-color="#14c8ff"/></linearGradient></defs>';
+  let p = '';
+  if (kind === 'title' || kind === 'end') {
+    for (let i = 0; i < 26; i++) { // góc trên phải
+      const o = i * 7;
+      p += `<path d="M ${930 + o * .4} -10 C ${1180 + o} 40, ${1560 + o * .6} 110, ${1930} ${150 + o * 1.5}" fill="none" stroke="url(#gw)" stroke-width="1.6" opacity=".75"/>`;
+    }
+    for (let i = 0; i < 30; i++) { // góc dưới phải (lưới)
+      const o = i * 9;
+      p += `<path d="M 1040 ${1090 - o * .15} C 1300 ${960 - o}, 1600 ${1010 - o * 1.3}, 1930 ${650 - o * .35}" fill="none" stroke="url(#gw2)" stroke-width="1.6" opacity=".8"/>`;
+      p += `<path d="M 1120 ${1090} C 1400 ${1000 - o * .5}, 1620 ${900 - o}, 1930 ${760 + o * .6}" fill="none" stroke="url(#gw)" stroke-width="1.4" opacity=".55"/>`;
+    }
+    for (let i = 0; i < 9; i++) p += `<path d="M 0 ${1030 + i * 6} C 300 ${990 + i * 5}, 640 ${1060 - i * 3}, 900 ${1080}" fill="none" stroke="url(#gw)" stroke-width="1.4" opacity=".6"/>`;
+  } else {
+    for (let i = 0; i < 40; i++) { // nền panel trái mờ
+      p += `<path d="M ${-40 + i * 6} 0 C ${200 + i * 7} 300, ${520 - i * 5} 600, ${300 + i * 9} 1090" fill="none" stroke="#fff" stroke-width="1.3" opacity=".30"/>`;
+    }
+  }
+  return `<svg class="waves" viewBox="0 0 1920 1080" preserveAspectRatio="none">${defs}${p}</svg>`;
+}
+const logo = (small, left, top) => { const e = el(`<div class="logo${small ? ' logo--small' : ''}"><img src="${ASSET}ThuongHieu/Logo/edtech-mark.png" alt=""><div><b>EDTECH BK</b><small>HUST EDTECH</small></div></div>`); css(e, { left: left + 'px', top: top + 'px' }); return e; };
+const frame = (title, sub) => {
+  root.appendChild(el(`<div class="hdr"><h1>${title}</h1></div>`));
+  root.appendChild(el('<div class="hline"></div>'));
+  if (sub) root.appendChild(el(`<p class="sub">${sub}</p>`));
+  root.appendChild(el('<div class="foot"></div>'));
+  root.appendChild(logo(true, 44, 972));
+  const c = el('<div class="card"></div>'); root.appendChild(c); return c;
+};
+
+function slideTitle(isEnd) {
+  root.insertAdjacentHTML('beforeend', waves(isEnd ? 'end' : 'title'));
+  root.appendChild(logo(false, 62, 60));
+  const mod = el(`<p class="t-small">${d.module}</p>`); css(mod, { left: '90px', top: '300px' }); root.appendChild(mod);
+  const big = el(`<p class="t-big">${d.title}</p>`); css(big, { left: '90px', top: '420px', fontSize: (d.size || 104) + 'px' }); root.appendChild(big);
+  const red = el(`<p class="t-red">${d.subtitle}</p>`); css(red, { left: '90px', top: (d.subtop || 560) + 'px' }); root.appendChild(red);
+  root.appendChild(el(`<p class="lab" style="top:858px">EdTech Design Lab: Thiết Kế Với Canva</p>`));
+  root.appendChild(el(`<p class="lab2" style="top:930px">TRANSFORMING THE WAY WE LEARN</p>`));
+}
+
+function slideObjectives() {
+  root.appendChild(el(`<div class="side">${waves('side').replace('class="waves"', 'class="waves" style="left:0"')}<h2>EDTECH BK</h2><div class="soc"><span><i></i>edtech.hust</span><span><i></i>edtechbk</span></div></div>`));
+  root.appendChild(el(`<p class="h2" style="top:62px">NỘI DUNG BÀI HỌC</p>`));
+  root.appendChild(el(`<ul class="agenda" style="top:150px">${d.agenda.map((t, i) => `<li>${['I', 'II', 'III', 'IV', 'V', 'VI'][i]}. ${t}</li>`).join('')}</ul>`));
+  root.appendChild(el(`<p class="h2" style="top:600px">SAU KHI XEM, BẠN CÓ THỂ</p>`));
+  root.appendChild(el(`<ol class="nums" style="top:690px">${d.goals.map((t, i) => `<li><i>${i + 1}.</i><span>${t}</span></li>`).join('')}</ol>`));
+}
+
+function slideShot() {
+  const c = frame(d.title, d.sub);
+  const st = el('<div class="stage"></div>'); c.appendChild(st);
+  const W = 1682, H = 684;
+  const [cx, cy, cw, ch] = d.crop || [0, 0, 1920, 1080];
+  const k = Math.min(W / cw, H / ch);
+  const ox = (W - cw * k) / 2, oy = (H - ch * k) / 2;
+  const pic = el(`<div class="pic"><img src="${d.img}" width="1920" height="1080" alt=""></div>`);
+  css(pic, { transform: `translate(${ox - cx * k}px, ${oy - cy * k}px) scale(${k})` });
+  // vùng chỉ hiện đúng khung cắt
+  const clip = el('<div style="position:absolute;overflow:hidden"></div>');
+  css(clip, { left: ox + 'px', top: oy + 'px', width: cw * k + 'px', height: ch * k + 'px' });
+  css(pic, { transform: `translate(${-cx * k}px, ${-cy * k}px) scale(${k})` });
+  clip.appendChild(pic); st.appendChild(clip);
+  (d.hl || []).forEach(h => {
+    const [x, y, w, hh] = h.rect, pad = h.pad == null ? 8 : h.pad;
+    const e = el(`<div class="hl${h.spot ? ' spot' : ''}"></div>`);
+    css(e, { left: ox + (x - cx) * k - pad + 'px', top: oy + (y - cy) * k - pad + 'px', width: w * k + pad * 2 + 'px', height: hh * k + pad * 2 + 'px' });
+    st.appendChild(e);
+  });
+  (d.hl || []).forEach(h => {
+    if (!h.text) return;
+    const [x, y, w, hh] = h.rect;
+    const e = el(`<div class="pill${h.n ? '' : ' nonum'}">${h.n ? `<i>${h.n}</i>` : ''}${h.text}</div>`);
+    st.appendChild(e);
+    const bw = e.offsetWidth, bh = e.offsetHeight, pos = h.pos || 'below';
+    let lx = ox + (x - cx) * k, ly = oy + (y - cy) * k;
+    const rw = w * k, rh = hh * k;
+    if (pos === 'below') { lx += 0; ly += rh + 22; }
+    else if (pos === 'above') { ly -= bh + 22; }
+    else if (pos === 'right') { lx += rw + 26; ly += rh / 2 - bh / 2; }
+    else if (pos === 'left') { lx -= bw + 26; ly += rh / 2 - bh / 2; }
+    else if (pos === 'inside') { lx += 14; ly += 14; }
+    lx = Math.max(10, Math.min(W - bw - 10, lx + (h.dx || 0))); ly = Math.max(10, Math.min(H - bh - 10, ly + (h.dy || 0)));
+    css(e, { left: lx + 'px', top: ly + 'px' });
+  });
+}
+
+function slideTable() {
+  const c = frame(d.title, d.sub);
+  const rows = d.rows.map(r => `<tr>${r.map((v, i) => `<td class="${i > 0 && /^[+\-0]/.test(String(v)) ? 'n' + (String(v) === '0' ? ' zero' : '') : ''}">${v}</td>`).join('')}</tr>`).join('');
+  const t = el(`<div style="position:absolute;left:40px;right:40px;top:${d.top || 24}px"><table class="t"><thead><tr>${d.cols.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`);
+  c.appendChild(t);
+  if (d.note) c.appendChild(el(`<p style="position:absolute;left:46px;right:46px;bottom:22px;margin:0;font:700 31px/1.3 Mulish,sans-serif;color:#26397d">${d.note}</p>`));
+}
+
+function slideDuo() {
+  const c = frame(d.title, d.sub);
+  c.appendChild(el(`<div class="duo">${d.items.map(it => `<div><h2>${it.xp ? '<span class="xpb">XP</span>' : `<img src="${PIX}i3d/${it.icon}.webp" alt="">`}${it.name}</h2>${it.lines.map(l => `<p>${l}</p>`).join('')}<div class="big">${it.big}</div></div>`).join('')}</div>`));
+}
+
+function slideLevels() {
+  const c = frame(d.title, d.sub);
+  const hs = [190, 250, 320, 390, 460, 530, 610];
+  c.appendChild(el(`<div class="steps">${d.levels.map((l, i) => `<div class="${i === 6 ? 'top' : ''}${d.now === i ? ' now' : ''}" style="height:${hs[i]}px"><b>${l[0]}</b><span>${l[1]} XP</span></div>`).join('')}</div>`));
+}
+
+function slideRow2() {
+  const c = frame(d.title, d.sub);
+  c.appendChild(el(`<div class="row2">${d.items.map(it => `<div><h2>${it.name}</h2>${(it.lines || []).map(l => `<p>${l}</p>`).join('')}${it.icons ? `<div class="icons">${it.icons.map(f => `<figure><img src="${f[0]}" alt="">${f[1]}</figure>`).join('')}</div>` : ''}${it.img ? `<img class="fit" src="${it.img}" alt="" style="max-height:${it.imgh || 520}px">` : ''}</div>`).join('')}</div>`));
+}
+
+function slideSummary() {
+  const c = frame(d.title, d.sub);
+  root.removeChild(c);
+  root.appendChild(el(`<ul class="sum">${d.items.map((t, i) => `<li><i>${i + 1}</i><span>${t}</span></li>`).join('')}</ul>`));
+  const f = el(`<img class="frog" src="${PIX}frog/${d.frog || 'cheer'}.webp" alt="">`); css(f, { left: '1290px', top: '300px', width: '480px' }); root.appendChild(f);
+}
+
+({ title: () => slideTitle(false), end: () => slideTitle(true), objectives: slideObjectives, shot: slideShot, table: slideTable, duo: slideDuo, levels: slideLevels, row2: slideRow2, summary: slideSummary })[d.type]();
+document.fonts.ready.then(() => setTimeout(() => { window.__ready = true; }, 350));
+</script>
+</body>
+</html>

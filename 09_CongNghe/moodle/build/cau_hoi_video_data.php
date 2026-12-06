@@ -25,6 +25,27 @@ return [
             ['Chỉ PDF mới giữ được màu', false, 'PNG cũng giữ màu; PDF giữ chữ ở dạng văn bản.'],
             ['Canva tự lưu thiết kế dưới dạng PDF', false, 'Canva tự lưu thiết kế, còn PDF là để giữ chữ dạng văn bản khi nộp.']]],
     ],
+    // Video mục ② Hướng dẫn sử dụng khoá học (04_VideoHoanChinh/MV/V0_...): câu hiện ngay sau phần vừa dạy ('at' = cảnh kế tiếp).
+    'hd' => [
+        ['t' => 0, 'at' => 'D08', 'name' => '② · Sao và XP',
+            'q' => 'Khi bạn trả lời sai một câu hỏi, bạn nhận được gì?', 'a' => [
+            ['Không nhận sao và không nhận XP', true, 'Đúng! Chỉ trả lời đúng ngay lần đầu mới có sao và XP.'],
+            ['Nhận một nửa số sao', false, 'Không có điểm một nửa: trả lời sai thì không nhận gì.'],
+            ['Nhận XP nhưng không có sao', false, 'Sai thì cả sao lẫn XP đều không có.'],
+            ['Bị trừ XP', false, 'XP không bao giờ bị trừ, kể cả khi bạn tiêu sao.']]],
+        ['t' => 0, 'at' => 'D10', 'name' => '② · Ôn tập nhanh',
+            'q' => 'Ở Ôn tập nhanh, bạn chọn mức Được ở lần ôn đầu thì câu đó quay lại sau bao lâu?', 'a' => [
+            ['3 ngày', true, 'Chính xác! Chọn Được lần đầu, câu quay lại sau 3 ngày.'],
+            ['10 phút', false, '10 phút là khi bạn chọn Lại.'],
+            ['1 ngày', false, '1 ngày là khi bạn chọn Khó.'],
+            ['5 ngày', false, '5 ngày là khi bạn chọn Dễ.']]],
+        ['t' => 0, 'at' => 'D11', 'name' => '② · Đổi lộ trình',
+            'q' => 'Bạn đổi lộ trình học thì lộ trình mới có hiệu lực khi nào?', 'a' => [
+            ['Từ ngày hôm sau', true, 'Đúng! Và mỗi 7 ngày đổi được một lần.'],
+            ['Ngay lập tức', false, 'Lộ trình mới chỉ có hiệu lực từ ngày hôm sau.'],
+            ['Sau đúng 7 ngày', false, '7 ngày là khoảng cách giữa hai lần đổi, không phải thời gian chờ.'],
+            ['Từ đầu tháng sau', false, 'Không cần chờ đến đầu tháng: chỉ từ ngày hôm sau.']]],
+    ],
     // Bài 0.2 (video thật, bài soạn M00_BaiSoan_0.2): câu hiện ngay sau phần vừa dạy.
     '02' => [
         ['t' => 10.5, 'at' => 'D05', 'name' => '0.2 · Cỡ tiêu đề',
