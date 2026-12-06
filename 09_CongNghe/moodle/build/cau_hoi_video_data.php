@@ -4,11 +4,6 @@
 // Mỗi câu: t = giây xuất hiện trong video, name, q = câu hỏi, a = [đáp án, đúng?, nhận xét].
 
 return [
-    'v1' => [
-        ['t' => 22.5, 'name' => 'V1 · Thử thách cuối khoá', 'q' => 'Thử thách cuối khoá của khoá học là gì?', 'a' => [
-            ['Một infographic chủ đề tự chọn, đạt từ 70 điểm nhận chứng nhận', true, 'Chính xác!'],
-            ['Một bài thi trắc nghiệm 50 câu', false, ''], ['Một video giới thiệu bản thân', false, ''], ['Không có thử thách cuối khoá', false, '']]],
-    ],
     // Bài 0.1 (video thật, bài soạn M00_BaiSoan_0.1): câu hiện ngay khi cảnh vừa dạy kết thúc ('at' = cảnh kế tiếp,
     // t do build/video_bai.php tính từ mốc cảnh và ghi lại vào đây).
     '01' => [
