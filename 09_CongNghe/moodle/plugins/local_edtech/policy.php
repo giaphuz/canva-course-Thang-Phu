@@ -21,6 +21,7 @@ require_once(__DIR__ . '/../../config.php');
 
 $contact = s((string) ($CFG->supportemail ?? ''));
 $home = (new moodle_url('/local/edtech/index.php', ['view' => 1]))->out(false);
+$ver = (int) get_config('local_edtech', 'version');
 $updated = '05/12/2026';
 
 header('Content-Type: text/html; charset=utf-8');
@@ -36,10 +37,8 @@ header('Content-Type: text/html; charset=utf-8');
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="landing/edtech-tokens.css?v=<?php echo $ver; ?>">
 <style>
-  /* Cùng bảng màu với landing (landing/assets/landing2.css). */
-  :root { --font-sans: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; --text: #14173f; --text-muted: #5d6590;
-    --border: #dfe6fa; --surface: #fff; --bg: #fbfdff; --primary: #00c0f0; --brand-text: #3a55bd; }
   body { margin: 0; font-family: var(--font-sans); font-size: 17px; line-height: 1.7; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
   .top { position: sticky; top: 0; z-index: 2; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
   .top__in { max-width: 760px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -49,14 +48,14 @@ header('Content-Type: text/html; charset=utf-8');
   h1 { font-size: clamp(30px, 5vw, 40px); line-height: 1.15; letter-spacing: -0.01em; margin: 0 0 10px; font-weight: 900; }
   .meta { color: var(--text-muted); font-size: 15px; margin: 0 0 28px; }
   nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 36px; }
-  nav.toc a { padding: 8px 14px; border: 2px solid var(--border); border-bottom-width: 4px; border-radius: 14px; color: var(--text); text-decoration: none; font-weight: 800; font-size: 15px; }
+  nav.toc a { padding: 8px 14px; border: 2px solid var(--border-strong); border-radius: 12px; box-shadow: 0 3px 0 var(--border-strong); color: var(--accent-text); text-decoration: none; font-weight: 800; font-size: 14px; letter-spacing: .03em; text-transform: uppercase; }
   nav.toc a:hover { border-color: var(--primary); }
   section { scroll-margin-top: 80px; padding-top: 8px; }
   h2 { font-size: 26px; letter-spacing: -0.01em; margin: 32px 0 6px; font-weight: 900; }
   h3 { font-size: 18px; margin: 24px 0 4px; font-weight: 700; }
   p, li { margin: 0 0 10px; }
   ul { padding-left: 22px; margin: 0 0 12px; }
-  .card { background: var(--surface); border: 2px solid var(--border); border-radius: 18px; padding: 18px 22px; margin: 16px 0; }
+  .card { background: var(--surface); border: 2px solid var(--border); border-radius: 16px; padding: 18px 22px; margin: 16px 0; }
   a { color: var(--brand-text); }
   hr { border: 0; border-top: 1px solid var(--border); margin: 48px 0 8px; }
 </style>
@@ -68,7 +67,8 @@ header('Content-Type: text/html; charset=utf-8');
 </div></header>
 <main>
   <h1>Chính sách quyền riêng tư và Điều khoản sử dụng</h1>
-  <p class="meta">Khoá học Canva miễn phí của CLB EdTech Bách Khoa · Cập nhật <?php echo $updated; ?></p>
+  <p class="meta">Sản phẩm kết thúc học phần môn E-learning, không phải khoá học chính thức của CLB EdTech Bách Khoa · Cập nhật <?php echo $updated; ?></p>
+  <p class="meta"><b>Lưu ý:</b> logo CLB được dùng khi đã xin phép. Toàn bộ thông tin trên trang (tài khoản, bài làm, điểm) sẽ bị xoá khi kết thúc học phần.</p>
   <nav class="toc" aria-label="Mục lục">
     <a href="#quyen-rieng-tu">Quyền riêng tư</a>
     <a href="#dieu-khoan">Điều khoản sử dụng</a>

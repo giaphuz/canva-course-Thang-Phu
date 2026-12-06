@@ -14,7 +14,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use local_edtech\local\assistant;
 use local_edtech\local\leaderboard;
 use local_edtech\local\srs;
 use local_edtech\local\state;
@@ -42,9 +41,8 @@ $PAGE->set_heading('Trang cá nhân và thành tích');
 
 $st = state::get($userid);
 $sum = state::summary($st);
-$rank = $st->path ? leaderboard::rank_of($userid, $st->path, $courseid) : 0;
-// Cùng cách tính với trang Tổng quan (số hoạt động đã xong / số hoạt động có theo dõi), để hai trang không lệch nhau.
-$progress = assistant::hero($course, $user)['percent'];
+$rank = leaderboard::rank_of($userid, $courseid);
+$progress = \core_completion\progress::get_course_progress_percentage($course, $userid);
 
 // Huy hiệu của khoá: đã nhận có màu, chưa nhận để xám.
 $issued = $DB->get_records_sql_menu('SELECT badgeid, dateissued FROM {badge_issued} WHERE userid = ?', [$userid]);
@@ -52,7 +50,7 @@ $badges = [];
 foreach ($DB->get_records_select('badge', 'courseid = ? AND status IN (1, 3)', [$courseid], 'name ASC') as $b) {
     $badges[] = [
         'name' => format_string($b->name),
-        'image' => moodle_url::make_pluginfile_url($coursecontext->id, 'badges', 'badgeimage', $b->id, '/', 'f1', false)->out(false),
+        'image' => moodle_url::make_pluginfile_url($coursecontext->id, 'badges', 'badgeimage', $b->id, '/', 'f1', false)->out(false) . '?v=2',
         'earned' => isset($issued[$b->id]),
         'date' => isset($issued[$b->id]) ? userdate($issued[$b->id], get_string('strftimedatefullshort', 'langconfig')) : 'Chưa nhận',
     ];
@@ -75,14 +73,8 @@ if ($DB->get_manager()->table_exists('customcert_issues')) {
     }
 }
 
-// Cấp độ (Level Up XP) nếu có.
-$level = null;
-if ($DB->get_manager()->table_exists('block_xp')) {
-    $xp = $DB->get_record('block_xp', ['courseid' => $courseid, 'userid' => $userid]);
-    if ($xp) {
-        $level = ['lvl' => (int) $xp->lvl, 'xp' => (int) $xp->xp];
-    }
-}
+// Cấp độ theo tổng điểm tích luỹ.
+$level = \local_edtech\local\points::level($userid);
 
 $data = [
     'avatar' => $OUTPUT->user_picture($user, ['size' => 192, 'link' => false]),
@@ -91,14 +83,15 @@ $data = [
     'since' => userdate($user->timecreated, get_string('strftimedatefullshort', 'langconfig')),
     'pathlabel' => $sum['pathlabel'],
     'frog' => util::frog_url($sum['streak'] >= 3 ? 'cheer' : 'wave'),
-    'editurl' => (new moodle_url('/local/edtech/edituser.php', ['id' => $userid]))->out(false),
+    'editurl' => (new moodle_url('/user/edit.php', ['id' => $userid]))->out(false),
     'isme' => $userid == $USER->id,
+    'pathurl' => \local_edtech\local\hub::path_choice_url($courseid),
+    'haspath' => !empty($st->path),
     'summary' => $sum,
     'progress' => $progress === null ? 0 : (int) round($progress),
     'rank' => $rank,
     'hasrank' => $rank > 0,
     'totalminutes' => state::total_minutes($userid),
-    'reviewurl' => (new moodle_url('/local/edtech/review.php'))->out(false),
     'cards' => srs::total($userid),
     'due' => srs::due_count($userid),
     'calendar' => state::calendar($userid, 12),
@@ -110,8 +103,11 @@ $data = [
     'level' => $level,
     'haslevel' => $level !== null,
     'courseurl' => (new moodle_url('/course/view.php', ['id' => $courseid]))->out(false),
-    'logouturl' => (new moodle_url('/login/logout.php', ['sesskey' => sesskey()]))->out(false),
     'boardurl' => (new moodle_url('/local/edtech/leaderboard.php'))->out(false),
+    // Nút "Xoá tài khoản của tôi": chỉ chủ tài khoản thấy, không hiện với quản trị viên.
+    'candelete' => $userid == $USER->id && !is_siteadmin(),
+    'deleteurl' => (new moodle_url('/local/edtech/deleteaccount.php'))->out(false),
+    'deletedays' => \local_edtech\task\approve_delete_requests::delay_days(),
 ];
 
 echo $OUTPUT->header();

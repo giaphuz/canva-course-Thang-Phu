@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài tự kiểm tra đầu vào: bạn đang ở mức nào?</title>
+<link rel="stylesheet" href="style.css"><script src="scorm12.js"></script><script src="designs.js"></script>
+<style>
+.hot{position:relative;display:inline-block}
+.zone{fill:transparent;cursor:crosshair}
+.found{fill:rgba(18,183,106,.18);stroke:#12b76a;stroke-width:3}
+.miss{position:absolute;width:26px;height:26px;border-radius:50%;border:3px solid #f04438;transform:translate(-50%,-50%);pointer-events:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.pair button{border:3px solid #dfe6ec;border-radius:14px;background:#fff;padding:10px;cursor:pointer}
+.pair button:hover{border-color:#2a6f97}
+.pair button.ok{border-color:#12b76a}.pair button.no{border-color:#f04438}
+.bar{height:10px;border-radius:9px;background:#e1e8ef;overflow:hidden}.bar div{height:100%;background:#2a9d8f}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+var S = {step: 0, checklist: [], q: 0, qScore: 0, byPrinciple: {'Phân cấp': [0, 0], 'Căn lề': [0, 0], 'Khoảng trắng': [0, 0], 'Màu và font': [0, 0], 'Tương phản': [0, 0]}, found: [], clicks: 0};
+var CHECK = ['Tìm và chọn được mẫu phù hợp bằng từ khóa', 'Mở bảng Lớp (Layers), đưa phần tử lên trước hoặc ra sau', 'Khóa một phần tử để không kéo nhầm', 'Bật thước kẻ và kéo đường gióng để căn', 'Nhóm (Group) và bỏ nhóm các phần tử', 'Dùng phím tắt nhân bản, hoàn tác (Ctrl + D, Ctrl + Z)', 'Đổi font và cỡ chữ cho cả khối văn bản', 'Lấy màu từ ảnh bằng công cụ chọn màu', 'Thay ảnh trong khung ảnh (frame)', 'Đổi cỡ trang thiết kế', 'Lưu thiết kế và đặt tên dễ tìm', 'Tải xuống PNG và PDF'];
+var Q = [
+  {p: 'Phân cấp', a: {titleSize: 14}, b: {titleSize: 34}, good: 'b', why: 'Bản B có tiêu đề to gấp 2–3 lần nội dung nên nhìn 5 giây là biết đọc gì trước (phân cấp thị giác).'},
+  {p: 'Căn lề', a: {align: 'left'}, b: {align: 'messy'}, good: 'a', why: 'Bản A căn mọi khối theo một lề trái chung; bản B mỗi dòng một vị trí nên trông lộn xộn.'},
+  {p: 'Khoảng trắng', a: {margin: 4, lines: ['Học thiết kế từ A đến Z', 'Làm sự kiện thật cho 2.000+ SV', 'Chứng nhận cuối kỳ', 'Kết bạn, đi chơi, học quay dựng', 'Viết bài, làm sự kiện lớn']}, b: {margin: 26}, good: 'b', why: 'Bản B chừa lề và khoảng cách giữa các nhóm; bản A chữ sát mép, dày đặc.'},
+  {p: 'Màu và font', a: {palette: 'rainbow', fonts: 5}, b: {palette: 'teal', fonts: 2}, good: 'b', why: 'Bản B dùng 3 màu và 2 font; bản A quá nhiều màu và font nên không có điểm nhấn.'},
+  {p: 'Tương phản', a: {palette: 'low'}, b: {palette: 'navy'}, good: 'b', why: 'Bản B chữ sáng trên nền tối, đọc rõ; bản A chữ gần trùng màu nền.'}
+];
+var ZONES = [
+  {id: 0, x: 8, y: 14, w: 284, h: 34, p: 'Phân cấp', t: 'Tiêu đề quá nhỏ, cùng cỡ với nội dung: không có phân cấp.'},
+  {id: 1, x: 8, y: 150, w: 284, h: 70, p: 'Căn lề', t: 'Ba dòng nội dung mỗi dòng một lề: không căn theo đường gióng.'},
+  {id: 2, x: 0, y: 236, w: 300, h: 40, p: 'Khoảng trắng', t: 'Đoạn chữ sát mép trái và phải: thiếu lề an toàn.'},
+  {id: 3, x: 8, y: 286, w: 284, h: 50, p: 'Màu và font', t: 'Ba font và ba màu khác nhau trong một khối nhỏ.'},
+  {id: 4, x: 20, y: 64, w: 260, h: 74, p: 'Tương phản', t: 'Chữ vàng nhạt đặt trên ảnh vàng: thiếu tương phản.'}
+];
+function flawed() {
+  return '<svg id="fp" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 380" width="300" style="background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15)">' +
+  '<rect width="300" height="380" fill="#fbfbfb"/>' +
+  '<text x="20" y="38" font-family="Arial" font-size="14" fill="#333">Hội chợ việc làm sinh viên 2027</text>' +
+  '<rect x="20" y="64" width="260" height="74" fill="#f6d365"/><circle cx="240" cy="100" r="26" fill="#f9e79f"/>' +
+  '<text x="34" y="108" font-family="Arial" font-size="18" font-weight="700" fill="#fff3b0">50+ DOANH NGHIỆP</text>' +
+  '<text x="20" y="172" font-family="Arial" font-size="13" fill="#333">• Phỏng vấn trực tiếp</text>' +
+  '<text x="70" y="192" font-family="Arial" font-size="13" fill="#333">• Sửa CV miễn phí</text>' +
+  '<text x="38" y="212" font-family="Arial" font-size="13" fill="#333">• Quà tặng hấp dẫn</text>' +
+  '<text x="1" y="252" font-family="Arial" font-size="11" fill="#555">Thời gian: 8h00 đến 17h00 thứ Bảy ngày 15/3 tại Hội trường C2 ĐH</text>' +
+  '<text x="1" y="268" font-family="Arial" font-size="11" fill="#555">Bách khoa Hà Nội, sinh viên mang thẻ để vào cửa và nhận quà nhé!!!</text>' +
+  '<text x="20" y="306" font-family="Comic Sans MS" font-size="15" fill="#e91e63">Đăng ký:</text>' +
+  '<text x="100" y="306" font-family="Times New Roman" font-size="15" fill="#2196f3">bit.ly/hoicho2027</text>' +
+  '<text x="20" y="326" font-family="Courier New" font-size="13" fill="#4caf50">Hotline 09xx xxx xxx</text>' +
+  ZONES.map(function (z) { return '<rect class="zone" data-z="' + z.id + '" x="' + z.x + '" y="' + z.y + '" width="' + z.w + '" height="' + z.h + '" rx="6"/>'; }).join('') + '</svg>';
+}
+var app = document.getElementById('app');
+function bar(n, total) { return '<div class="progress"><div style="width:' + Math.round(100 * n / total) + '%"></div></div>'; }
+function render() {
+  var h = '';
+  if (S.step === 0) {
+    h = '<div class="hero"><div class="k">Bài tự kiểm tra đầu vào · 10–15 phút</div><h1>Bạn đang ở mức nào?</h1><p>Bài này giúp bạn biết có nên học <b>Module 0</b> (nền tảng) hay vào thẳng <b>Module 1</b>. Không có gì phải lo: đây là bài <b>chẩn đoán</b>, không phải bài thi.</p></div>' +
+      '<div class="card"><h3>Gồm 3 phần</h3><p><span class="pill">Phần 1</span> Tự đánh giá thao tác (không tính điểm)</p><p><span class="pill">Phần 2</span> 5 câu chọn hình: bản nào tốt hơn? (50 điểm)</p><p><span class="pill">Phần 3</span> Tìm 5 lỗi trên một poster (50 điểm)</p><p class="muted">Từ 70 điểm: bạn có thể vào thẳng Module 1. Dưới 70: nên học Module 0 trước (khoảng 24 phút).</p><button class="btn" onclick="S.step=1;render()">Bắt đầu</button></div>';
+  } else if (S.step === 1) {
+    h = '<div class="hero"><div class="k">Phần 1/3</div><h1>Tôi làm được mà không cần xem hướng dẫn</h1></div><div class="card">' + bar(1, 3) +
+      CHECK.map(function (c, i) { return '<label class="chk"><input type="checkbox" id="c' + i + '"> <span>' + c + '</span></label>'; }).join('') +
+      '<p class="muted">Phần này không tính điểm. Nó giúp bạn biết thao tác nào cần xem kỹ ở bài 0.1.</p><button class="btn" onclick="saveChecklist()">Tiếp tục</button></div>';
+  } else if (S.step === 2) {
+    var q = Q[S.q];
+    h = '<div class="hero"><div class="k">Phần 2/3 · Câu ' + (S.q + 1) + '/5</div><h1>Bản nào dễ đọc và chuyên nghiệp hơn?</h1></div><div class="card">' + bar(S.q, 5) +
+      '<div class="pair"><button id="pa" onclick="pick(\'a\')">' + Designs.poster(Object.assign({w: 300, h: 380}, q.a)) + '<div><b>Bản A</b></div></button>' +
+      '<button id="pb" onclick="pick(\'b\')">' + Designs.poster(Object.assign({w: 300, h: 380}, q.b)) + '<div><b>Bản B</b></div></button></div>' +
+      '<div id="fb" class="fb"></div><p><button class="btn" id="nx" style="display:none" onclick="nextQ()">Câu tiếp theo</button></p></div>';
+  } else if (S.step === 3) {
+    h = '<div class="hero"><div class="k">Phần 3/3</div><h1>Tìm 5 lỗi trên poster</h1><p>Bấm vào vùng bạn thấy có lỗi. Bạn có tối đa 8 lần bấm.</p></div><div class="card"><div class="grid2"><div class="hot" id="hot">' + flawed() + '</div><div>' +
+      '<p><b>Đã tìm:</b> <span id="fc">' + S.found.length + '</span>/5 · <b>Lượt bấm còn:</b> <span id="cl">' + (8 - S.clicks) + '</span></p><ol id="fl"></ol>' +
+      '<p class="muted">Gợi ý: nghĩ theo 5 câu hỏi: đọc gì trước? có thẳng lề không? có sát mép không? bao nhiêu màu, font? chữ có nổi trên nền không?</p><button class="btn" onclick="finish()">Xem kết quả</button></div></div></div>';
+  } else {
+    var s2 = S.qScore * 10, s3 = S.found.length * 10, total = s2 + s3, pass = total >= 70;
+    var weak = Object.keys(S.byPrinciple).filter(function (k) { var v = S.byPrinciple[k]; return v[0] < v[1]; });
+    var missing = CHECK.filter(function (c, i) { return !S.checklist[i]; });
+    h = '<div class="hero"><div class="k">Kết quả</div><h1>' + (pass ? 'Bạn có thể vào thẳng Module 1' : 'Bạn nên học Module 0 trước') + '</h1></div>' +
+      '<div class="card grid2"><div><div class="big">' + total + '/100</div><p>Chọn hình: ' + s2 + '/50 · Tìm lỗi: ' + s3 + '/50</p>' +
+      (pass ? '<p>Module 1 đã được mở cho bạn. Bạn vẫn có thể xem lại Module 0 bất cứ lúc nào.</p>' : '<p>Module 0 chỉ khoảng 24 phút và sẽ giúp bạn làm nhanh, đúng hơn ở mọi bài sau. Hoàn thành Module 0 sẽ mở Module 1.</p>') + '</div><div>' +
+      '<h3>Nguyên tắc cần chú ý</h3>' + (weak.length ? '<ul>' + weak.map(function (w) { return '<li>' + w + '</li>'; }).join('') + '</ul>' : '<p>Bạn nhận diện tốt cả 5 nguyên tắc.</p>') +
+      '<h3>Thao tác nên xem kỹ ở bài 0.1</h3>' + (missing.length ? '<ul>' + missing.slice(0, 6).map(function (w) { return '<li>' + w + '</li>'; }).join('') + '</ul>' : '<p>Bạn tự tin với mọi thao tác nền.</p>') + '</div></div>' +
+      '<div class="card"><p class="muted">Kết quả đã được ghi vào Sổ điểm. Bạn có thể làm lại bài này. Đóng cửa sổ để quay về khóa học.</p></div>';
+  }
+  app.innerHTML = h;
+  if (S.step === 3) bindHot();
+}
+function saveChecklist() { S.checklist = CHECK.map(function (c, i) { return document.getElementById('c' + i).checked; }); SCORM.set('cmi.suspend_data', 'chk:' + S.checklist.map(Number).join('')); SCORM.commit(); S.step = 2; render(); }
+function pick(x) {
+  var q = Q[S.q], ok = x === q.good; if (document.getElementById('nx').style.display === 'inline-block') return;
+  document.getElementById('p' + x).className = ok ? 'ok' : 'no';
+  document.getElementById('p' + q.good).className = 'ok';
+  S.byPrinciple[q.p][1]++; if (ok) { S.qScore++; S.byPrinciple[q.p][0]++; }
+  var fb = document.getElementById('fb'); fb.className = 'fb ' + (ok ? 'ok' : 'no'); fb.innerHTML = (ok ? 'Chính xác! ' : 'Chưa đúng. ') + '<b>' + q.p + ':</b> ' + q.why;
+  document.getElementById('nx').style.display = 'inline-block';
+}
+function nextQ() { S.q++; if (S.q >= Q.length) S.step = 3; render(); }
+function bindHot() {
+  var svg = document.getElementById('fp');
+  svg.addEventListener('click', function (e) {
+    if (S.clicks >= 8) return;
+    var z = e.target.getAttribute('data-z');
+    S.clicks++;
+    if (z !== null && S.found.indexOf(+z) < 0) {
+      S.found.push(+z); e.target.setAttribute('class', 'zone found');
+      var Z = ZONES[+z]; S.byPrinciple[Z.p][1]++; S.byPrinciple[Z.p][0]++;
+      document.getElementById('fl').innerHTML += '<li><b>' + Z.p + ':</b> ' + Z.t + '</li>';
+    } else if (z === null) {
+      var r = svg.getBoundingClientRect(), d = document.createElement('div'); d.className = 'miss';
+      d.style.left = (e.clientX - r.left) + 'px'; d.style.top = (e.clientY - r.top) + 'px'; document.getElementById('hot').appendChild(d);
+    }
+    document.getElementById('fc').textContent = S.found.length; document.getElementById('cl').textContent = 8 - S.clicks;
+  });
+}
+function finish() {
+  ZONES.forEach(function (Z) { if (S.found.indexOf(Z.id) < 0) S.byPrinciple[Z.p][1]++; });
+  var total = S.qScore * 10 + S.found.length * 10;
+  SCORM.finishScore(total, 70);
+  S.step = 4; render();
+}
+SCORM.init(); render();
+</script></body></html>

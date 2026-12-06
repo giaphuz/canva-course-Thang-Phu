@@ -1,0 +1,227 @@
+/* Trang Tổng quan khoá học (tongquan.php). CSS của trang giới thiệu được nạp riêng, đã đóng khung trong .edt-ov. */
+
+.edt-ov { --r: 12px; background: transparent; overflow-x: clip; margin: -8px 0 0; }
+.edt-ov .mark { padding: 0; background-color: transparent; color: inherit; }
+.edt-ov h1, .edt-ov h2, .edt-ov h3, .edt-ov h4 { color: inherit; }
+.edt-ov code { color: var(--brand-text); }
+.edt-ov p { margin-bottom: 0; }
+.edt-ov .hero { padding: 24px 0 48px; }
+.edt-ov section.ovb { padding: 72px 0; }
+.edt-ov section.alt { border: 1px solid var(--border); border-radius: 24px; }
+.edt-ov .ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+.edt-ov .ctas .edtech-btn { min-height: 52px; padding: 0 24px; }
+.edt-ov a.edtech-btn { text-decoration: none; }
+.edt-ov :target { scroll-margin-top: 90px; }
+.edt-ov [id] { scroll-margin-top: 90px; }
+
+/* Mục lục trong trang */
+.edt-ov .ov-toc { margin: 0 0 24px; }
+.edt-ov .ov-toc .wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+.edt-ov .ov-toc a { text-decoration: none; font-weight: 800; font-size: 13px; letter-spacing: .04em; text-transform: uppercase;
+    padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 2px solid var(--border); box-shadow: 0 2px 0 var(--border);
+    color: var(--text-muted); transition: color .15s, border-color .15s; }
+.edt-ov .ov-toc a:hover { color: var(--brand-text); border-color: var(--primary); }
+
+/* ---------- Cách dùng khoá ---------- */
+.edt-ov .g-layout { display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: center; margin-bottom: 40px; }
+
+/* Sơ đồ màn hình */
+.edt-ov .g-screen { border: 2px solid var(--border); border-radius: 18px; background: var(--surface); overflow: hidden; box-shadow: 0 4px 0 var(--border); }
+.edt-ov .g-top { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border-bottom: 2px solid var(--border); position: relative; }
+.edt-ov .g-top span { flex: 1; }
+.edt-ov .g-logo { width: 26px; height: 18px; border-radius: 6px; background: var(--primary); }
+.edt-ov .g-dot { width: 16px; height: 16px; border-radius: 5px; background: var(--surface-2); border: 2px solid var(--border); }
+.edt-ov .g-av { width: 24px; height: 24px; border-radius: 50%; background: var(--orange-500); }
+.edt-ov .g-cols { display: grid; grid-template-columns: .9fr 1.8fr 1fr; gap: 10px; padding: 12px; min-height: 230px; }
+.edt-ov .g-col { position: relative; border-radius: 12px; padding: 28px 10px 10px; display: grid; gap: 8px; align-content: start; }
+.edt-ov .g-col i { display: block; height: 10px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); }
+.edt-ov .g-left { background: var(--brand-soft); }
+.edt-ov .g-left i { background: var(--surface); }
+.edt-ov .g-left .g-lock { opacity: .55; }
+.edt-ov .g-mid { border: 2px dashed var(--border); }
+.edt-ov .g-video { aspect-ratio: 16 / 9; border-radius: 8px; background: var(--night-950); position: relative; }
+.edt-ov .g-video::after { content: ""; position: absolute; left: 50%; top: 50%; translate: -40% -50%; border: 11px solid transparent; border-left: 17px solid var(--primary); border-right: 0; }
+.edt-ov .g-short { width: 60%; }
+.edt-ov .g-right { background: var(--surface-2); }
+.edt-ov .g-box { height: 34px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); }
+.edt-ov .g-box--flame { background: linear-gradient(90deg, color-mix(in srgb, var(--orange-500) 30%, var(--surface)), var(--surface)); }
+.edt-ov .g-pin { position: absolute; top: 6px; left: 8px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+    font: 900 12px/1 var(--font-sans); background: var(--accent); color: #fff; }
+.edt-ov .g-top .g-pin { position: static; }
+
+.edt-ov .g-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: g; }
+.edt-ov .g-legend li { counter-increment: g; display: grid; grid-template-columns: 34px 1fr; gap: 4px 12px; padding: 14px 16px;
+    border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
+.edt-ov .g-legend li::before { content: counter(g); grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    font: 900 14px/1 var(--font-sans); background: var(--accent); color: #fff; }
+.edt-ov .g-legend b { font-size: 16px; }
+.edt-ov .g-legend span { font-size: 15px; color: var(--text-muted); }
+.edt-ov .g-legend span b { font-size: inherit; color: var(--text); }
+
+/* Thẻ tính năng */
+.edt-ov .g-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.edt-ov .g-card { position: relative; background: var(--surface); border: 2px solid var(--border); border-radius: 18px; padding: 24px; box-shadow: 0 4px 0 var(--border); }
+.edt-ov .g-card--wide { grid-column: 1 / -1; }
+.edt-ov .g-card h3 { font-size: 20px; font-weight: 900; letter-spacing: -0.01em; margin: 0 0 12px; }
+.edt-ov .g-card p { font-size: 15px; color: var(--text-muted); margin: 0 0 10px; }
+.edt-ov .g-card p b, .edt-ov .g-list b { color: var(--text); }
+.edt-ov .g-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 15px; color: var(--text-muted); }
+.edt-ov .g-list li { position: relative; padding-left: 20px; }
+.edt-ov .g-list li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 8px; height: 8px; border-radius: 3px; background: var(--primary); }
+.edt-ov .g-note { font-size: 14px !important; padding: 10px 14px; border-radius: 12px; background: var(--brand-soft); color: var(--text) !important; margin: 12px 0 0 !important; }
+
+.edt-ov .g-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; }
+.edt-ov .g-table th { text-align: left; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); padding: 0 10px 8px 0; }
+.edt-ov .g-table td { padding: 10px 10px 10px 0; border-top: 1px dashed var(--border); vertical-align: top; color: var(--text-muted); }
+.edt-ov .g-table td b { color: var(--text); }
+.edt-ov .g-table td:last-child { width: 38%; }
+.edt-ov .g-plus { font-weight: 800; color: var(--golden-text) !important; }
+html[data-bs-theme="dark"] .edt-ov .g-plus { color: var(--golden-500) !important; }
+
+/* 4 nút ôn tập */
+.edt-ov .g-srs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 6px 0 4px; }
+.edt-ov .g-srs__item { --c: var(--primary); display: grid; gap: 2px; padding: 14px; border-radius: 14px; border: 2px solid var(--c);
+    box-shadow: 0 4px 0 var(--c); background: color-mix(in srgb, var(--c) 8%, var(--surface)); }
+.edt-ov .g-srs__item b { font-size: 17px; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; color: var(--c); }
+.edt-ov .g-srs__item small { font-size: 12px; color: var(--text-muted); }
+.edt-ov .g-srs__item span { font-size: 22px; font-weight: 900; margin-top: 6px; }
+.edt-ov .g-srs__item em { font-style: normal; font-size: 13px; color: var(--text-muted); }
+.edt-ov .g-again { --c: var(--red-600); }
+.edt-ov .g-hard { --c: var(--orange-text); }
+.edt-ov .g-good { --c: var(--brand-text); }
+.edt-ov .g-easy { --c: var(--blue-500); }
+html[data-bs-theme="dark"] .edt-ov .g-again { --c: var(--red-400); }
+html[data-bs-theme="dark"] .edt-ov .g-hard { --c: #ffb54d; }
+html[data-bs-theme="dark"] .edt-ov .g-easy { --c: var(--blue-400); }
+.edt-ov .g-srs__legend { display: flex; gap: 16px; font-size: 12px !important; margin: 10px 0 0 !important; }
+
+/* Thứ tự bảng xếp hạng */
+.edt-ov .g-rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; counter-reset: r; }
+.edt-ov .g-rank li { counter-increment: r; display: flex; gap: 10px; align-items: center; font-size: 15px; }
+.edt-ov .g-rank li::before { content: counter(r); flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+    font: 900 13px/1 var(--font-sans); background: var(--brand-soft); color: var(--brand-text); }
+
+.edt-ov .g-badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.edt-ov .g-badges figure { margin: 0; text-align: center; display: grid; justify-items: center; gap: 8px; }
+.edt-ov .g-badges img { width: 72px; height: 72px; object-fit: contain; }
+.edt-ov .g-badges figcaption { font-size: 14px; color: var(--text-muted); line-height: 1.35; }
+.edt-ov .g-badges b { display: block; color: var(--text); }
+
+.edt-ov .g-demo { display: inline-block; margin-left: 4px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: color-mix(in srgb, var(--orange-500) 16%, transparent); color: var(--orange-text); }
+html[data-bs-theme="dark"] .edt-ov .g-demo { color: #ffb54d; }
+
+.edt-ov .g-card--help { padding-right: 120px; background: var(--brand-soft); border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); }
+.edt-ov .g-frog { position: absolute; right: 12px; bottom: 8px; width: 100px; rotate: 6deg; }
+
+.edt-ov .g-go { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: center; text-align: center; }
+.edt-ov .g-go p { margin: 0; font-weight: 700; font-size: 18px; }
+.edt-ov .g-go .edtech-btn { min-height: 52px; padding: 0 28px; }
+
+@media (max-width: 980px) {
+    .edt-ov .g-layout { grid-template-columns: 1fr; }
+    .edt-ov .g-srs { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 760px) {
+    .edt-ov .g-grid { grid-template-columns: 1fr; }
+    .edt-ov section.ovb { padding: 48px 0; }
+    .edt-ov section.alt { border-radius: 18px; }
+    .edt-ov .g-card { padding: 18px; }
+    .edt-ov .g-card--help { padding-right: 18px; padding-bottom: 96px; }
+    .edt-ov .g-cols { min-height: 170px; }
+}
+
+/* Trang rộng hơn khung đọc mặc định (830px) của Moodle để phần so sánh poster và các lưới đủ chỗ. */
+body.edtech-overview-page #page.drawers #topofscroll.main-inner { max-width: 1240px; }
+
+/* ---------- Các khoá của CLB ---------- */
+.edt-ov .ov-courses { padding-top: 24px; }
+.edt-ov .ovc-flash, .edt-ov .ovc-admin { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    margin: -16px 0 24px; padding: 14px 18px; border-radius: 14px; font-size: 15px; }
+.edt-ov .ovc-flash { background: var(--brand-soft); border: 2px solid color-mix(in srgb, var(--primary) 45%, transparent); display: block; }
+.edt-ov .ovc-admin { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border: 2px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+.edt-ov .ovc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; align-items: start; }
+.edt-ov .ovc-card { display: grid; grid-template-rows: auto 1fr; border-radius: 18px; overflow: hidden; background: var(--surface);
+    border: 2px solid var(--border); box-shadow: 0 4px 0 var(--border); scroll-margin-top: 90px; }
+.edt-ov .ovc-card--main { border-color: color-mix(in srgb, var(--primary) 60%, var(--border)); box-shadow: 0 4px 0 var(--primary-edge); }
+.edt-ov .ovc-card.is-focus { outline: 3px solid var(--accent); outline-offset: 3px; }
+.edt-ov .ovc-img { position: relative; aspect-ratio: 16 / 8; background: var(--gradient-brand); overflow: hidden; }
+.edt-ov .ovc-img img { width: 100%; height: 100%; object-fit: cover; }
+.edt-ov .ovc-ph { position: absolute; inset: 0; display: grid; place-items: center; font: 900 64px/1 var(--font-sans); color: rgba(255,255,255,.85);
+    background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px);
+    background-size: 22px 22px; }
+.edt-ov .ovc-demo { position: absolute; top: 10px; left: 10px; font: 800 12px/1 var(--font-sans); letter-spacing: .05em; text-transform: uppercase;
+    padding: 6px 10px; border-radius: 999px; background: var(--golden-500); color: #3c2a00; box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+.edt-ov .ovc-body { display: grid; gap: 8px; align-content: start; padding: 18px; }
+.edt-ov .ovc-body h3 { font-size: 19px; font-weight: 900; line-height: 1.25; letter-spacing: -0.01em; margin: 0; }
+.edt-ov .ovc-sum { font-size: 14px; color: var(--text-muted); margin: 0; }
+.edt-ov .ovc-meta { font-size: 13px; font-weight: 700; color: var(--text-muted); margin: 0; }
+.edt-ov .ovc-reason { font-size: 14px; margin: 0; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--danger) 10%, transparent); }
+.edt-ov .ovc-chip { justify-self: start; font: 800 12px/1 var(--font-sans); letter-spacing: .04em; text-transform: uppercase; padding: 6px 10px;
+    border-radius: 999px; background: var(--surface-2); color: var(--text-muted); }
+.edt-ov .ovc-chip--ok { background: var(--brand-soft); color: var(--brand-text); }
+.edt-ov .ovc-chip--open { background: var(--primary); color: var(--on-primary); }
+.edt-ov .ovc-chip--pending { background: color-mix(in srgb, var(--golden-500) 26%, transparent); color: var(--golden-text); }
+html[data-bs-theme="dark"] .edt-ov .ovc-chip--pending { color: var(--golden-500); }
+.edt-ov .ovc-chip--wait { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-text); }
+.edt-ov .ovc-chip--no { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+.edt-ov .ovc-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
+.edt-ov .ovc-actions .edtech-btn { min-height: 44px; }
+.edt-ov .ovc-form { width: 100%; }
+.edt-ov .ovc-form > summary { list-style: none; cursor: pointer; display: inline-flex; }
+.edt-ov .ovc-form > summary::-webkit-details-marker { display: none; }
+.edt-ov .ovc-form[open] > summary { display: none; }
+.edt-ov .ovc-form form { display: grid; gap: 12px; padding: 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); }
+.edt-ov .ovc-form label { display: grid; gap: 4px; margin: 0; font-size: 14px; font-weight: 700; }
+.edt-ov .ovc-form small { font-weight: 600; color: var(--text-muted); }
+.edt-ov .ovc-form .edtech-btn { justify-self: start; }
+.edt-ov .ovc-cancel { margin: 0; }
+.edt-ov .ovc-link { border: 0; background: none; padding: 4px 2px; font: 700 14px var(--font-sans); color: var(--danger); text-decoration: underline; cursor: pointer; }
+.edt-ov .ovc-closed { font-size: 14px; font-weight: 700; color: var(--text-muted); }
+
+/* ---------- Khung "đơn của bạn" ở đầu trang (người chưa vào khoá) ---------- */
+.edt-ov .ov-status { padding: 8px 0 24px; }
+.edt-ov .ovs-card { position: relative; display: grid; grid-template-columns: 150px 1fr; gap: 28px; align-items: center; padding: 28px 32px;
+    border-radius: 24px; background: var(--surface); border: 2px solid color-mix(in srgb, var(--golden-500) 70%, var(--border));
+    box-shadow: 0 6px 0 color-mix(in srgb, var(--golden-500) 55%, var(--border)); }
+.edt-ov .ov-status--waitlist .ovs-card { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.edt-ov .ov-status--rejected .ovs-card { border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); box-shadow: 0 6px 0 color-mix(in srgb, var(--danger) 30%, var(--border)); }
+.edt-ov .ov-status--none .ovs-card { border-color: color-mix(in srgb, var(--primary) 55%, var(--border)); box-shadow: 0 6px 0 var(--primary-edge); }
+.edt-ov .ovs-frog { width: 150px; height: auto; rotate: -4deg; }
+.edt-ov .ovs-main { display: grid; gap: 12px; min-width: 0; }
+.edt-ov .ovs-new { justify-self: start; font: 800 12px/1 var(--font-sans); letter-spacing: .05em; text-transform: uppercase; padding: 7px 12px;
+    border-radius: 999px; background: var(--primary); color: var(--on-primary); }
+.edt-ov .ovs-main h2 { font-size: clamp(26px, 3vw, 38px); font-weight: 900; line-height: 1.12; letter-spacing: -0.02em; margin: 0; }
+.edt-ov .ovs-text { font-size: 17px; color: var(--text-muted); margin: 0; max-width: 62ch; }
+.edt-ov .ovs-text b { color: var(--text); }
+.edt-ov .ovs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.edt-ov .ovs-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 14px; border-radius: 12px; background: var(--surface-2); }
+.edt-ov .ovs-list small { color: var(--text-muted); font-size: 13px; }
+.edt-ov .ovs-list em { flex-basis: 100%; font-style: normal; font-size: 14px; color: var(--text-muted); }
+.edt-ov .ovs-chip { font: 800 11px/1 var(--font-sans); letter-spacing: .05em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; }
+.edt-ov .ovs-chip--pending { background: color-mix(in srgb, var(--golden-500) 30%, transparent); color: var(--golden-text); }
+html[data-bs-theme="dark"] .edt-ov .ovs-chip--pending { color: var(--golden-500); }
+.edt-ov .ovs-chip--wait { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-text); }
+.edt-ov .ovs-chip--no { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+
+/* 4 bước: xong = xanh, đang ở = viền vàng nhấp nháy nhẹ */
+.edt-ov .ovs-steps { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; counter-reset: s; }
+.edt-ov .ovs-steps li { counter-increment: s; position: relative; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px;
+    font-size: 14px; font-weight: 700; color: var(--text-muted); background: var(--surface-2); border: 2px solid transparent; }
+.edt-ov .ovs-steps li::before { content: counter(s); flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+    font: 900 12px/1 var(--font-sans); background: var(--border); color: var(--text); }
+.edt-ov .ovs-steps[data-step="2"] li:nth-child(-n+1), .edt-ov .ovs-steps[data-step="3"] li:nth-child(-n+2) { color: var(--brand-text); background: var(--brand-soft); }
+.edt-ov .ovs-steps[data-step="2"] li:nth-child(-n+1)::before, .edt-ov .ovs-steps[data-step="3"] li:nth-child(-n+2)::before { content: "✓"; background: var(--primary); color: var(--on-primary); }
+.edt-ov .ovs-steps[data-step="2"] li:nth-child(2), .edt-ov .ovs-steps[data-step="3"] li:nth-child(3) { color: var(--text); background: var(--surface);
+    border-color: var(--golden-500); animation: ovs-pulse 2.4s ease-in-out infinite; }
+@keyframes ovs-pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--golden-500) 22%, transparent); } }
+.edt-ov .ovs-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.edt-ov .ovs-actions .edtech-btn { min-height: 48px; }
+
+@media (max-width: 760px) {
+    .edt-ov .ovs-card { grid-template-columns: 1fr; padding: 22px 18px; gap: 12px; }
+    .edt-ov .ovs-frog { width: 96px; position: absolute; right: 8px; top: -18px; }
+    .edt-ov .ovs-main h2 { padding-right: 88px; }
+    .edt-ov .ovs-steps { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .edt-ov .ovs-steps li { animation: none !important; } }

@@ -1,6 +1,6 @@
 // Chụp màn hình trang web ở đúng kích thước thiết bị (kể cả điện thoại 375px) bằng Chrome qua DevTools Protocol.
 // Không cần cài gói npm. Dùng:
-//   node shot.js <url> <out.png> [width=1440] [height=900] [--full] [--mobile] [--dark] [--js "code chạy trước khi chụp"]
+//   node shot.js <url> <out.png> [width=1440] [height=900] [--full] [--mobile] [--dark] [--transparent] [--js "code chạy trước khi chụp"]
 const { spawn } = require("child_process");
 const fs = require("fs"), path = require("path"), os = require("os");
 const CHROME = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
@@ -29,6 +29,7 @@ const width = +(pos[2] || 1440), height = +(pos[3] || 900);
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile });
     if (mobile) await send("Emulation.setTouchEmulationEnabled", { enabled: true });
     await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }, { name: "prefers-color-scheme", value: flag("--dark") ? "dark" : "light" }] });
+    if (flag("--transparent")) await send("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } });
     await send("Page.enable");
     await send("Page.navigate", { url });
     await new Promise(r => setTimeout(r, 2500));

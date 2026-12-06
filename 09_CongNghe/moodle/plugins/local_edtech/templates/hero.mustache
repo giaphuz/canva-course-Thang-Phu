@@ -1,57 +1,96 @@
 {{!
     @template local_edtech/hero
 
-    Ếch Tếch ở giữa trang khoá học khi học viên chưa mở bài cụ thể.
+    Trang khoá học phía học viên (giao diện v3, 12/2026):
+    banner khoá (ếch Tếch + nút học tiếp) → 4 ô số liệu → lộ trình: mỗi phần là một thẻ mở/gập, trong đó các bài và hoạt động.
+    Bố cục học từ Gendemy (trang chi tiết khoá), tính cách từ Duolingo (nút 3D, viền 2px, nhãn tròn), màu EdTech.
     JavaScript chuyển khối này lên đầu vùng nội dung chính.
 }}
-<section id="edtech-hero" class="edtech-hero{{#isnew}} is-new{{/isnew}}" data-lines="{{linesjson}}" aria-label="Ếch Tếch">
-    <div class="edtech-hero__stage">
-        <button type="button" class="edtech-hero__frogwrap" data-action="edtech-frog" aria-label="Nghe ếch Tếch nói tiếp">
-            <img class="edtech-hero__frog" src="{{pose}}" alt="" width="240" height="240" decoding="async">
-            <span class="edtech-hero__shadow" aria-hidden="true"></span>
-        </button>
-        <div class="edtech-hero__bubble">
-            <p class="edtech-hero__eyebrow">Ếch Tếch</p>
-            <p class="edtech-hero__text" role="status" aria-live="polite">{{{first.text}}}</p>
-            <div class="edtech-hero__dots" aria-hidden="true">{{#lines}}<span></span>{{/lines}}</div>
+<section id="edtech-hero" class="edt-course{{#isnew}} is-new{{/isnew}}" data-lines="{{linesjson}}" aria-label="Khoá học của bạn">
+
+    <div class="edt-banner">
+        <div class="edt-banner__body">
+            <h2 class="edt-banner__title">{{coursetitle}}</h2>
+            {{#coursesub}}<p class="edt-banner__sub">{{coursesub}}</p>{{/coursesub}}
+
+            <div class="edt-banner__progress" aria-label="Tiến độ {{percent}}%">
+                <span class="edt-bar edt-bar--light"><span style="width: {{percent}}%"></span></span>
+                <span class="edt-banner__pct"><b>{{percent}}%</b> hoàn thành</span>
+            </div>
+
+            {{#hasnext}}
+            <div class="edt-banner__cta">
+                <a class="edt-btn3d edt-btn3d--white" href="{{#isnew}}{{starturl}}{{/isnew}}{{^isnew}}{{nexturl}}{{/isnew}}" data-sfx="click">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
+                    {{ctalabel}}
+                </a>
+                <p class="edt-banner__next"><span>{{#isnew}}Mở đầu khoá học{{/isnew}}{{^isnew}}Bài tiếp theo{{/isnew}}</span><strong>{{#isnew}}Làm quen với khoá và ếch Tếch{{/isnew}}{{^isnew}}{{nextname}}{{/isnew}}</strong></p>
+            </div>
+            {{/hasnext}}
+            {{^hasnext}}{{#doneurl}}
+            <div class="edt-banner__cta">
+                <a class="edt-btn3d edt-btn3d--white" href="{{doneurl}}" data-sfx="click">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
+                    Vào Phòng tranh khoe sản phẩm
+                </a>
+                <p class="edt-banner__next"><span>Bạn đã học xong phần đang mở</span><strong>Các module sau sắp mở</strong></p>
+            </div>
+            {{/doneurl}}{{/hasnext}}
+        </div>
+
+        <div class="edt-banner__art">
+            <div class="edt-bubble">
+                <p class="edtech-hero__text" role="status" aria-live="polite">{{{first.text}}}</p>
+                <div class="edtech-hero__dots" aria-hidden="true">{{#lines}}<span></span>{{/lines}}</div>
+            </div>
+            <button type="button" class="edt-banner__frog" data-action="edtech-frog" aria-label="Nghe ếch Tếch nói tiếp">
+                <img class="edtech-hero__frog" src="{{pose}}" alt="" width="200" height="200" decoding="async">
+            </button>
         </div>
     </div>
 
-    <div class="edtech-hero__actions">
-        {{#hasnext}}
-        <a class="edtech-btn edtech-btn--primary edtech-btn--lg edtech-hero__cta" href="{{#isnew}}{{starturl}}{{/isnew}}{{^isnew}}{{nexturl}}{{/isnew}}" data-sfx="click">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
-            {{ctalabel}}
-        </a>
-        <p class="edtech-hero__next"><span>{{#isnew}}Mở đầu khoá học{{/isnew}}{{^isnew}}{{nextsection}}{{/isnew}}</span><strong>{{#isnew}}Làm quen với khoá và ếch Tếch{{/isnew}}{{^isnew}}{{nextname}}{{/isnew}}</strong></p>
-        {{/hasnext}}
-        <button type="button" class="edtech-btn edtech-btn--ghost edtech-hero__toc" data-action="edtech-open-index">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/></svg>
-            Mục lục khoá
-        </button>
-    </div>
 
-    <ul class="edtech-hero__stats" aria-label="Tiến độ của bạn">
-        <li><span class="edtech-ring" style="--p: {{percent}}"><b>{{percent}}%</b></span><span>Tiến độ<br><small>{{done}}/{{total}} hoạt động</small></span></li>
-        <li><span class="edtech-stat__icon" aria-hidden="true"><svg class="edtech-i" aria-hidden="true"><use href="#edt-i-flame"/></svg></span><span><b data-region="edtech-streak">{{summary.streak}}</b> ngày<br><small>chuỗi học</small></span></li>
-        <li><span class="edtech-stat__icon" aria-hidden="true"><svg class="edtech-i" aria-hidden="true"><use href="#edt-i-star"/></svg></span><span><b data-region="edtech-stars">{{summary.stars}}</b> sao<br><small>đổi thẻ bảo vệ</small></span></li>
-        <li><span class="edtech-stat__icon" aria-hidden="true"><svg class="edtech-i" aria-hidden="true"><use href="#edt-i-brain"/></svg></span><span><b>{{due}}</b> câu<br><small>cần ôn hôm nay</small></span></li>
-    </ul>
+    <div class="edt-roadmap">
+        <div class="edt-roadmap__head">
+            <h3>Lộ trình khoá học</h3>
+        </div>
 
-    <ol class="edtech-map" aria-label="Các phần của khoá">
         {{#map}}
-        <li class="edtech-map__item{{#locked}} is-locked{{/locked}}{{#complete}} is-done{{/complete}}{{#current}} is-current{{/current}}" style="--i: {{index}}">
-            <a href="{{url}}" class="edtech-map__link">
-                <span class="edtech-map__badge" aria-hidden="true">{{#locked}}<svg class="edtech-i" aria-hidden="true"><use href="#edt-i-lock"/></svg>{{/locked}}{{^locked}}{{#complete}}<svg class="edtech-i" aria-hidden="true"><use href="#edt-i-check"/></svg>{{/complete}}{{/locked}}</span>
-                <span class="edtech-map__body">
-                    <span class="edtech-map__name">{{name}}</span>
-                    <span class="edtech-map__meta">{{#locked}}Sắp mở · xem trước các đầu mục{{/locked}}{{^locked}}{{done}}/{{total}} hoạt động{{/locked}}</span>
-                    {{^locked}}<span class="edtech-bar"><span style="width: {{percent}}%"></span></span>{{/locked}}
+        <details class="edt-part{{#locked}} is-locked{{/locked}}{{#complete}} is-done{{/complete}}{{#current}} is-current{{/current}}"{{#expanded}} open{{/expanded}}>
+            <summary class="edt-part__head">
+                <span class="edt-part__badge" aria-hidden="true">{{#locked}}<i class="edt-i3d edt-i3d--khoa" aria-hidden="true"></i>{{/locked}}{{^locked}}{{#complete}}✓{{/complete}}{{^complete}}{{{badge}}}{{/complete}}{{/locked}}</span>
+                <span class="edt-part__name">
+                    <small>{{kicker}}</small>
+                    <b>{{title}}</b>
                 </span>
-            </a>
-        </li>
-        {{/map}}
-    </ol>
+                <span class="edt-part__meta">
+                    {{#locked}}<span class="edt-pill edt-pill--gray">Chưa mở</span>{{/locked}}
+                    {{^locked}}{{#complete}}<span class="edt-pill edt-pill--green">Hoàn thành</span>{{/complete}}{{^complete}}<span class="edt-part__count">{{done}}/{{total}}</span><span class="edt-bar edt-bar--sm"><span style="width: {{percent}}%"></span></span>{{/complete}}{{/locked}}
+                </span>
+                <svg class="edt-part__chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M7 10l5 5 5-5z"/></svg>
+            </summary>
 
-    <button type="button" class="edtech-linkbtn" data-action="edtech-showall" aria-expanded="false">Xem toàn bộ nội dung khoá ở trang này</button>
+            <div class="edt-part__body">
+                {{#locked}}<p class="edt-part__hint">Mở khi bạn học xong phần trước.</p>{{/locked}}
+                {{#groups}}
+                {{#hastitle}}<p class="edt-lesson">{{title}}</p>{{/hastitle}}
+                <ol class="edt-rows">
+                    {{#items}}
+                    <li class="edt-row edt-row--{{kind}}{{#complete}} is-done{{/complete}}{{#current}} is-current{{/current}}{{#locked}} is-locked{{/locked}}">
+                        {{#url}}<a class="edt-row__link" href="{{url}}">{{/url}}{{^url}}<span class="edt-row__link">{{/url}}
+                            <span class="edt-row__icon" title="{{label}}"><img src="{{icon}}" alt="{{label}}" width="20" height="20"></span>
+                            <span class="edt-row__text"><b>{{name}}</b></span>
+                            <span class="edt-row__state">
+                                {{#complete}}<span class="edt-pill edt-pill--green">Đã xong</span>{{/complete}}
+                                {{^complete}}{{#current}}<span class="edt-pill edt-pill--teal">Học tiếp</span>{{/current}}{{#locked}}<span class="edt-row__lock" aria-label="Chưa mở"><i class="edt-i3d edt-i3d--khoa" aria-hidden="true"></i></span>{{/locked}}{{/complete}}
+                            </span>
+                        {{#url}}</a>{{/url}}{{^url}}</span>{{/url}}
+                    </li>
+                    {{/items}}
+                </ol>
+                {{/groups}}
+            </div>
+        </details>
+        {{/map}}
+    </div>
 </section>

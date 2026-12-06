@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phòng lab 4 nguyên tắc nhìn</title>
+<link rel="stylesheet" href="style.css"><script src="scorm12.js"></script><script src="designs.js"></script>
+<style>
+.ctrl{margin:12px 0}.ctrl label{font-weight:700;display:block;margin-bottom:4px}
+.ctrl input[type=range]{width:100%}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{border:2px solid #dfe6ec;background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600}
+.seg button.on{border-color:#1f3a5f;background:#1f3a5f;color:#fff}
+.crit{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;margin:6px 0;background:#fef3f2}
+.crit.ok{background:#ecfdf3}.crit .dot{width:14px;height:14px;border-radius:50%;background:#f04438;flex:none}.crit.ok .dot{background:#12b76a}
+.stage{display:grid;grid-template-columns:320px 1fr;gap:20px}@media(max-width:760px){.stage{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<div class="hero"><div class="k">Bài 0.2 · Học liệu tương tác (mô phỏng)</div><h1>Phòng lab 4 nguyên tắc nhìn</h1><p>Poster bên dưới đang “rối mắt”. Hãy chỉnh từng nguyên tắc và quan sát poster thay đổi. Mục tiêu: bật đủ <b>4 đèn xanh</b>.</p></div>
+<div class="card stage"><div id="pv"></div><div>
+<div class="ctrl"><label>1. Phân cấp: cỡ chữ tiêu đề <span id="tsv"></span>px</label><input type="range" id="ts" min="12" max="44" value="14"></div>
+<div class="ctrl"><label>2. Căn lề</label><div class="seg" id="al"><button data-v="messy" class="on">Lệch</button><button data-v="center">Căn giữa</button><button data-v="left">Căn trái theo đường gióng</button></div></div>
+<div class="ctrl"><label>3. Khoảng trắng: lề quanh mép <span id="mgv"></span>px</label><input type="range" id="mg" min="2" max="40" value="4"></div>
+<div class="ctrl"><label>4. Màu và font</label><div class="seg" id="pl"><button data-v="rainbow" class="on">7 màu · 5 font</button><button data-v="low">Nhạt, ít tương phản</button><button data-v="navy">3 màu · 2 font</button><button data-v="teal">3 màu · 2 font (xanh)</button></div></div>
+<h3>Đèn kiểm tra</h3><div id="cr"></div>
+<div id="done" class="fb"></div>
+<div class="ctrl"><label for="why">Vì sao bạn chọn như vậy? (1–2 câu, giúp bạn ghi nhớ)</label><textarea id="why" rows="3" style="width:100%;border-radius:10px;border:1px solid #dfe6ec;padding:8px"></textarea></div>
+<button class="btn" id="sv" onclick="save()">Ghi nhận kết quả</button> <button class="btn sec" onclick="reset()">Làm lại</button>
+</div></div>
+<div class="card"><h3>Bạn vừa luyện gì?</h3><p class="muted">Mô phỏng tách riêng từng nguyên tắc để bạn thấy tác động của nó, trước khi sửa poster thật trong bài nộp 0.2. Căn giữa không sai, nhưng với nhiều dòng chữ, căn trái theo một đường gióng thường dễ đọc hơn; vì vậy đèn Căn lề chỉ xanh khi bạn căn trái.</p></div>
+</div>
+<script>
+var st = {titleSize: 14, align: 'messy', margin: 4, palette: 'rainbow'};
+function crits() {
+  return [
+    {n: 'Phân cấp: tiêu đề ≥ 28px (gấp 2 lần nội dung)', ok: st.titleSize >= 28},
+    {n: 'Căn lề: mọi khối theo một lề trái', ok: st.align === 'left'},
+    {n: 'Khoảng trắng: lề ≥ 18px, chữ không sát mép', ok: st.margin >= 18 && st.margin <= 34},
+    {n: 'Màu và font: 3–4 màu, ≤ 2 font, đủ tương phản', ok: st.palette === 'navy' || st.palette === 'teal'}
+  ];
+}
+function draw() {
+  document.getElementById('pv').innerHTML = Designs.poster({titleSize: st.titleSize, align: st.align, margin: st.margin, palette: st.palette, fonts: st.palette === 'rainbow' ? 5 : 2});
+  document.getElementById('tsv').textContent = st.titleSize; document.getElementById('mgv').textContent = st.margin;
+  var c = crits(), n = c.filter(function (x) { return x.ok; }).length;
+  document.getElementById('cr').innerHTML = c.map(function (x) { return '<div class="crit' + (x.ok ? ' ok' : '') + '"><span class="dot"></span>' + x.n + '</div>'; }).join('');
+  var d = document.getElementById('done');
+  if (n === 4) { d.className = 'fb ok'; d.innerHTML = 'Đủ 4 đèn xanh! So poster bây giờ với lúc đầu: bạn đọc được tiêu đề trong 5 giây chưa?'; } else { d.className = 'fb'; }
+}
+document.getElementById('ts').oninput = function () { st.titleSize = +this.value; draw(); };
+document.getElementById('mg').oninput = function () { st.margin = +this.value; draw(); };
+function seg(id, key) { document.querySelectorAll('#' + id + ' button').forEach(function (b) { b.onclick = function () { document.querySelectorAll('#' + id + ' button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); st[key] = b.getAttribute('data-v'); draw(); }; }); }
+seg('al', 'align'); seg('pl', 'palette');
+function save() {
+  var n = crits().filter(function (x) { return x.ok; }).length, score = n * 25;
+  SCORM.set('cmi.comments', (document.getElementById('why').value || '').slice(0, 250));
+  SCORM.finishScore(score, null, n === 4 ? 'completed' : 'incomplete');
+  var d = document.getElementById('done'); d.className = 'fb ' + (n === 4 ? 'ok' : 'no');
+  d.innerHTML = n === 4 ? 'Đã ghi nhận: hoàn thành phòng lab (100 điểm).<br><b>Bước tiếp theo:</b> bấm nút <b>Học tiếp</b> ở góc trên để sang bài Kiểm tra nhanh.' : 'Đã ghi nhận ' + score + ' điểm. Bật đủ 4 đèn xanh để hoàn thành hoạt động.';
+}
+function reset() { st = {titleSize: 14, align: 'messy', margin: 4, palette: 'rainbow'}; document.getElementById('ts').value = 14; document.getElementById('mg').value = 4;
+  ['al', 'pl'].forEach(function (id) { document.querySelectorAll('#' + id + ' button').forEach(function (b, i) { b.classList.toggle('on', i === 0); }); }); draw(); }
+SCORM.init(); draw();
+</script></body></html>

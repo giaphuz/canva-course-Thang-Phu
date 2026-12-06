@@ -71,7 +71,7 @@ class srs_next extends external_api {
                     'correct' => new external_value(PARAM_BOOL, 'Đáp án đúng'),
                 ])),
                 'grades' => new external_multiple_structure(new external_single_structure([
-                    'grade' => new external_value(PARAM_ALPHA, 'vhard/hard/ok/easy/veasy'),
+                    'grade' => new external_value(PARAM_ALPHA, 'again/hard/good/easy'),
                     'label' => new external_value(PARAM_TEXT, 'Nhãn'),
                     'interval' => new external_value(PARAM_TEXT, 'Lần ôn sau'),
                 ])),

@@ -1,0 +1,105 @@
+{{!
+    @template local_edtech/leaderboard_page
+
+    Bảng xếp hạng: thẻ Tháng này / Tháng trước / Bảng vàng. Bảng tháng gồm thẻ "bạn đang ở đâu" (kèm XP từng loại),
+    bục vinh danh top 3 (2 · 1 · 3) và danh sách từ hạng 4. Bảng vàng là kỷ lục chuỗi, không tính thưởng.
+}}
+<div class="edt-lbp">
+    <header class="edt-lbp__head">
+        <div>
+            <h2>{{title}}</h2>
+            {{^isfame}}<span class="edt-pill edt-pill--teal">Tháng {{monthlabel}}</span>{{/isfame}}
+        </div>
+        <details class="edt-lbp__rules">
+            <summary>Cách tính XP</summary>
+            <ul>
+                {{#pts}}
+                <li>Hoàn thành một bài, gồm nộp sản phẩm (huy hiệu Sao bạc): <b>+{{lesson}} XP</b>.</li>
+                <li>Hoàn thành một module (huy hiệu vàng): <b>+{{module}} XP</b>. Hoàn thành khoá: <b>+{{course}} XP</b>. Được giáo viên trao "Thiết kế xuất sắc": <b>+{{best}} XP</b>.</li>
+                <li>Câu đúng ở lần làm đầu (bài kiểm tra, câu hỏi trong video): <b>+{{star}} XP</b> (kèm sao), đúng hết một bài kiểm tra thêm <b>+{{star}} XP</b>.</li>
+                <li>Làm lại bài kiểm tra, đúng câu lần đầu làm sai: <b>+{{retry}} XP</b> (mỗi câu một lần, không có sao).</li>
+                <li>Mỗi ngày học đủ mục tiêu lộ trình của bạn: <b>+{{day}} XP</b> (lộ trình Tự do: học đủ {{freemin}} phút).</li>
+                <li>Ôn tập nhanh không có XP, nhưng mỗi thẻ ôn được sao (đổi thẻ bảo vệ chuỗi).</li>
+                {{/pts}}
+                <li>Bảng tính XP trong tháng, ngày 1 mọi người về 0; cấp độ tính tổng XP từ trước đến nay. Bằng XP: chuỗi ngày học dài hơn đứng trên, rồi tới ai đạt số XP đó sớm hơn.</li>
+                <li>Ngày 1 hằng tháng, top 5 tháng trước và người <b>tiến bộ nhất</b> (tăng XP nhiều nhất so với tháng trước, đạt từ {{pts.improvedmin}} XP) nhận thư chúc mừng kèm phần thưởng.</li>
+            </ul>
+        </details>
+    </header>
+
+    <nav class="edt-lbp__tabs" aria-label="Chọn bảng">
+        {{#tabs}}<a href="{{url}}" class="edt-lbp__tab{{#active}} is-active{{/active}}"{{#active}} aria-current="page"{{/active}}>{{label}}</a>{{/tabs}}
+    </nav>
+
+    {{#isfame}}
+    <p class="edt-lbp__note">Kỷ lục chuỗi ngày học dài nhất từ trước đến nay. Bảng này để vinh danh, không tính thưởng.</p>
+    {{#fameempty}}<div class="edt-lbp__empty"><p>Chưa có ai giữ được chuỗi.</p></div>{{/fameempty}}
+    <ol class="edt-lbp__list">
+        {{#fame}}
+        <li class="edt-lbp__row{{#isme}} is-me{{/isme}}">
+            <span class="edt-lbp__rank{{#place}} edt-lbp__rank--{{place}}{{/place}}">{{rank}}</span>
+            <span class="edt-lbp__avatar">{{{pic}}}</span>
+            <span class="edt-lbp__name">{{name}}{{#isme}} <em>(bạn)</em>{{/isme}}</span>
+            <span class="edt-lbp__stat" title="Kỷ lục chuỗi"><i class="edt-i3d edt-i3d--cup" aria-hidden="true"></i> <b>{{best}}</b> ngày</span>
+            <span class="edt-lbp__stat edt-lbp__stat--more" title="Chuỗi hiện tại"><i class="edt-i3d edt-i3d--lua" aria-hidden="true"></i> {{streak}}</span>
+        </li>
+        {{/fame}}
+    </ol>
+    {{/isfame}}
+
+    {{^isfame}}
+    {{#empty}}<div class="edt-lbp__empty"><p>{{#isprev}}Tháng này không có ai có XP.{{/isprev}}{{^isprev}}Chưa ai có XP tháng này. Học bài hôm nay là có XP đầu tiên!{{/isprev}}</p></div>{{/empty}}
+
+    {{#hasme}}{{#me}}
+    <div class="edt-lbp__me{{#top}} is-top{{/top}}">
+        <span class="edt-lbp__merank">#{{rank}}</span>
+        <div>
+            <p>Bạn {{#isprev}}đã đứng{{/isprev}}{{^isprev}}đang{{/isprev}} <b>hạng {{rank}}</b>/{{total}} với <b>{{points}} XP</b>.
+                {{^isprev}}{{#top}}Đang trong top 5 nhận thưởng, giữ phong độ nhé!{{/top}}{{^top}}Học đều mỗi ngày để leo vào top 5.{{/top}}{{/isprev}}</p>
+        </div>
+    </div>
+    {{/me}}{{/hasme}}
+    {{#nome}}
+    <div class="edt-lbp__me">
+        <span class="edt-lbp__merank">–</span>
+        <p>Bạn chưa có XP tháng này. Học xong một bài là có <b>{{pts.lesson}} XP</b>.</p>
+    </div>
+    {{/nome}}
+    {{#mine}}
+    <ul class="edt-lbp__mine" aria-label="Điểm tháng này của bạn theo từng loại">
+        <li><i class="edt-i3d edt-i3d--lich" aria-hidden="true"></i> Ngày học <b>{{day}}</b></li>
+        <li><i class="edt-i3d edt-i3d--sao" aria-hidden="true"></i> Câu đúng <b>{{star}}</b></li>
+        <li><i class="edt-i3d edt-i3d--so-tay" aria-hidden="true"></i> Bài &amp; mốc <b>{{lesson}}</b></li>
+    </ul>
+    {{/mine}}
+
+    {{#haspodium}}
+    <ol class="edt-podium" aria-label="Top 3">
+        {{#podium}}
+        <li class="edt-podium__col edt-podium__col--{{place}}{{#isme}} is-me{{/isme}}">
+            <div class="edt-podium__who">
+                <span class="edt-podium__pic">{{{pic}}}<i class="edt-podium__badge" aria-hidden="true">{{rank}}</i></span>
+                <b class="edt-podium__name">{{name}}{{#isme}} <em>(bạn)</em>{{/isme}}</b>
+                <span class="edt-podium__streak"><b>{{points}}</b> <small>XP</small></span>
+            </div>
+            <div class="edt-podium__step"><span>{{rank}}</span></div>
+        </li>
+        {{/podium}}
+    </ol>
+    {{/haspodium}}
+
+    {{#hasrest}}
+    <ol class="edt-lbp__list" start="4">
+        {{#rest}}
+        <li class="edt-lbp__row{{#isme}} is-me{{/isme}}">
+            <span class="edt-lbp__rank">{{rank}}</span>
+            <span class="edt-lbp__avatar">{{{pic}}}</span>
+            <span class="edt-lbp__name">{{name}}{{#isme}} <em>(bạn)</em>{{/isme}}{{#path}} <small class="edt-lbp__path">{{path}}</small>{{/path}}</span>
+            <span class="edt-lbp__stat" title="XP tháng"><b>{{points}}</b> XP</span>
+            <span class="edt-lbp__stat edt-lbp__stat--more" title="Chuỗi hiện tại"><i class="edt-i3d edt-i3d--lua" aria-hidden="true"></i> {{streak}}</span>
+        </li>
+        {{/rest}}
+    </ol>
+    {{/hasrest}}
+    {{/isfame}}
+</div>

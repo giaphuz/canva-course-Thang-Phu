@@ -69,6 +69,7 @@ $groups = [
 if (is_siteadmin()) {
     $groups['Cho quản trị viên'] = [
         ['Người dùng', 'Tìm, xác nhận, khoá, sửa hồ sơ, đặt lại mật khẩu.', 'user-round', $u('/local/edtech/users.php')],
+        ['Tạo tài khoản', 'Tạo từng người hoặc nhập cả danh sách từ file CSV, ghi danh luôn.', 'user-round', $u('/local/edtech/newusers.php')],
         ['Hồ sơ của tôi', 'Sửa tên, email, thông tin cá nhân.', 'house', $u('/local/edtech/edituser.php')],
         ['Cách đăng nhập', 'Bật tắt Google, đăng ký, xác nhận email.', 'lock', $u('/local/edtech/loginset.php')],
         ['Mọi cài đặt', 'Gõ từ khoá để tìm bất kỳ cài đặt nào.', 'monitor', $u('/local/edtech/allsettings.php')],

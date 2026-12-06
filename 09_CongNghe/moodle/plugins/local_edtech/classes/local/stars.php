@@ -12,87 +12,15 @@ namespace local_edtech\local;
  * Sao từ câu hỏi lồng trong video tương tác (mod_interactivevideo).
  *
  * Video tương tác tự lưu từng câu đã làm và số XP đạt được. Ở mỗi nhịp học trên trang video,
- * câu nào đạt trọn XP lần đầu được +10 sao (một lần duy nhất cho mỗi câu).
+ * câu nào đạt trọn XP lần đầu được +10 sao (một lần duy nhất cho mỗi câu), và câu đã làm (đúng hay sai)
+ * vào Ôn tập nhanh qua bản sao trong ngân hàng câu hỏi (idnumber "ivq-<mã nội dung H5P>",
+ * tạo bằng 09_CongNghe/moodle/build/cau_hoi_video_on_tap.php).
  *
  * @package    local_edtech
  * @copyright  2026 CLB EdTech Bách Khoa
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class stars {
-
-    /**
-     * Các câu hỏi H5P người học đã làm xong trong một video: mã mục => [xp, ok (đúng hết), time (mili giây)].
-     * Đúng/sai nằm ở đoạn "điểm/tổng" của reportView (ví dụ "1/1"), không phải ở xp: câu sai vẫn được xp khi làm xong.
-     * Thiếu đoạn điểm thì coi là chưa đúng.
-     */
-    public static function video_results(int $userid, int $cmid): array {
-        global $DB;
-        if (!$DB->get_manager()->table_exists('interactivevideo_completion')) {
-            return [];
-        }
-        // Cột "cmid" của bảng tiến độ video tương tác thực ra lưu mã bản ghi interactivevideo (instance), không phải mã hoạt động.
-        $instance = (int) $DB->get_field('course_modules', 'instance', ['id' => $cmid]);
-        $completion = $DB->get_record_select('interactivevideo_completion', 'userid = ? AND cmid IN (?, ?)',
-            [$userid, $instance, $cmid], 'id, completeditems, completiondetails', IGNORE_MULTIPLE);
-        if (!$completion) {
-            return [];
-        }
-        $completed = json_decode((string) $completion->completeditems, true) ?: [];
-        if (!$completed) {
-            return [];
-        }
-        $details = [];
-        foreach ((json_decode((string) $completion->completiondetails, true) ?: []) as $entry) {
-            $entry = is_string($entry) ? json_decode($entry, true) : $entry;
-            if (is_array($entry) && isset($entry['id'])) {
-                $details[(int) $entry['id']] = $entry;
-            }
-        }
-        [$insql, $params] = $DB->get_in_or_equal(array_map('intval', $completed));
-        $items = $DB->get_records_select('interactivevideo_items', "id $insql AND type = 'contentbank'", $params, '', 'id, xp');
-        $out = [];
-        foreach ($items as $item) {
-            $entry = $details[$item->id] ?? [];
-            $ok = false;
-            foreach (explode('|', (string) ($entry['reportView'] ?? '')) as $part) {
-                if (preg_match('~^\s*(\d+)\s*/\s*(\d+)\s*$~', $part, $m)) {
-                    $ok = (int) $m[2] > 0 && (int) $m[1] >= (int) $m[2];
-                    break;
-                }
-            }
-            $out[(int) $item->id] = [
-                'xp' => isset($entry['xp']) ? (float) $entry['xp'] : null,
-                'ok' => $ok,
-                'time' => (int) ($entry['timecompleted'] ?? 0),
-                'itemxp' => (float) $item->xp,
-            ];
-        }
-        return $out;
-    }
-
-    /**
-     * Đưa câu hỏi video vừa làm vào bộ ôn tập. Câu làm xong trong vài phút gần đây là "mới": trả về để hỏi độ khó ngay.
-     * Câu làm từ trước (đồng bộ bù) vào bộ ôn tập lặng lẽ, giữ lịch mặc định.
-     *
-     * @return array danh sách thẻ mới: id, question, ok, grades
-     */
-    public static function sync_video_cards(int $userid, int $cmid): array {
-        global $DB;
-        $fresh = [];
-        $results = self::video_results($userid, $cmid);
-        foreach ($results as $itemid => $res) {
-            $created = srs::add_card($userid, $itemid, $res['ok'], srs::SRC_VIDEO);
-            if (!$created || $res['time'] < (time() - 600) * 1000) {
-                continue;
-            }
-            $card = $DB->get_record('local_edtech_srs', ['userid' => $userid, 'source' => srs::SRC_VIDEO, 'questionid' => $itemid]);
-            $data = $card ? srs::export($card) : null;
-            if ($data) {
-                $fresh[] = ['id' => $data['id'], 'question' => $data['question'], 'ok' => (bool) $res['ok'], 'grades' => $data['grades']];
-            }
-        }
-        return $fresh;
-    }
 
     /**
      * Đồng bộ sao cho một video.
@@ -124,15 +52,98 @@ class stars {
             }
         }
         [$insql, $params] = $DB->get_in_or_equal(array_map('intval', $completed));
-        $items = $DB->get_records_select('interactivevideo_items', "id $insql AND type = 'contentbank'", $params, '', 'id, xp');
+        $items = $DB->get_records_select('interactivevideo_items', "id $insql AND type = 'contentbank'", $params, '', 'id, xp, contentid');
+        $cards = self::bank_questions(array_map(fn($i) => 'ivq-' . (int) $i->contentid, $items));
         $earned = 0;
         foreach ($items as $item) {
-            $got = isset($details[$item->id]['xp']) ? (float) $details[$item->id]['xp'] : null;
-            $full = (float) $item->xp <= 0 || ($got !== null && $got + 0.001 >= (float) $item->xp);
-            if ($full && state::award_stars($userid, util::stars_per_correct(), 'ivq', (int) $item->id)) {
+            $correct = self::is_correct($details[$item->id] ?? null, $item);
+            $qid = $cards['ivq-' . (int) $item->contentid] ?? 0;
+            // Sao chỉ cho lần làm đầu: câu đã có thẻ ôn nghĩa là đã ghi nhận lần làm trước, làm lại đúng không thêm sao.
+            $first = $qid ? srs::add_card($userid, $qid, $correct) : true;
+            if ($correct && $first && state::award_stars($userid, util::stars_per_correct(), 'ivq', (int) $item->id)) {
                 $earned += util::stars_per_correct();
             }
         }
         return $earned;
+    }
+
+    /**
+     * Câu trong video trả lời đúng hay sai. Video tương tác ghi đủ XP kể cả khi sai, nên đọc điểm H5P "đạt/tối đa"
+     * trong reportView ("##giờ|thời lượng|1/1|biểu tượng|xp"); không có thì mới dựa vào XP.
+     */
+    public static function is_correct(?array $detail, \stdClass $item): bool {
+        if ($detail && preg_match('~\|(\d+(?:\.\d+)?)/(\d+(?:\.\d+)?)\|~', (string) ($detail['reportView'] ?? ''), $m)) {
+            return (float) $m[2] > 0 && (float) $m[1] + 0.001 >= (float) $m[2];
+        }
+        $got = isset($detail['xp']) ? (float) $detail['xp'] : null;
+        return (float) $item->xp <= 0 || ($got !== null && $got + 0.001 >= (float) $item->xp);
+    }
+
+    /**
+     * Gỡ sao đã cộng nhầm cho câu video trả lời sai (trước khi sửa cách đọc đúng/sai): trừ sao, gỡ điểm tháng đi kèm,
+     * và cho câu đó gặp lại sau 10 phút. Chạy lại nhiều lần được.
+     *
+     * @return int số dòng sao đã gỡ
+     */
+    public static function revoke_wrong(): int {
+        global $DB;
+        if (!$DB->get_manager()->table_exists('interactivevideo_completion')) {
+            return 0;
+        }
+        $sql = "SELECT s.id, s.userid, s.amount, s.refid, i.xp, i.contentid, i.annotationid
+                  FROM {local_edtech_stars} s
+                  JOIN {interactivevideo_items} i ON i.id = s.refid
+                 WHERE s.reason = 'ivq'";
+        $revoked = 0;
+        foreach ($DB->get_records_sql($sql) as $row) {
+            $completion = $DB->get_record('interactivevideo_completion', ['userid' => $row->userid, 'cmid' => $row->annotationid],
+                'id, completiondetails', IGNORE_MULTIPLE);
+            $detail = null;
+            foreach ((json_decode((string) ($completion->completiondetails ?? ''), true) ?: []) as $entry) {
+                $entry = is_string($entry) ? json_decode($entry, true) : $entry;
+                if (is_array($entry) && (int) ($entry['id'] ?? 0) === (int) $row->refid) {
+                    $detail = $entry;
+                }
+            }
+            if (!$detail || self::is_correct($detail, $row)) {
+                continue;
+            }
+            $DB->delete_records('local_edtech_stars', ['id' => $row->id]);
+            $DB->delete_records('local_edtech_points', ['userid' => $row->userid, 'reason' => 'star', 'refid' => $row->id]);
+            $st = state::get((int) $row->userid);
+            $st->stars = max(0, (int) $st->stars - (int) $row->amount);
+            state::save($st);
+            $qid = self::bank_questions(['ivq-' . (int) $row->contentid])['ivq-' . (int) $row->contentid] ?? 0;
+            if ($qid) {
+                $DB->set_field_select('local_edtech_srs', 'due', time() + 600, 'userid = ? AND questionid = ? AND reps = 0',
+                    [$row->userid, $qid]);
+            }
+            $revoked++;
+        }
+        return $revoked;
+    }
+
+    /**
+     * Mã câu hỏi (phiên bản mới nhất) trong ngân hàng theo idnumber.
+     *
+     * @param string[] $idnumbers
+     * @return array<string, int> idnumber => questionid
+     */
+    protected static function bank_questions(array $idnumbers): array {
+        global $DB;
+        if (!$idnumbers) {
+            return [];
+        }
+        [$insql, $params] = $DB->get_in_or_equal(array_values(array_unique($idnumbers)));
+        $rows = $DB->get_records_sql("SELECT qv.questionid, qbe.idnumber, qv.version
+                                        FROM {question_bank_entries} qbe
+                                        JOIN {question_versions} qv ON qv.questionbankentryid = qbe.id
+                                       WHERE qbe.idnumber $insql
+                                    ORDER BY qv.version ASC", $params);
+        $map = [];
+        foreach ($rows as $row) {
+            $map[$row->idnumber] = (int) $row->questionid;
+        }
+        return $map;
     }
 }

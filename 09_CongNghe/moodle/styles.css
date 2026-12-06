@@ -1,0 +1,29 @@
+
+/* Bảng Xếp hạng/Hồ sơ trên điện thoại: cuộn ngang trong bảng thay vì làm cả trang tràn. */
+@media (max-width: 640px) {
+    .edtech-table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .edtech-table td,
+    .edtech-table th {
+        padding-left: 8px;
+        padding-right: 8px;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* Bảng điều khiển của quản trị viên/giáo viên: chỉ giữ "Tổng quan về khoá học" (khoá học nằm ngay đây). */
+body#page-my-index [data-block="timeline"],
+body#page-my-index [data-block="calendar_month"],
+body#page-my-index [data-block="recentlyaccesseditems"],
+body#page-my-index #theme_boost-drawers-blocks,
+body#page-my-index [data-target="theme_boost-drawers-blocks"] {
+    display: none !important;
+}
+
+body#page-my-index [data-block="myoverview"] form:has(.btn-primary) {
+    display: none !important;
+}

@@ -38,9 +38,9 @@ $functions = [
         'ajax' => true,
         'loginrequired' => true,
     ],
-    'local_edtech_srs_rate' => [
-        'classname' => \local_edtech\external\srs_rate::class,
-        'description' => 'Ghi độ khó người học chọn ngay sau lần làm đầu tiên một câu hỏi (quiz hoặc video).',
+    'local_edtech_rate' => [
+        'classname' => \local_edtech\external\rate::class,
+        'description' => 'Chọn độ khó ngay sau khi trả lời câu hỏi (bài kiểm tra, video) để xếp lịch ôn tập.',
         'type' => 'write',
         'ajax' => true,
         'loginrequired' => true,

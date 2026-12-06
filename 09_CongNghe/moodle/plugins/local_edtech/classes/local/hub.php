@@ -45,7 +45,7 @@ class hub {
             foreach (array_slice($issued, 0, 8) as $b) {
                 $badges[] = [
                     'name' => format_string($b->name),
-                    'image' => \moodle_url::make_pluginfile_url($context->id, 'badges', 'badgeimage', $b->id, '/', 'f2', false)->out(false),
+                    'image' => \moodle_url::make_pluginfile_url($context->id, 'badges', 'badgeimage', $b->id, '/', 'f2', false)->out(false) . '?v=2',
                     'url' => (new \moodle_url('/badges/badge.php', ['hash' => $b->uniquehash]))->out(false),
                 ];
             }
@@ -53,24 +53,16 @@ class hub {
             $badgetotal = $DB->count_records_select('badge', 'courseid = ? AND status IN (1, 3)', [$courseid]);
         }
 
-        // Bảng xếp hạng: học viên chỉ thấy bảng của lộ trình mình; giáo viên thấy cả 4.
-        $boards = [];
-        if ($canall && !$isstudent) {
-            $first = true;
-            foreach (util::paths() as $key => $def) {
-                $b = leaderboard::export($key, (int) $user->id, 5, $courseid);
-                $b['active'] = $first;
-                $b['key'] = $key;
-                $b['short'] = $def['short'];
-                $boards[] = $b;
-                $first = false;
-            }
-        } else if ($st->path) {
-            $b = leaderboard::export($st->path, (int) $user->id, 5, $courseid);
-            $b['active'] = true;
-            $b['key'] = $st->path;
-            $b['short'] = util::paths()[$st->path]['short'];
-            $boards[] = $b;
+        // Bảng xếp hạng tháng: một bảng chung cho mọi lộ trình.
+        $board = leaderboard::export((int) $user->id, 5, $courseid);
+        $monthstart = points::month_start();
+        $board['mypoints'] = points::total((int) $user->id, $monthstart, points::month_start(1));
+
+        // Cấp độ (tổng điểm tích luỹ) và tiến độ hoàn thành khoá.
+        $level = null;
+        if ($isstudent) {
+            $level = points::level((int) $user->id);
+            $level['coursepct'] = (int) round((float) \core_completion\progress::get_course_progress_percentage(get_course($courseid), (int) $user->id));
         }
 
         $slots = [];
@@ -90,13 +82,13 @@ class hub {
             'hasthreshold' => $sum['needseconds'] > 0,
             'initialjson' => json_encode($initial, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
             'due' => $initial['due'],
+            'perfurl' => (new \moodle_url('/local/edtech/hieusuat.php'))->out(false),
             'badges' => $badges,
             'badgecount' => $badgecount,
             'badgetotal' => $badgetotal,
             'hasbadges' => !empty($badges),
-            'boards' => $boards,
-            'hasboards' => !empty($boards),
-            'multiboard' => count($boards) > 1,
+            'board' => $board,
+            'level' => $level,
             'nopath' => $isstudent && !$st->path,
             'pathchoiceurl' => $pathcm,
             'profileurl' => (new \moodle_url('/local/edtech/profile.php'))->out(false),

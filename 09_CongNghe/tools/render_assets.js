@@ -48,10 +48,39 @@ async function shoot(c, target, out, { w, h, scale = 1, transparent = false }) {
   console.log(path.relative(PROJECT, out));
 }
 
+// Bộ huy hiệu v2 (12/2026): node render_assets.js --badges2  -> 06_TaiNguyenChung/HuyHieu/v2/*.png
+const BADGES2 = [
+  ["bac-0.1", { kind: "silver", label: "BÀI 0.1", icon: "but" }],
+  ["bac-0.2", { kind: "silver", label: "BÀI 0.2", icon: "kinh-lup" }],
+  ["bac-1.1", { kind: "silver", label: "BÀI 1.1", icon: "loa" }],
+  ["bac-1.2", { kind: "silver", label: "BÀI 1.2", icon: "buc-anh" }],
+  ["bac-1.3", { kind: "silver", label: "BÀI 1.3", icon: "chu" }],
+  ["bac-1.4", { kind: "silver", label: "BÀI 1.4", icon: "tep-moi" }],
+  ["bac-2.1", { kind: "silver", label: "BÀI 2.1", icon: "may-tinh" }],
+  ["bac-2.2", { kind: "silver", label: "BÀI 2.2", icon: "bieu-do" }],
+  ["bac-3.1", { kind: "silver", label: "BÀI 3.1", icon: "tep-chu" }],
+  ["bac-3.2", { kind: "silver", label: "BÀI 3.2", icon: "bang-mau" }],
+  ["vang-M0", { kind: "gold", label: "MODULE 0", frog: "frog-book.png" }],
+  ["vang-M1", { kind: "gold", label: "MODULE 1", frog: "frog-megaphone.png" }],
+  ["vang-M2", { kind: "gold", label: "MODULE 2", frog: "frog-wave.png" }],
+  ["vang-M3", { kind: "gold", label: "MODULE 3", frog: "frog-magnifier.png" }],
+  ["hoan-thanh", { kind: "done", label: "HOÀN THÀNH", icon: "cup" }],
+  ["xuat-sac", { kind: "best", label: "XUẤT SẮC", icon: "vuong-mien" }],
+  // Huy hiệu thành tích (thói quen học), không kèm XP: local_edtech\localchievements tự trao.
+  ["chuoi-7", { kind: "silver", label: "7 NGÀY", icon: "lua" }],
+  ["chuoi-30", { kind: "silver", label: "30 NGÀY", icon: "lua" }],
+  ["cham-on", { kind: "silver", label: "CHĂM ÔN", icon: "bong-den" }],
+];
+
 (async () => {
   const c = await cdp();
   try {
     await c.send("Page.enable");
+    if (process.argv.includes("--badges2")) {
+      for (const [name, p] of BADGES2)
+        await shoot(c, url("badge_v2.html", encodeURIComponent(JSON.stringify(p))), path.join(PROJECT, "06_TaiNguyenChung", "HuyHieu", "v2", name + ".png"), { w: 512, h: 512, transparent: true });
+      return;
+    }
     for (const [name, p] of BADGES)
       await shoot(c, url("badge.html", encodeURIComponent(JSON.stringify(p))), path.join(PROJECT, "06_TaiNguyenChung", "HuyHieu", name + ".png"), { w: 512, h: 512, transparent: true });
     // 297x210mm ở 96dpi = 1122.52 x 793.7px; x3.125 = 3508 x 2480 (300dpi)

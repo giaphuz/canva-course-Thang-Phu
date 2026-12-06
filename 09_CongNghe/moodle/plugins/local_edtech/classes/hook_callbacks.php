@@ -9,6 +9,8 @@
 namespace local_edtech;
 
 use local_edtech\local\assistant;
+use local_edtech\local\requests;
+use local_edtech\local\srs;
 use local_edtech\local\state;
 use local_edtech\local\util;
 
@@ -75,11 +77,32 @@ class hook_callbacks {
         if (during_initial_install() || (defined('CLI_SCRIPT') && CLI_SCRIPT) || !empty($GLOBALS['CFG']->upgraderunning)) {
             return;
         }
-        if (empty($_COOKIE[\local_edtech\local\authflow::COOKIE]) || strpos((string) $SCRIPT, '/login/logout.php') !== false) {
+        // Chỉ tự đăng nhập ở lần mở trang thật. Các yêu cầu nền không có phiên (AJAX, dịch vụ web) mà chạy ở đây sẽ
+        // dùng hết mã giữ đăng nhập mà không tạo được phiên, lần sau người học lại phải đăng nhập.
+        if ((defined('NO_MOODLE_COOKIES') && NO_MOODLE_COOKIES) || (defined('AJAX_SCRIPT') && AJAX_SCRIPT)
+                || (defined('WS_SERVER') && WS_SERVER) || ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
             return;
         }
         try {
-            \local_edtech\local\authflow::autologin();
+            if (!empty($_COOKIE[\local_edtech\local\authflow::COOKIE]) && strpos((string) $SCRIPT, '/login/logout.php') === false) {
+                \local_edtech\local\authflow::autologin();
+            }
+            // Mở trang chủ khi đã đăng nhập (Moodle sẽ đưa tới Bảng điều khiển trước khi các hook khác kịp chạy):
+            // học viên vào thẳng khoá, người chưa vào khoá nào (đang chờ duyệt) tới Tổng quan khoá học.
+            if (isloggedin() && !isguestuser() && !is_siteadmin() && in_array((string) $SCRIPT, ['/index.php', '/'], true)
+                    && !isset($_GET['redirect'])) {
+                $userid = (int) $GLOBALS['USER']->id;
+                $to = null;
+                if (util::is_student($userid)) {
+                    $to = new \moodle_url('/course/view.php', ['id' => util::courseid()]);
+                } else if (!enrol_get_all_users_courses($userid, true, 'id') && !requests::approver_courses($userid)) {
+                    $to = new \moodle_url('/local/edtech/tongquan.php');
+                }
+                if ($to) {
+                    header('Location: ' . $to->out(false), true, 303);
+                    exit;
+                }
+            }
         } catch (\Throwable $e) {
             debugging('local_edtech autologin: ' . $e->getMessage(), DEBUG_DEVELOPER);
         }
@@ -89,7 +112,7 @@ class hook_callbacks {
      * Trước khi gửi trang: giáo viên đang chờ duyệt và người đăng nhập bằng Google chưa chọn vai trò được đưa tới trang phù hợp.
      */
     public static function before_http_headers(\core\hook\output\before_http_headers $hook): void {
-        global $PAGE, $USER, $DB, $SESSION;
+        global $PAGE, $USER, $DB;
         if (self::skip()) {
             return;
         }
@@ -98,10 +121,16 @@ class hook_callbacks {
         if (strpos($pagetype, 'login-signup') === 0) {
             redirect(new \moodle_url('/local/edtech/index.php', ['auth' => 'signup']));
         }
-        // Mọi người đăng nhập vào giao diện học viên (Tổng quan) thay cho trang chủ, Bảng điều khiển và trang khoá của Moodle.
-        // Biên soạn vẫn vào được: bật chế độ chỉnh sửa, hoặc dùng liên kết "Biên soạn trong Moodle" (?classic=1).
-        if (optional_param('classic', 0, PARAM_BOOL)) {
-            $SESSION->edtech_classic = true;
+        // Trang chủ Moodle: học viên vào thẳng khoá.
+        if ($pagetype === 'site-index' && isloggedin() && !isguestuser() && util::is_student((int) $USER->id)) {
+            redirect(new \moodle_url('/course/view.php', ['id' => util::courseid()]));
+        }
+        // Trang "Các huy hiệu" gốc (bảng tiêu chí dài): học viên dễ tưởng là huy hiệu mình đang có. Chuyển sang trang
+        // huy hiệu của khoá (đã nhận / chưa đạt rõ ràng). Giáo viên, admin vẫn dùng trang gốc để quản lý.
+        if (in_array($pagetype, ['badges-view', 'badges-index'], true) && optional_param('type', 0, PARAM_INT) == 2
+                && optional_param('id', 0, PARAM_INT) == util::courseid()
+                && isloggedin() && !isguestuser() && util::is_student((int) $USER->id)) {
+            redirect(new \moodle_url('/local/edtech/badges.php', ['course' => util::courseid()]));
         }
         if (isloggedin() && !isguestuser()) {
             $maincourse = !empty($PAGE->course->id) && (int) $PAGE->course->id === util::courseid();
@@ -164,125 +193,32 @@ class hook_callbacks {
         if ((!$st || empty($st->role)) && $USER->auth === 'oauth2' && !enrol_get_all_users_courses($USER->id, false, 'id')) {
             redirect(new \moodle_url('/local/edtech/onboarding.php'));
         }
-    }
-
-    /** @var bool|null trang hiện tại có dùng "khung học viên" (thanh bên, thanh tab) không */
-    protected static $skin = null;
-
-    /**
-     * Trang Moodle (quiz, bài tập, video, hồ sơ, xếp hạng...) được bọc trong khung học viên khi người học đăng nhập.
-     * Không bọc: chế độ chỉnh sửa, ?classic=1, trang quản trị và các biểu mẫu soạn nội dung của người có quyền sửa khoá.
-     */
-    public static function use_skin(): bool {
-        global $PAGE, $SESSION;
-        if (self::$skin !== null) {
-            return self::$skin;
-        }
-        self::$skin = false;
-        if (!isloggedin() || isguestuser() || !empty($SESSION->edtech_classic) || !$PAGE->has_set_url()) {
-            return false;
-        }
-        if (!in_array($PAGE->pagelayout, ['standard', 'course', 'incourse', 'report', 'mydashboard', 'mypublic', 'frontpage', 'coursecategory', 'base'], true)) {
-            return false;
-        }
-        if ($PAGE->user_is_editing() || \core\session\manager::is_loggedinas()) {
-            return false;
-        }
-        $path = $PAGE->url->get_path(false);
-        if (preg_match('~/(admin|backup|question|enrol|grade|report|calendar|message|blog|tag|badges|cohort|competency)/~', $path)
-                || preg_match('~/user/(edit|editadvanced|management|index|preferences|files)~', $path)
-                || preg_match('~/course/(modedit|edit|editsection|management|delete|bulkchange|jumpto)~', $path)
-                || preg_match('~/login/~', $path)) {
-            return false;
-        }
-        // Người có quyền sửa khoá chỉ thấy khung này ở các trang xem (không phải trang chấm điểm, cài đặt).
-        $courseid = !empty($PAGE->course->id) ? (int) $PAGE->course->id : 0;
-        if ($courseid > 1 && has_capability('moodle/course:update', \context_course::instance($courseid))) {
-            $isview = preg_match('~/mod/[a-z0-9_]+/view\.php$~', $path) && !optional_param('action', '', PARAM_ALPHANUMEXT);
-            $ours = strpos($path, '/local/edtech/') !== false || preg_match('~/user/profile\.php$~', $path);
-            if (!$isview && !$ours) {
-                return false;
-            }
-        }
-        return self::$skin = true;
-    }
-
-    /** @var array|null|false thanh hoạt động (thoát, tiến độ trong bài, trước/sau) */
-    protected static $bar = false;
-
-    /**
-     * Thanh trên cùng khi người học đang ở trong một hoạt động của khoá: nút thoát về Lộ trình,
-     * tiến độ trong bài (bước i/N) và nút trước/sau. Null nếu không phải trang hoạt động của khoá chính.
-     */
-    public static function activity_bar(): ?array {
-        global $PAGE;
-        if (self::$bar !== false) {
-            return self::$bar;
-        }
-        self::$bar = null;
-        $cm = $PAGE->cm;
-        if (!$cm || (int) $PAGE->course->id !== util::courseid()) {
-            return null;
-        }
-        try {
-            $modinfo = get_fast_modinfo($PAGE->course);
-            $items = assistant::ordered($modinfo);
-            $pos = null;
-            foreach ($items as $i => $item) {
-                if ((int) $item['cm']->id === (int) $cm->id) {
-                    $pos = $i;
-                    break;
+        // Khoá nhận đơn mà người này chưa được duyệt: về mục "Các khoá của CLB" để gửi / xem đơn
+        // (không để lọt vào trang ghi danh gốc của Moodle).
+        if (strpos($pagetype, 'course-view') === 0 || $pagetype === 'enrol-index') {
+            $cid = (int) ($PAGE->course->id ?? 0);
+            if ($cid && $cid !== SITEID && $DB->record_exists('local_edtech_coursecfg', ['courseid' => $cid])) {
+                $ctx = \context_course::instance($cid);
+                if (!is_enrolled($ctx, $USER, '', true) && !requests::can_approve($cid)
+                        && !has_capability('moodle/course:view', $ctx)) {
+                    redirect(new \moodle_url('/local/edtech/tongquan.php', ['course' => $cid], 'cac-khoa'));
                 }
             }
-            if ($pos === null) {
-                return null;
-            }
-            $cur = $items[$pos]['cm'];
-            $top = $items[$pos]['top'];
-            $section = $cur->get_section_info();
-            $usable = fn($c) => $c->uservisible && $c->url && $c->is_visible_on_course_page();
-            $sibling = [];
-            foreach ($items as $item) {
-                if ($item['cm']->sectionnum == $cur->sectionnum && $usable($item['cm'])) {
-                    $sibling[] = (int) $item['cm']->id;
-                }
-            }
-            $step = array_search((int) $cur->id, $sibling, true);
-            $step = $step === false ? 1 : $step + 1;
-            $total = max(1, count($sibling));
-            $prev = $next = null;
-            for ($i = $pos - 1; $i >= 0; $i--) {
-                if ($usable($items[$i]['cm'])) {
-                    $prev = $items[$i]['cm'];
-                    break;
-                }
-            }
-            for ($i = $pos + 1; $i < count($items); $i++) {
-                if ($usable($items[$i]['cm'])) {
-                    $next = $items[$i]['cm'];
-                    break;
-                }
-            }
-            $title = \local_edtech\local\dashboard::clean_name(get_section_name($PAGE->course, $section));
-            return self::$bar = [
-                'exiturl' => (new \moodle_url('/local/edtech/path.php', [], 'mod-' . (int) $top->section))->out(false),
-                'title' => $title,
-                'step' => $step,
-                'total' => $total,
-                'percent' => (int) round(100 * $step / $total),
-                'hasprev' => (bool) $prev,
-                'prevurl' => $prev ? $prev->url->out(false) : '',
-                'hasnext' => (bool) $next,
-                'nexturl' => $next ? $next->url->out(false) : '',
-            ];
-        } catch (\Throwable $e) {
-            debugging('local_edtech bar: ' . $e->getMessage(), DEBUG_DEVELOPER);
-            return null;
+        }
+        // Trang chủ với người chưa vào khoá nào (đang chờ duyệt): về Tổng quan khoá học.
+        if ($pagetype === 'site-index' && !util::is_student((int) $USER->id) && !requests::approver_courses()) {
+            redirect(new \moodle_url('/local/edtech/tongquan.php'));
         }
     }
 
-    /** Đầu thân trang: thanh bên (máy tính), thanh tab dưới (điện thoại) và nút quay lại. */
+    /** Đầu thân trang: giao diện Edtech (thanh bên, thanh tab, nút quay lại), ô tìm khoá và dải nhắc xác nhận Gmail. */
     public static function before_standard_top_of_body_html_generation(\core\hook\output\before_standard_top_of_body_html_generation $hook): void {
+        self::skin_top_of_body($hook);
+        self::extras_top_of_body($hook);
+    }
+
+    /** Thanh bên (máy tính), thanh tab dưới (điện thoại) và nút quay lại. */
+    protected static function skin_top_of_body(\core\hook\output\before_standard_top_of_body_html_generation $hook): void {
         global $PAGE, $USER, $OUTPUT;
         if (self::skip()) {
             return;
@@ -335,8 +271,14 @@ class hook_callbacks {
         if (self::skip()) {
             return;
         }
+        global $PAGE, $USER;
         if (self::is_hero_page()) {
             $hook->add_attribute('data-edtech-hero', '1');
+        }
+        // Học viên trong khoá chính: để CSS ẩn những khối chỉ dành cho giáo viên (vd. "Tiến độ hoàn thành").
+        if (isloggedin() && !isguestuser() && !empty($PAGE->course->id) && (int) $PAGE->course->id === util::courseid()
+                && util::is_student((int) $USER->id)) {
+            $hook->add_attribute('data-edtech-student', '1');
         }
         $prefs = self::prefs();
         if (!empty($prefs['reducemotion'])) {
@@ -394,21 +336,65 @@ class hook_callbacks {
     }
 
     /**
-     * Nội dung khoá (chân trang, ảnh ếch) ghi đường dẫn tuyệt đối /local/edtech/... Khi Moodle nằm trong thư mục con
-     * (vd http://localhost/moodle) ảnh sẽ vỡ: thêm tiền tố wwwroot cho ảnh. Ở tên miền gốc thì không in gì.
+     * Ô tìm khoá đặt ngay sau logo trên thanh trên cùng (đoạn script nhỏ chuyển nó vào thanh điều hướng của theme).
+     * Kết quả là trang tìm khoá có sẵn của Moodle; trên điện thoại chỉ hiện nút kính lúp mở trang đó.
      */
-    private static function subpath_fixer(): string {
-        global $CFG;
-        $path = rtrim((string) parse_url($CFG->wwwroot, PHP_URL_PATH), '/');
-        if ($path === '') {
-            return '';
+    protected static function course_search_html(): string {
+        $action = (new \moodle_url('/course/search.php'))->out(false);
+        $q = s(optional_param('search', '', PARAM_TEXT));
+        return '<form id="edtech-coursesearch" class="edtech-coursesearch" role="search" action="' . $action . '" method="get" hidden>'
+            . '<label class="visually-hidden" for="edtech-coursesearch-q">Tìm khoá học</label>'
+            . '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
+            . '<input id="edtech-coursesearch-q" type="search" name="search" value="' . $q . '" placeholder="Tìm khoá học…" autocomplete="off">'
+            . '<a class="edtech-coursesearch__m" href="' . $action . '" aria-label="Tìm khoá học">'
+            . '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>'
+            . '</form><script>(function(){var f=document.getElementById("edtech-coursesearch");if(!f)return;'
+            . 'function put(){var b=document.querySelector("nav.navbar .navbar-brand");if(!b)return false;'
+            . 'b.insertAdjacentElement("afterend",f);f.hidden=false;return true;}'
+            . 'if(!put()){document.addEventListener("DOMContentLoaded",put);}})();</script>';
+    }
+
+    /** Đầu trang: dải nhắc xác nhận Gmail cho người đăng ký bằng form mà chưa bấm link trong thư. */
+    protected static function extras_top_of_body(
+            \core\hook\output\before_standard_top_of_body_html_generation $hook): void {
+        global $PAGE, $USER;
+        // Ô tìm khoá cạnh logo: gửi tới trang tìm khoá gốc của Moodle (/course/search.php).
+        if (!self::skip() && isloggedin() && !isguestuser() && !in_array($PAGE->pagelayout, ['login', 'embedded', 'popup', 'maintenance'], true)) {
+            $hook->add_html(self::course_search_html());
         }
-        return '<script>(function(p){function f(r){r.querySelectorAll("img[src^=\\"/local/edtech/\\"]").forEach(function(i){'
-            . 'i.setAttribute("src",p+i.getAttribute("src"));});}'
-            . 'function g(){f(document);new MutationObserver(function(m){m.forEach(function(x){x.addedNodes.forEach(function(n){'
-            . 'if(n.nodeType===1){f(n);}});});}).observe(document.body,{childList:true,subtree:true});}'
-            . 'if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",g);}else{g();}})('
-            . json_encode($path) . ');</script>';
+        if (self::skip() || !isloggedin() || isguestuser() || is_siteadmin() || \core\session\manager::is_loggedinas()) {
+            return;
+        }
+        if ($PAGE->pagelayout === 'login' || $PAGE->pagelayout === 'embedded'
+                || ($PAGE->has_set_url() && strpos($PAGE->url->get_path(false), '/local/edtech/verify.php') !== false)) {
+            return;
+        }
+        try {
+            if (\local_edtech\local\verify::is_verified((int) $USER->id)) {
+                return;
+            }
+            $return = $PAGE->has_set_url() ? $PAGE->url->out_as_local_url(false) : '';
+            $resend = new \moodle_url('/local/edtech/verify.php', ['action' => 'resend', 'sesskey' => sesskey(), 'return' => $return]);
+            $hook->add_html('<div class="edtech-verifybar" role="status" id="edtech-verifybar">'
+                . '<span class="edtech-verifybar__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg></span>'
+                . '<p>Xác nhận Gmail <b>' . s($USER->email) . '</b> để nhận <b>chứng nhận</b> và <b>quà top 5</b>. '
+                . 'Mở thư của ếch Tếch (xem cả mục Spam) và bấm <b>Xác nhận Gmail</b>.</p>'
+                . '<a class="edtech-verifybar__btn" href="' . $resend->out() . '">Gửi lại thư</a>'
+                . '<button type="button" class="edtech-verifybar__x" aria-label="Ẩn" '
+                . 'onclick="this.parentNode.remove();try{sessionStorage.setItem(\'edtechVerifyHide\',\'1\')}catch(e){}">×</button>'
+                . '<script>try{if(sessionStorage.getItem("edtechVerifyHide")){document.getElementById("edtech-verifybar").remove()}}catch(e){}</script>'
+                . '</div>');
+        } catch (\Throwable $e) {
+            debugging('local_edtech verifybar: ' . $e->getMessage(), DEBUG_DEVELOPER);
+        }
+    }
+
+    /** Dòng tuyên bố cuối mọi trang: đây là sản phẩm học phần, không phải khoá chính thức của CLB. */
+    protected static function notice_html(): string {
+        return '<div class="edtech-notice" role="note" style="max-width:60rem;margin:24px auto 96px;padding:12px 18px;border-radius:14px;'
+            . 'background:rgba(58,85,189,.08);color:inherit;font:600 .82rem/1.5 Nunito,system-ui,sans-serif;text-align:center">'
+            . '<b>Sản phẩm kết thúc học phần môn E-learning</b>, không phải khoá học chính thức của CLB EdTech Bách Khoa. '
+            . 'Logo CLB được dùng khi đã xin phép. Toàn bộ thông tin trên trang sẽ bị xoá khi kết thúc học phần.</div>';
     }
 
     /** Cuối trang: nút góp ý, bảng cài đặt, ếch Tếch, lời thoại video, cấu hình cho JavaScript. */
@@ -417,6 +403,7 @@ class hook_callbacks {
         if (self::skip()) {
             return;
         }
+        $hook->add_html(self::notice_html());
         try {
             $loggedin = isloggedin() && !isguestuser();
             $islogin = $PAGE->pagelayout === 'login';
@@ -446,7 +433,14 @@ class hook_callbacks {
                 }
             }
 
+            $rate = $student ? self::rate_data($cmid, $modname) : null;
+
             $config = [
+                'rate' => $rate,
+                'next' => $student && $cmid ? self::next_activity($cmid) : null,
+                'pdf' => ($modname === 'page' && $PAGE->cm && strpos((string) $PAGE->pagetype, 'mod-page-view') === 0 && \local_edtech\local\pagepdf::available($PAGE->cm))
+                    ? ['view' => (new \moodle_url('/local/edtech/pagepdf.php', ['id' => $cmid]))->out(false),
+                        'download' => (new \moodle_url('/local/edtech/pagepdf.php', ['id' => $cmid, 'dl' => 1]))->out(false)] : null,
                 'loggedin' => $loggedin,
                 'login' => $islogin,
                 'signup' => strpos((string) $PAGE->pagetype, 'login-signup') === 0,
@@ -459,7 +453,6 @@ class hook_callbacks {
                 'modname' => $modname,
                 'prefs' => self::prefs(),
                 'toasts' => array_values($toasts),
-                'rate' => $student ? self::quiz_rate_cards() : [],
                 'reviewurl' => (new \moodle_url('/local/edtech/review.php'))->out(false),
                 'frogs' => [
                     'hero' => util::frog_url('hero'), 'wave' => util::frog_url('wave'), 'cheer' => util::frog_url('cheer'),
@@ -478,6 +471,16 @@ class hook_callbacks {
             if (self::is_hero_page()) {
                 $course = get_course($courseid);
                 $html .= $renderer->render_from_template('local_edtech/hero', assistant::hero($course, $USER));
+            }
+            if ($loggedin && $maincourse && \local_edtech\local\sectionnav::applies($PAGE)) {
+                $html .= \local_edtech\local\sectionnav::html($PAGE, $hook->renderer);
+            }
+            // Thanh tiến độ khoá mảnh dưới thanh trên cùng khi học viên đang ở trong bài hoặc một phần.
+            if ($student && !self::is_hero_page()
+                    && ($PAGE->cm || strpos((string) $PAGE->pagetype, 'course-view-section-') === 0)) {
+                $pct = (int) round((float) \core_completion\progress::get_course_progress_percentage($PAGE->course, (int) $USER->id));
+                $html .= '<div class="edt-topprogress" role="progressbar" aria-label="Tiến độ khoá học" aria-valuemin="0"'
+                    . ' aria-valuemax="100" aria-valuenow="' . $pct . '"><span style="width: ' . $pct . '%"></span></div>';
             }
             $html .= $renderer->render_from_template('local_edtech/chrome', [
                 'loggedin' => $loggedin,
@@ -505,51 +508,68 @@ class hook_callbacks {
     }
 
     /**
-     * Trang xem lại bài quiz vừa nộp: các câu (trắc nghiệm, đúng/sai) chưa chọn độ khó lần nào, để JavaScript
-     * hiện 5 nút "Rất khó ... Rất dễ" dưới từng câu. Câu đã chọn hoặc làm lại thì không hỏi nữa.
-     *
-     * @return array danh sách: id khối câu hỏi trên trang, mã thẻ, đúng/sai, 5 mức kèm lần ôn sau
+     * Hàng nút chọn độ khó sau khi trả lời: trang xem lại bài kiểm tra (mỗi câu đã vào Ôn tập nhanh, chưa chọn lần nào)
+     * và trang video tương tác (mỗi câu hỏi H5P trong video có bản sao trong ngân hàng câu hỏi).
      */
-    protected static function quiz_rate_cards(): array {
-        global $PAGE, $USER, $DB;
-        if (strpos((string) $PAGE->pagetype, 'mod-quiz-review') !== 0) {
-            return [];
-        }
-        $attemptid = optional_param('attempt', 0, PARAM_INT);
-        $attempt = $attemptid ? $DB->get_record('quiz_attempts', ['id' => $attemptid]) : false;
-        if (!$attempt || (int) $attempt->userid !== (int) $USER->id || $attempt->state !== 'finished' || !empty($attempt->preview)) {
-            return [];
-        }
-        $quiz = $DB->get_record('quiz', ['id' => $attempt->quiz], 'id, course');
-        if (!$quiz || (int) $quiz->course !== util::courseid()) {
-            return [];
-        }
-        $quba = \question_engine::load_questions_usage_by_activity($attempt->uniqueid);
-        $bySlot = [];
-        foreach ($quba->get_slots() as $slot) {
-            $qa = $quba->get_question_attempt($slot);
-            $fraction = $qa->get_fraction();
-            $question = $qa->get_question(false);
-            if ($fraction === null || !in_array($question->get_type_name(), ['multichoice', 'truefalse'], true)) {
-                continue;
+    /**
+     * Hoạt động kế tiếp sau hoạt động đang mở (theo thứ tự trên trang khoá, bỏ qua nhãn và ngân hàng câu hỏi).
+     *
+     * @return array|null ['name' => ..., 'url' => ...]
+     */
+    protected static function next_activity(int $cmid): ?array {
+        global $PAGE, $USER;
+        $list = \local_edtech\local\assistant::ordered(get_fast_modinfo($PAGE->course, (int) $USER->id));
+        $found = false;
+        foreach ($list as $row) {
+            $cm = $row['cm'];
+            if ($found && $cm->visible && $cm->has_view() && !in_array($cm->modname, ['label', 'qbank'], true)) {
+                return ['name' => format_string($cm->name), 'url' => $cm->url->out(false)];
             }
-            $bySlot[$slot] = ['qid' => (int) $question->id, 'ok' => $fraction >= 0.999];
+            $found = $found || (int) $cm->id === $cmid;
         }
-        $cards = \local_edtech\local\srs::unrated((int) $USER->id, \local_edtech\local\srs::SRC_QUIZ, array_column($bySlot, 'qid'));
-        $out = [];
-        foreach ($bySlot as $slot => $info) {
-            if (empty($cards[$info['qid']])) {
-                continue;
+        return null;
+    }
+
+    protected static function rate_data(int $cmid, string $modname): ?array {
+        global $PAGE, $DB, $USER, $CFG;
+        $userid = (int) $USER->id;
+        if ($modname === 'quiz' && strpos((string) $PAGE->pagetype, 'mod-quiz-review') === 0) {
+            require_once($CFG->dirroot . '/mod/quiz/locallib.php');
+            $attempt = $DB->get_record('quiz_attempts', ['id' => optional_param('attempt', 0, PARAM_INT), 'userid' => $userid]);
+            if (!$attempt || $attempt->state !== 'finished') {
+                return null;
             }
-            $card = $cards[$info['qid']];
-            $out[] = [
-                'dom' => 'question-' . $attempt->uniqueid . '-' . $slot,
-                'card' => (int) $card->id,
-                'ok' => $info['ok'],
-                'grades' => \local_edtech\local\srs::grades_for($card),
-            ];
+            $quba = \question_engine::load_questions_usage_by_activity($attempt->uniqueid);
+            $items = [];
+            foreach ($quba->get_slots() as $slot) {
+                $qid = (int) $quba->get_question($slot, false)->id;
+                $card = $DB->get_record('local_edtech_srs', ['userid' => $userid, 'questionid' => $qid]);
+                if ($card && (int) $card->lastreview === 0) {
+                    $items[] = ['slot' => (int) $slot, 'refid' => $qid, 'grades' => srs::grade_preview($card)];
+                }
+            }
+            return $items ? ['kind' => 'quiz', 'cmid' => 0, 'usage' => (int) $attempt->uniqueid, 'items' => $items] : null;
         }
-        return $out;
+        if ($modname === 'interactivevideo' && strpos((string) $PAGE->pagetype, 'mod-interactivevideo-view') === 0) {
+            $items = [];
+            $rows = $DB->get_records('interactivevideo_items', ['annotationid' => $PAGE->cm->instance, 'type' => 'contentbank'],
+                '', 'id, contentid');
+            foreach ($rows as $row) {
+                $qid = (int) $DB->get_field_sql("SELECT qv.questionid FROM {question_bank_entries} qbe
+                    JOIN {question_versions} qv ON qv.questionbankentryid = qbe.id
+                   WHERE qbe.idnumber = ? ORDER BY qv.version DESC", ['ivq-' . (int) $row->contentid], IGNORE_MULTIPLE);
+                if (!$qid) {
+                    continue;
+                }
+                $card = $DB->get_record('local_edtech_srs', ['userid' => $userid, 'questionid' => $qid]);
+                if ($card && (int) $card->lastreview > 0) {
+                    continue;
+                }
+                $items[] = ['refid' => (int) $row->id, 'grades' => srs::grade_preview($card ?: null)];
+            }
+            return $items ? ['kind' => 'video', 'cmid' => $cmid, 'items' => $items] : null;
+        }
+        return null;
     }
 
     /** Dữ liệu trang đăng nhập/đăng ký. */
@@ -561,8 +581,8 @@ class hook_callbacks {
             'logo' => (new \moodle_url('/local/edtech/pix/logo-full.png'))->out(false),
             'mark' => (new \moodle_url('/local/edtech/pix/logo-mark.png'))->out(false),
             'canva' => (new \moodle_url('/local/edtech/pix/canva-wordmark.svg'))->out(false),
-            'frog' => util::frog_anim_url('hero'),
-            'frogwave' => util::frog_anim_url('wave'),
+            'frog' => util::frog_url('hero'),
+            'frogwave' => util::frog_url('wave'),
             'coursename' => format_string($course->fullname),
             'landing' => (new \moodle_url('/local/edtech/landing/index.html'))->out(false),
             'issignup' => strpos((string) $PAGE->pagetype, 'login-signup') === 0,

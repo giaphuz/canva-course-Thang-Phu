@@ -33,7 +33,8 @@ echo $OUTPUT->header();
 echo edt_manage_head('Người dùng', 'Tối đa 100 người mới nhất. Tìm theo tên hoặc email để thấy người khác.');
 ?>
 <form method="get" class="mg__f"><input class="mg__q" name="q" value="<?php echo s($q); ?>" placeholder="Tìm theo tên, email, tên đăng nhập"> <button class="mg__b pri">Tìm</button>
-<a class="mg__b" href="<?php echo s((new moodle_url('/user/editadvanced.php', ['id' => -1]))->out(false)); ?>">Tạo người dùng</a></form>
+<a class="mg__b" href="<?php echo s((new moodle_url('/local/edtech/newusers.php'))->out(false)); ?>">Tạo tài khoản</a>
+<a class="mg__b" href="<?php echo s((new moodle_url('/local/edtech/newusers.php', ['tab' => 'csv']))->out(false)); ?>">Nhập từ CSV</a></form>
 <table class="mg__t"><tr><th>Người dùng</th><th>Đăng nhập bằng</th><th>Tình trạng</th><th>Vào gần nhất</th><th></th></tr>
 <?php foreach ($users as $u) :
     $self = (int) $u->id === (int) $USER->id || is_siteadmin($u);

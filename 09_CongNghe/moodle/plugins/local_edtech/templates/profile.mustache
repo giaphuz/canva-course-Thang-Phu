@@ -9,21 +9,25 @@
         <div class="edtech-profile__who">
             <h2>{{name}}</h2>
             <p>{{#email}}{{email}} · {{/email}}Tham gia từ {{since}}</p>
-            <span class="edtech-chip">{{pathlabel}}</span>
+            <div class="edtech-profile__path">
+                <span class="edtech-chip">{{pathlabel}}</span>
+                {{#summary.nextpathlabel}}<span class="edtech-profile__next">Từ mai: <b>{{summary.nextpathlabel}}</b></span>{{/summary.nextpathlabel}}
+                {{#isme}}{{#pathurl}}<a class="edtech-profile__pathbtn" href="{{pathurl}}">{{#haspath}}Đổi lộ trình{{/haspath}}{{^haspath}}Chọn lộ trình{{/haspath}}</a>{{/pathurl}}{{/isme}}
+            </div>
             {{#isme}}<p><a class="edtech-link" href="{{editurl}}">Sửa hồ sơ, ảnh đại diện</a></p>{{/isme}}
         </div>
         <img class="edtech-profile__frog" src="{{frog}}" alt="" width="120" height="120">
     </header>
 
     <div class="edtech-tiles">
-        <div class="edtech-tile"><span class="edtech-tile__icon edtech-tile__icon--flame" aria-hidden="true"><svg class="edtech-i" aria-hidden="true"><use href="#edt-i-flame"/></svg></span><b>{{summary.streak}}</b><small>ngày liên tiếp · kỷ lục {{summary.beststreak}}</small></div>
-        <div class="edtech-tile"><span class="edtech-tile__icon edtech-tile__icon--star" aria-hidden="true"><svg class="edtech-i" aria-hidden="true"><use href="#edt-i-star"/></svg></span><b>{{summary.stars}}</b><small>sao tích luỹ</small></div>
-        <div class="edtech-tile"><span class="edtech-tile__icon edtech-tile__icon--shield" aria-hidden="true"><svg class="edtech-i" aria-hidden="true"><use href="#edt-i-shield"/></svg></span><b>{{summary.freezes}}/{{summary.maxfreezes}}</b><small>thẻ bảo vệ · đã dùng {{summary.freezesused}}</small></div>
-        <div class="edtech-tile"><span class="edtech-tile__icon edtech-tile__icon--medal" aria-hidden="true"><svg class="edtech-i" aria-hidden="true"><use href="#edt-i-medal"/></svg></span><b>{{earnedbadges}}</b><small>huy hiệu</small></div>
-        <div class="edtech-tile"><span class="edtech-tile__icon edtech-tile__icon--trending-up" aria-hidden="true"><svg class="edtech-i" aria-hidden="true"><use href="#edt-i-trending-up"/></svg></span><b>{{progress}}%</b><small>tiến độ khoá</small></div>
-        <div class="edtech-tile"><span class="edtech-tile__icon edtech-tile__icon--timer" aria-hidden="true"><svg class="edtech-i" aria-hidden="true"><use href="#edt-i-timer"/></svg></span><b>{{totalminutes}}</b><small>phút đã học</small></div>
-        <div class="edtech-tile"><span class="edtech-tile__icon edtech-tile__icon--trophy" aria-hidden="true"><svg class="edtech-i" aria-hidden="true"><use href="#edt-i-trophy"/></svg></span><b>{{#hasrank}}#{{rank}}{{/hasrank}}{{^hasrank}}–{{/hasrank}}</b><small>hạng trong lộ trình</small></div>
-        {{#haslevel}}{{#level}}<div class="edtech-tile"><span class="edtech-tile__icon edtech-tile__icon--target" aria-hidden="true"><svg class="edtech-i" aria-hidden="true"><use href="#edt-i-target"/></svg></span><b>Cấp {{lvl}}</b><small>{{xp}} XP</small></div>{{/level}}{{/haslevel}}
+        <div class="edtech-tile"><i class="edt-i3d edt-i3d--lua" aria-hidden="true"></i><b>{{summary.streak}}</b><small>ngày liên tiếp · kỷ lục {{summary.beststreak}}</small></div>
+        <div class="edtech-tile"><i class="edt-i3d edt-i3d--sao" aria-hidden="true"></i><b>{{summary.stars}}</b><small>sao tích luỹ</small></div>
+        <div class="edtech-tile"><i class="edt-i3d edt-i3d--khien" aria-hidden="true"></i><b>{{summary.freezes}}/{{summary.maxfreezes}}</b><small>thẻ bảo vệ · đã dùng {{summary.freezesused}}</small></div>
+        <div class="edtech-tile"><i class="edt-i3d edt-i3d--huy-chuong" aria-hidden="true"></i><b>{{earnedbadges}}</b><small>huy hiệu</small></div>
+        <div class="edtech-tile"><i class="edt-i3d edt-i3d--bieu-do" aria-hidden="true"></i><b>{{progress}}%</b><small>tiến độ khoá</small></div>
+        <div class="edtech-tile"><i class="edt-i3d edt-i3d--dong-ho" aria-hidden="true"></i><b>{{totalminutes}}</b><small>phút đã học</small></div>
+        <div class="edtech-tile"><i class="edt-i3d edt-i3d--cup" aria-hidden="true"></i><b>{{#hasrank}}#{{rank}}{{/hasrank}}{{^hasrank}}–{{/hasrank}}</b><small>hạng tháng này</small></div>
+        {{#haslevel}}{{#level}}<div class="edtech-tile"><i class="edt-i3d edt-i3d--vuong-mien" aria-hidden="true"></i><b>Cấp {{lvl}}</b><small>{{name}} · {{total}} XP</small></div>{{/level}}{{/haslevel}}
     </div>
 
     <section class="edtech-section">
@@ -66,10 +70,11 @@
         <p><a class="edtech-btn edtech-btn--primary" href="{{courseurl}}">Về khoá học</a> <a class="edtech-btn edtech-btn--ghost" href="{{boardurl}}">Bảng xếp hạng</a></p>
     </section>
 
-    {{#isme}}
-    <section class="edtech-section">
+    {{#candelete}}
+    <section class="edtech-section edtech-section--account">
         <h3>Tài khoản</h3>
-        <p><a class="edtech-btn edtech-btn--ghost" href="{{logouturl}}">Đăng xuất</a></p>
+        <p class="edtech-muted">Không muốn học nữa? Bạn có thể yêu cầu xoá tài khoản và toàn bộ dữ liệu học tập. Tài khoản tự xoá sau {{deletedays}} ngày, trong thời gian đó bạn huỷ được.</p>
+        <p><a class="edtech-btn edtech-btn--danger-ghost" href="{{deleteurl}}">Xoá tài khoản của tôi</a></p>
     </section>
-    {{/isme}}
+    {{/candelete}}
 </div>
