@@ -14,6 +14,8 @@
 //  4. Module 1–3 và thử thách: hiện tên bài, khoá bằng ngày mở (bản demo).
 //  5. Huy hiệu: sao bạc mỗi bài, vàng mỗi module. Nhóm theo lộ trình. Khối cột phải.
 //
+// Sau đó chạy cau_hoi_video_on_tap.php để câu hỏi trong video vào được Ôn tập nhanh.
+//
 // Bản sao lưu trước khi chạy: 07_SaoLuu/Moodle/*.mbz
 
 define('CLI_SCRIPT', true);
@@ -351,31 +353,7 @@ set_completion(cm('TKDV'), ['completiongradeitemnumber' => 0, 'completionview' =
 // =====================================================================================================================
 say('3. Câu hỏi trong video (H5P) và video tương tác');
 $tmp = make_request_directory();
-$questions = [
-    'v1' => [
-        ['t' => 22.5, 'name' => 'V1 · Thử thách cuối khoá', 'q' => 'Thử thách cuối khoá của khoá học là gì?', 'a' => [
-            ['Một infographic chủ đề tự chọn, đạt từ 70 điểm nhận chứng nhận', true, 'Chính xác!'],
-            ['Một bài thi trắc nghiệm 50 câu', false, ''], ['Một video giới thiệu bản thân', false, ''], ['Không có thử thách cuối khoá', false, '']]],
-    ],
-    '01' => [
-        ['t' => 16.5, 'name' => '0.1 · Khoá lớp nền', 'q' => 'Làm thế nào để khoá một lớp nền để không kéo nhầm khi chỉnh thiết kế?', 'a' => [
-            ['Chọn lớp nền rồi bấm biểu tượng ổ khoá (Khoá) trên thanh công cụ', true, 'Đúng! Lớp đã khoá sẽ không bị kéo nhầm.'],
-            ['Bấm Ctrl + G', false, 'Ctrl + G là nhóm thành phần.'], ['Đưa lớp nền ra sau cùng là đủ', false, ''],
-            ['Xoá ảnh nền rồi chèn lại', false, '']]],
-        ['t' => 28.5, 'name' => '0.1 · Phím tắt nhóm', 'q' => 'Phím tắt nào dùng để nhóm (Group) nhiều thành phần lại với nhau?', 'a' => [
-            ['Ctrl + G', true, 'Chuẩn!'], ['Ctrl + D', false, 'Ctrl + D là nhân bản.'], ['Ctrl + Z', false, 'Ctrl + Z là hoàn tác.'],
-            ['Ctrl + B', false, '']]],
-        ['t' => 34.5, 'name' => '0.1 · Định dạng tải về', 'q' => 'Muốn đăng thiết kế lên mạng xã hội, nên tải về định dạng nào?', 'a' => [
-            ['PNG', true, 'Đúng! PDF hợp để in.'], ['PDF in', false, 'PDF hợp để in.'], ['MP4', false, ''], ['SVG', false, '']]],
-    ],
-    '02' => [
-        ['t' => 10.5, 'name' => '0.2 · Ưu tiên khi rối mắt', 'q' => 'Khi một thiết kế rối mắt, hai yếu tố nào nên ưu tiên chỉnh đầu tiên? (DEMO)', 'a' => [
-            ['Phân cấp và căn lề', true, 'Đúng! Rõ thứ tự đọc và thẳng hàng là gọn hẳn.'], ['Thêm hiệu ứng và sticker', false, ''],
-            ['Đổi sang font viết tay', false, ''], ['Tăng thêm màu cho nổi', false, '']]],
-        ['t' => 28.5, 'name' => '0.2 · Số font', 'q' => 'Một thiết kế gọn mắt nên dùng tối đa bao nhiêu font?', 'a' => [
-            ['2 font', true, 'Chuẩn! Ít mà nhất quán.'], ['1 font là bắt buộc', false, ''], ['4 font', false, ''], ['Không giới hạn', false, '']]],
-    ],
-];
+$questions = require(__DIR__ . '/cau_hoi_video_data.php');
 $contentids = [];
 foreach ($questions as $vid => $list) {
     foreach ($list as $i => $q) {

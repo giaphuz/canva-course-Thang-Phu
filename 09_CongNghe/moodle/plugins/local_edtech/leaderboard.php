@@ -49,7 +49,7 @@ $data = [
     'isprev' => $view === 'prev',
     'monthlabel' => points::month_label($monthstart),
     'pts' => ['day' => points::value('day'), 'star' => points::value('star'), 'lesson' => points::value('lesson'),
-        'srs' => points::value('srs'), 'freemin' => util::setting('ptsfreeminutes', 5)],
+        'srs' => points::value('srs'), 'freemin' => util::setting('freeminutes', 5), 'improvedmin' => util::setting('improvedmin', 50)],
     'podium' => [],
     'rest' => [],
     'fame' => [],

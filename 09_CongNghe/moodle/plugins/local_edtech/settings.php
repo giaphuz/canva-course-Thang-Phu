@@ -43,6 +43,8 @@ if ($hassiteconfig) {
     $settings->add(new admin_setting_configtext('local_edtech/target1m', 'Lộ trình 1 tháng', '', 25, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_edtech/target3m', 'Lộ trình 3 tháng', '', 10, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_edtech/target6m', 'Lộ trình 6 tháng', '', 5, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/freeminutes', 'Lộ trình Tự do (và chưa chọn lộ trình): số phút cần học',
+        'Các lộ trình khác giữ chuỗi khi học đủ một nửa mục tiêu; lộ trình Tự do cần học đủ số phút này.', 5, PARAM_INT));
 
     $settings->add(new admin_setting_heading('local_edtech/h3', 'Sao và thẻ bảo vệ chuỗi', ''));
     $settings->add(new admin_setting_configtext('local_edtech/starspercorrect', 'Sao cho mỗi câu đúng ở lần làm đầu', '', 10, PARAM_INT));
@@ -53,10 +55,11 @@ if ($hassiteconfig) {
     $settings->add(new admin_setting_heading('local_edtech/hpts', 'Điểm bảng xếp hạng tháng',
         'Một bảng chung cho mọi lộ trình, ngày 1 hằng tháng mọi người về 0. Đổi số điểm chỉ áp dụng cho lần cộng sau.'));
     $settings->add(new admin_setting_configtext('local_edtech/ptsday', 'Mỗi ngày học đủ mục tiêu lộ trình', '', 10, PARAM_INT));
-    $settings->add(new admin_setting_configtext('local_edtech/ptsfreeminutes', 'Lộ trình Tự do: số phút tối thiểu để có điểm ngày', '', 5, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_edtech/ptsperstar', 'Mỗi sao kiếm được', '', 1, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_edtech/ptslesson', 'Mỗi bài hoàn thành (huy hiệu Sao bạc)', '', 20, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_edtech/ptssrs', 'Ôn hết thẻ đến hạn trong ngày (mỗi ngày một lần)', '', 5, PARAM_INT));
+    $settings->add(new admin_setting_configtext('local_edtech/improvedmin', 'Giải Tiến bộ nhất: số điểm tháng tối thiểu',
+        'Người tăng điểm nhiều nhất so với tháng trước (ngoài top 5) chỉ được giải khi tháng đó đạt ít nhất số điểm này.', 50, PARAM_INT));
 
     $settings->add(new admin_setting_heading('local_edtech/h4', 'Phần thưởng hằng tháng (top 5 + tiến bộ nhất)', ''));
     $settings->add(new admin_setting_configtextarea('local_edtech/rewardtext', 'Nội dung phần thưởng (gửi kèm thư chúc mừng)', '',

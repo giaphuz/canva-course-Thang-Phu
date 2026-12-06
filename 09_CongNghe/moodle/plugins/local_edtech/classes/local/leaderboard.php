@@ -105,7 +105,8 @@ class leaderboard {
     }
 
     /**
-     * Người tiến bộ nhất của tháng: tăng điểm nhiều nhất so với tháng trước, không tính những người đã vào top.
+     * Người tiến bộ nhất của tháng: tăng điểm nhiều nhất so với tháng trước, không tính những người đã vào top
+     * và người chưa đạt mức điểm tối thiểu (cài đặt improvedmin).
      *
      * @param int $offset tháng xét (-1 = tháng vừa qua)
      * @param int[] $exclude mã người dùng bỏ qua
@@ -118,8 +119,9 @@ class leaderboard {
         $prev = $DB->get_records_sql_menu('SELECT userid, SUM(points) FROM {local_edtech_points}
                                             WHERE timecreated >= ? AND timecreated < ? GROUP BY userid', [$from, $to]);
         $best = null;
+        $min = util::setting('improvedmin', 50);
         foreach (self::month($offset, $courseid) as $row) {
-            if (in_array((int) $row->id, $exclude, true)) {
+            if (in_array((int) $row->id, $exclude, true) || (int) $row->pts < $min) {
                 continue;
             }
             $row->prev = (int) ($prev[$row->id] ?? 0);

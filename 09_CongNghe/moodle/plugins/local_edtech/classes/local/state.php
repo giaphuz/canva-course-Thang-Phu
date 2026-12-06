@@ -12,7 +12,7 @@ namespace local_edtech\local;
  * Chuỗi ngày học, sao và thẻ bảo vệ.
  *
  * Luật:
- *  - Mỗi ngày học đủ 50% thời gian mục tiêu của lộ trình thì được giữ chuỗi (lộ trình không giới hạn: chỉ cần vào học).
+ *  - Mỗi ngày học đủ 50% thời gian mục tiêu của lộ trình thì được giữ chuỗi (lộ trình Tự do: học đủ 5 phút).
  *  - Ngày bỏ lỡ: dùng 1 thẻ bảo vệ nếu còn, hết thẻ thì chuỗi về 0.
  *  - Sao: +10 cho mỗi câu đúng ở lần làm đầu tiên, +10 nếu đúng hết lần đầu. Ôn tập không có sao.
  *  - Thẻ bảo vệ: 100 sao/thẻ, giữ tối đa 2 thẻ.
@@ -124,7 +124,6 @@ class state {
         $changed = $settle['changed'];
 
         $day = self::get_day($userid, $today);
-        $before = (int) $day->seconds;
         if ($seconds > 0) {
             $now = time();
             // Chống cộng trùng khi mở nhiều thẻ: nhịp cách nhau dưới 25 giây thì bỏ qua.
@@ -153,9 +152,8 @@ class state {
             $justearned = true;
             $changed = true;
         }
-        // Điểm tháng cho ngày học: chỉ kiểm tra lúc vừa giữ chuỗi hoặc vừa vượt mốc, không phải mỗi nhịp.
-        $pneed = points::day_seconds((string) $st->path);
-        if ($day->earned && $day->seconds >= $pneed && ($justearned || $before < $pneed)) {
+        // Điểm tháng cho ngày học: cộng đúng lúc vừa giữ chuỗi.
+        if ($justearned) {
             points::award($userid, 'day', $today, points::value('day'));
         }
         if ($changed) {

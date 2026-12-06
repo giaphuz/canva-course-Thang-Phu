@@ -132,7 +132,7 @@ class observer {
     }
 
     /**
-     * Đăng nhập: chốt chuỗi (lộ trình không giới hạn được giữ chuỗi khi đăng nhập) và đưa học viên thẳng vào khoá.
+     * Đăng nhập: chốt chuỗi (dùng thẻ bảo vệ cho ngày lỡ) và đưa học viên thẳng vào khoá.
      */
     public static function user_loggedin(\core\event\user_loggedin $event): void {
         global $SESSION, $CFG;

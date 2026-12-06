@@ -12,7 +12,7 @@ namespace local_edtech\local;
  * Điểm xếp hạng tháng.
  *
  * Luật (đổi số trong cài đặt plugin):
- *  - day: ngày giữ được chuỗi theo mục tiêu lộ trình của mình +10 (lộ trình Tự do: học ít nhất 5 phút).
+ *  - day: ngày giữ được chuỗi theo mục tiêu lộ trình của mình +10 (lộ trình Tự do: học đủ 5 phút).
  *  - star: mỗi sao kiếm được +1 (đổi thẻ bảo vệ không trừ điểm).
  *  - lesson: hoàn thành một bài (nhận huy hiệu Sao bạc) +20.
  *  - srs: ôn hết thẻ đến hạn trong ngày +5, tối đa một lần mỗi ngày.
@@ -36,12 +36,6 @@ class points {
             'srs' => util::setting('ptssrs', 5),
             default => 0,
         };
-    }
-
-    /** Số giây cần học trong ngày để có điểm ngày: mốc giữ chuỗi, lộ trình Tự do thì ít nhất N phút. */
-    public static function day_seconds(string $path): int {
-        $need = util::threshold_seconds($path ?: 'free');
-        return $need > 0 ? $need : util::setting('ptsfreeminutes', 5) * 60;
     }
 
     /**
@@ -113,7 +107,7 @@ class points {
         $tz = \core_date::get_server_timezone_object();
         $rs = $DB->get_recordset('local_edtech_day', ['earned' => 1], '', 'id, userid, day, seconds');
         foreach ($rs as $d) {
-            if ((int) $d->seconds < self::day_seconds((string) ($paths[$d->userid] ?? ''))) {
+            if ((int) $d->seconds < util::threshold_seconds((string) ($paths[$d->userid] ?? ''))) {
                 continue;
             }
             $dt = \DateTime::createFromFormat('Ymd H:i:s', $d->day . ' 12:00:00', $tz);

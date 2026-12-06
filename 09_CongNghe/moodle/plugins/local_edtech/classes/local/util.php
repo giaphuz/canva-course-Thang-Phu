@@ -52,10 +52,16 @@ class util {
         return $paths[$path]['label'] ?? 'Chưa chọn lộ trình';
     }
 
-    /** Số giây cần học trong ngày để giữ chuỗi: 50% thời gian mục tiêu. 0 nghĩa là chỉ cần đăng nhập. */
+    /**
+     * Số giây cần học trong ngày để giữ chuỗi (và có điểm ngày): 50% thời gian mục tiêu của lộ trình.
+     * Lộ trình Tự do hoặc chưa chọn lộ trình: học đủ N phút (cài đặt freeminutes, mặc định 5).
+     */
     public static function threshold_seconds(?string $path): int {
         $paths = self::paths();
         $target = $paths[$path]['target'] ?? 0;
+        if ($target <= 0) {
+            return max(1, self::setting('freeminutes', 5)) * 60;
+        }
         return (int) (ceil($target * 0.5) * 60);
     }
 
