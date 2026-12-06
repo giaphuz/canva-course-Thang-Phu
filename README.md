@@ -1,11 +1,15 @@
-# Khoá học Canva · CLB EdTech Bách Khoa
+# Canva-Course-Thang-Phu · Khoá học Canva, CLB EdTech Bách Khoa
+
+> **Bản làm việc chung của Thắng và Phú.** Đây là bản sao độc lập của dự án `edtech-canva-moodle` (chụp ngày 06/12/2026), tách ra để phát triển tiếp mà không ảnh hưởng bản gốc. Thắng có toàn quyền chỉnh sửa và tự duyệt thay đổi của mình; Phú xem thay đổi qua lịch sử commit và Pull Request ở kho này.
+>
+> Muốn cài và chạy thử trên máy: xem `09_CongNghe/moodle/` (hướng dẫn cài, `deploy.py`, thư mục `build/`). Sổ tay vận hành cho Admin và Giáo viên nằm ở `09_CongNghe/moodle/so-tay/`.
 
 Đây là kho phần **UX/UI, quản lý và công nghệ** của khóa học Canva cho học sinh, sinh viên: 4 module, 10 bài và thử thách cuối khóa là làm một infographic. Nội dung bài giảng do các thành viên khác soạn trên Drive.
 
 ## Cấu trúc thư mục
 
 ```
-E-Learning_Canva-Course/
+Canva-Course-Thang-Phu/
 ├── 00_QuanLy/               Kế hoạch, phân tích khách hàng, rubric (KHÔNG lên GitHub)
 ├── 01_NoiDung/              Đề cương, script theo module (M00–M03, MV)
 ├── 02_Slide/                Slide bài giảng theo module

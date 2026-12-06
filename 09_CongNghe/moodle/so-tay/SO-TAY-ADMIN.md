@@ -13,7 +13,7 @@ Dành cho người quản trị site (admin). Admin làm được mọi việc c
 | Quản trị trang | /admin/search.php |
 | Cài đặt riêng của khoá Canva | /admin/category.php?category=local_edtech_cat |
 | Mở trên chính máy chủ (khi Internet trục trặc) | http://127.0.0.1:8081 |
-| Mã nguồn | https://github.com/giaphuz/edtech-canva-moodle |
+| Mã nguồn | https://github.com/giaphuz/canva-course-Thang-Phu |
 
 Máy tính của bạn chính là máy chủ: tắt máy, ngủ đông hay mất mạng thì học viên không vào được. Mở WampServer (biểu tượng xanh) và Tailscale trước khi mở khoá.
 
