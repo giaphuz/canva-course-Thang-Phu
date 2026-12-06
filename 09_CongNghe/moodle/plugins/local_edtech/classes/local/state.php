@@ -129,7 +129,9 @@ class state {
             $now = time();
             // Chống cộng trùng khi mở nhiều thẻ: nhịp cách nhau dưới 25 giây thì bỏ qua.
             if ($now - (int) $day->lastbeat >= 25) {
-                $day->seconds += min($seconds, 60);
+                // Không cộng quá thời gian thật đã trôi qua kể từ nhịp trước (chống gửi nhịp giả 60 giây mỗi 25 giây).
+                $elapsed = $day->lastbeat ? $now - (int) $day->lastbeat : 30;
+                $day->seconds += min($seconds, 60, $elapsed);
                 $day->lastbeat = $now;
                 self::update_day($day);
             }
