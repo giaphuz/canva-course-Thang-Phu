@@ -8,7 +8,8 @@
 //   python 09_CongNghe/tools/video_whisper.py    <mp4> <words.json>
 //   python 09_CongNghe/tools/video_transcript.py <bài soạn.docx> <words.json> <mp4> <vtt> <json>
 //
-//   C:\wamp64\bin\php\php8.3.28\php.exe -d max_input_vars=5000 09_CongNghe\moodle\build\video_bai.php 01
+//   C:\wamp64\bin\php\php8.3.28\php.exe -d max_input_vars=5000 09_CongNghe\moodle\build\video_bai.php 01   (hoặc 02)
+// Có câu hỏi mới thì chạy thêm cau_hoi_video_on_tap.php để câu đó vào Ôn tập nhanh.
 
 define('CLI_SCRIPT', true);
 require((getenv('MOODLE_DIR') ?: 'C:/wamp64/www/moodle') . '/config.php');
@@ -23,6 +24,14 @@ $VIDEOS = [
             'D04' => 'Làm quen giao diện', 'D05' => 'Bước 2 · Thay chữ và ảnh', 'D08' => 'Bước 3 · Sắp xếp lớp, khóa nền',
             'D12' => 'Bước 4 · Thước kẻ và đường căn', 'D14' => 'Bước 5 · Nhóm và phím tắt', 'D15' => 'Bước 6 · Tải PNG và PDF',
             'D17' => 'Lỗi thường gặp', 'D18' => 'Tự kiểm tra', 'D19' => 'Tổng kết',
+        ],
+    ],
+    '02' => [
+        'idnumber' => 'edtech_iv_02', 'base' => '04_VideoHoanChinh/M00/B0.2_BonNguyenTacNhin_v1',
+        'chapters' => [
+            'D01' => 'Mở đầu: bốn nguyên tắc nhìn', 'D02' => 'Nhìn trong 5 giây', 'D03' => 'Phân cấp thị giác',
+            'D05' => 'Căn lề', 'D07' => 'Khoảng trắng', 'D09' => 'Màu và font', 'D11' => 'Thứ tự sửa, phép thử 25%',
+            'D12' => 'Ghi nhớ và nộp bài',
         ],
     ],
 ];
@@ -74,8 +83,29 @@ $cb = new \core_contentbank\contentbank();
 $data = require(__DIR__ . '/cau_hoi_video_data.php');
 foreach ($data[$vid] as $q) {
     $title = 'Câu hỏi video ' . $q['name'];
-    $content = $DB->get_record('contentbank_content', ['contextid' => $coursectx->id, 'name' => $title], '*', MUST_EXIST);
     $t = round($meta['scenes'][$q['at']] - 0.4, 2);
+    $content = $DB->get_record('contentbank_content', ['contextid' => $coursectx->id, 'name' => $title]);
+    if (!$content) {
+        // Câu mới: tạo gói H5P trong ngân hàng nội dung của khoá và gắn vào video.
+        $tmp = make_request_directory() . '/q.h5p';
+        edtech_make_h5p_mc($tmp, $q['name'], $q['q'], $q['a']);
+        $draft = file_get_unused_draft_itemid();
+        $file = $fs->create_file_from_pathname(['contextid' => context_user::instance($USER->id)->id, 'component' => 'user',
+            'filearea' => 'draft', 'itemid' => $draft, 'filepath' => '/', 'filename' => 'q.h5p'], $tmp);
+        $new = $cb->create_content_from_file($coursectx, $USER->id, $file);
+        $new->set_name($title);
+        $content = $DB->get_record('contentbank_content', ['id' => $new->get_id()], '*', MUST_EXIST);
+        $DB->insert_record('interactivevideo_items', (object) [
+            'courseid' => $cm->course, 'cmid' => $cm->id, 'annotationid' => $iv->id, 'contextid' => $mctx->id,
+            'timestamp' => $t, 'title' => 'Câu hỏi: ' . $q['name'], 'xp' => 10, 'displayoptions' => 'popup',
+            'type' => 'contentbank', 'contentid' => $content->id, 'hascompletion' => 1, 'completiontracking' => 'complete',
+            'char1' => '0', 'timecreated' => $now, 'timemodified' => $now,
+            'advanced' => json_encode(['deletebeforecomplete' => 0, 'deleteaftercomplete' => 0, 'autolaunch' => 1,
+                'visiblebeforecompleted' => 1, 'visibleaftercompleted' => 1, 'clickablebeforecompleted' => 1,
+                'clickableaftercompleted' => 1, 'replaybehavior' => 1, 'advdismissible' => 0, 'advskippable' => 0]),
+        ]);
+        mtrace("  + câu hỏi mới: {$q['name']} (chạy cau_hoi_video_on_tap.php để vào Ôn tập nhanh)");
+    }
     $DB->set_field('interactivevideo_items', 'timestamp', $t, ['annotationid' => $iv->id, 'contentid' => $content->id]);
     $DB->set_field('interactivevideo_items', 'title', 'Câu hỏi: ' . $q['name'], ['annotationid' => $iv->id, 'contentid' => $content->id]);
     // Gói H5P mới (cùng mã nội dung).
