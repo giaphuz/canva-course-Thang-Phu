@@ -1,0 +1,1177 @@
+{
+  "code": "MUC2",
+  "file": "M00_MuC2_HuongDanSuDungKhoaHoc",
+  "voice": "vi-VN-HoaiMyNeural",
+  "rate": "-4%",
+  "scenes": [
+    {
+      "id": "D00",
+      "hold": 6.0,
+      "shots": [
+        {
+          "type": "title",
+          "module": "Mở đầu khoá học | Mục ②",
+          "title": "HƯỚNG DẪN SỬ DỤNG KHOÁ HỌC",
+          "size": 96,
+          "subtitle": "BỐ CỤC · VIDEO · SAO VÀ XP · ÔN TẬP · XẾP HẠNG"
+        }
+      ]
+    },
+    {
+      "id": "D01",
+      "say": "Chào mừng bạn đến với khoá Canva Thực Chiến. Video này là chuyến tham quan nhanh, giúp bạn dùng khoá học thật trơn tru ngay từ ngày đầu. Chúng ta sẽ đi qua màn hình học, video tương tác, sao và ích pê, ôn tập nhanh, chuỗi ngày học, bảng xếp hạng, huy hiệu và chứng nhận. Xem xong, bạn biết cách học, cách nhận điểm và nơi để nhờ giúp đỡ.",
+      "shots": [
+        {
+          "type": "objectives",
+          "agenda": [
+            "MÀN HÌNH HỌC VÀ VIDEO",
+            "SAO, XP VÀ CẤP ĐỘ",
+            "ÔN TẬP VÀ CHUỖI NGÀY HỌC",
+            "XẾP HẠNG, HUY HIỆU, CHỨNG NHẬN",
+            "GIAO DIỆN VÀ TRỢ GIÚP"
+          ],
+          "goals": [
+            "Biết ba khu vực của màn hình học.",
+            "Hiểu cách nhận sao, XP và giữ chuỗi.",
+            "Biết nhờ giúp đỡ khi bị kẹt."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D02",
+      "say": "Đầu tiên là bố cục màn hình. Cột bên trái là mục lục: mở đầu khoá học, các module, và thử thách cuối khoá. Mục nào có ổ khoá sẽ mở khi bạn học xong mục trước. Ở giữa là bài học, chỉ hiện nội dung của mục bạn chọn. Cột bên phải là góc học tập, gồm ôn tập nhanh, chuỗi ngày học, sao, huy hiệu và bảng xếp hạng. Cần tập trung thì bấm nút ở mép màn hình để ẩn hai cột này. Góc trên bên phải có ảnh đại diện, bánh răng cài đặt và nút sáng tối. Trên điện thoại, hai cột nằm sau hai nút ở hai mép màn hình.",
+      "shots": [
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "BỐ CỤC MÀN HÌNH",
+          "sub": "Ba khu vực chính của trang học",
+          "img": "khoa",
+          "crop": {
+            "c": [
+              960,
+              385
+            ],
+            "w": 1560
+          },
+          "hl": [
+            {
+              "rect": [
+                217,
+                100,
+                284,
+                960
+              ],
+              "spot": true,
+              "n": 1,
+              "text": "Mục lục",
+              "pos": "right"
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "BỐ CỤC MÀN HÌNH",
+          "sub": "Mục có ổ khoá mở khi bạn học xong mục trước",
+          "img": "khoa",
+          "crop": {
+            "c": [
+              560,
+              930
+            ],
+            "w": 1000
+          },
+          "hl": [
+            {
+              "rect": [
+                270,
+                940,
+                240,
+                100
+              ],
+              "text": "Ổ khoá: học xong mục trước mới mở",
+              "pos": "right",
+              "dx": 20
+            }
+          ],
+          "cue": "Mục nào có ổ khoá"
+        },
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "BỐ CỤC MÀN HÌNH",
+          "sub": "Ba khu vực chính của trang học",
+          "img": "khoa",
+          "crop": {
+            "c": [
+              960,
+              385
+            ],
+            "w": 1560
+          },
+          "hl": [
+            {
+              "rect": [
+                553,
+                199,
+                784,
+                286
+              ],
+              "spot": true,
+              "n": 2,
+              "text": "Bài học",
+              "pos": "below"
+            }
+          ],
+          "cue": "Ở giữa là bài học"
+        },
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "BỐ CỤC MÀN HÌNH",
+          "sub": "Ba khu vực chính của trang học",
+          "img": "khoa",
+          "crop": {
+            "c": [
+              960,
+              385
+            ],
+            "w": 1560
+          },
+          "hl": [
+            {
+              "rect": [
+                1394,
+                160,
+                304,
+                860
+              ],
+              "spot": true,
+              "n": 3,
+              "text": "Góc học tập",
+              "pos": "left"
+            }
+          ],
+          "cue": "Cột bên phải là góc"
+        },
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "BỐ CỤC MÀN HÌNH",
+          "sub": "Ba khu vực chính của trang học",
+          "img": "khoa",
+          "crop": {
+            "c": [
+              1400,
+              150
+            ],
+            "w": 1300
+          },
+          "hl": [
+            {
+              "rect": [
+                1590,
+                10,
+                320,
+                46
+              ],
+              "spot": true,
+              "n": 4,
+              "text": "Tài khoản và cài đặt",
+              "pos": "below",
+              "dx": -260
+            }
+          ],
+          "cue": "Góc trên bên phải"
+        }
+      ]
+    },
+    {
+      "id": "D03",
+      "say": "Chưa biết học gì tiếp theo? Ếch Tếch đứng ở giữa trang khoá học, với nút Tiếp tục học dẫn thẳng tới bài đang dở. Khi bạn đã học hết phần đang mở, nút sẽ đưa bạn tới Phòng tranh để khoe sản phẩm.",
+      "shots": [
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "TIẾP TỤC HỌC",
+          "sub": "Luôn biết bước tiếp theo",
+          "img": "khoa",
+          "crop": {
+            "c": [
+              945,
+              342
+            ],
+            "w": 900
+          },
+          "hl": [
+            {
+              "rect": [
+                584,
+                358,
+                187,
+                48
+              ],
+              "n": 1,
+              "text": "Vào thẳng bài đang dở",
+              "pos": "right",
+              "dx": 20
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "TIẾP TỤC HỌC",
+          "sub": "Học hết phần đang mở thì đến Phòng tranh",
+          "img": "khoa",
+          "crop": {
+            "c": [
+              945,
+              342
+            ],
+            "w": 900
+          },
+          "hl": [
+            {
+              "rect": [
+                584,
+                416,
+                340,
+                40
+              ],
+              "n": 2,
+              "text": "Hết phần đang mở: nút dẫn tới Phòng tranh",
+              "pos": "right",
+              "dx": 20,
+              "dy": 50
+            }
+          ],
+          "cue": "Khi bạn đã học"
+        }
+      ]
+    },
+    {
+      "id": "D04",
+      "say": "Các video trong khoá là video tương tác. Giữa video có câu hỏi: video tự dừng, bạn trả lời xong thì chọn mức Lại, Khó, Được hoặc Dễ để hẹn ngày ôn lại, rồi bấm Tiếp tục xem video. Đúng ngay lần đầu, bạn nhận sao.",
+      "shots": [
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "VIDEO TƯƠNG TÁC",
+          "sub": "Câu hỏi nảy ra giữa video",
+          "img": "video_cauhoi",
+          "crop": {
+            "c": [
+              960,
+              330
+            ],
+            "w": 1000
+          },
+          "hl": [
+            {
+              "rect": [
+                507,
+                125,
+                906,
+                345
+              ],
+              "n": 1,
+              "text": "Video tự dừng, bạn trả lời",
+              "pos": "below",
+              "dy": 8
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "VIDEO TƯƠNG TÁC",
+          "sub": "Chọn mức để hẹn ngày ôn lại",
+          "img": "video_cauhoi",
+          "crop": {
+            "c": [
+              960,
+              940
+            ],
+            "w": 1000
+          },
+          "hl": [
+            {
+              "rect": [
+                507,
+                881,
+                906,
+                102
+              ],
+              "n": 2,
+              "text": "Lại · Khó · Được · Dễ",
+              "pos": "above"
+            }
+          ],
+          "cue": "chọn mức"
+        },
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "VIDEO TƯƠNG TÁC",
+          "sub": "Rồi xem tiếp",
+          "img": "video_cauhoi",
+          "crop": {
+            "c": [
+              960,
+              940
+            ],
+            "w": 1000
+          },
+          "hl": [
+            {
+              "rect": [
+                1210,
+                993,
+                203,
+                42
+              ],
+              "n": 3,
+              "text": "Tiếp tục xem video",
+              "pos": "left"
+            }
+          ],
+          "cue": "rồi bấm Tiếp tục"
+        }
+      ]
+    },
+    {
+      "id": "D05",
+      "say": "Bạn có thể bật phụ đề tiếng Việt bằng nút Phụ đề trên thanh điều khiển. Máy sẽ nhớ lựa chọn, và phụ đề vẫn hiện khi xem toàn màn hình. Bên phải video là khung lời thoại: chữ sáng lên theo lời nói, bấm vào một câu để tua tới đoạn đó, và có ô tìm kiếm. Bạn cũng chỉnh được tốc độ từ nửa lần đến gấp đôi.",
+      "shots": [
+        {
+          "w": 1.2,
+          "type": "shot",
+          "title": "PHỤ ĐỀ TIẾNG VIỆT",
+          "sub": "Bật hoặc tắt bằng một nút",
+          "img": "video",
+          "crop": {
+            "c": [
+              815,
+              690
+            ],
+            "w": 880
+          },
+          "hl": [
+            {
+              "rect": [
+                1075,
+                818,
+                50,
+                36
+              ],
+              "n": 1,
+              "text": "Nút Phụ đề",
+              "pos": "left",
+              "dx": -10
+            },
+            {
+              "rect": [
+                695,
+                752,
+                240,
+                40
+              ],
+              "n": 2,
+              "text": "Phụ đề hiện trên video",
+              "pos": "above",
+              "dy": -6
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "KHUNG LỜI THOẠI",
+          "sub": "Chữ sáng lên theo lời nói",
+          "img": "video",
+          "crop": {
+            "c": [
+              1350,
+              420
+            ],
+            "w": 1100
+          },
+          "hl": [
+            {
+              "rect": [
+                1590,
+                150,
+                320,
+                700
+              ],
+              "n": 3,
+              "text": "Bấm một câu để tua tới",
+              "pos": "left",
+              "dy": -140
+            }
+          ],
+          "cue": "Bên phải video"
+        },
+        {
+          "w": 0.9,
+          "type": "shot",
+          "title": "TỐC ĐỘ PHÁT",
+          "sub": "Từ 0,5 lần đến 2 lần",
+          "img": "video",
+          "crop": {
+            "c": [
+              810,
+              840
+            ],
+            "w": 760
+          },
+          "hl": [
+            {
+              "rect": [
+                1112,
+                818,
+                46,
+                36
+              ],
+              "n": 4,
+              "text": "Tốc độ phát",
+              "pos": "above"
+            }
+          ],
+          "cue": "Bạn cũng chỉnh"
+        }
+      ]
+    },
+    {
+      "id": "D06",
+      "say": "Mỗi bài đọc có hai nút ngay dưới tiêu đề: Xem pi đi ép, để mở trong tab mới, và Tải pi đi ép, để lưu về máy đọc ngoại tuyến hoặc in. Ở phòng lab và trò chơi, làm xong thì nút Học tiếp ở góc trên sáng lên, bấm vào để sang bước kế tiếp.",
+      "shots": [
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "BÀI ĐỌC DẠNG PDF",
+          "sub": "Xem trên web hoặc tải về",
+          "img": "bai_doc",
+          "crop": {
+            "c": [
+              900,
+              330
+            ],
+            "w": 1300
+          },
+          "hl": [
+            {
+              "rect": [
+                572,
+                368,
+                240,
+                38
+              ],
+              "n": 1,
+              "text": "Xem PDF · Tải PDF",
+              "pos": "below"
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "PHÒNG LAB VÀ TRÒ CHƠI",
+          "sub": "Xong thì bấm Học tiếp",
+          "img": "lab",
+          "crop": {
+            "c": [
+              1150,
+              300
+            ],
+            "w": 1400
+          },
+          "hl": [
+            {
+              "rect": [
+                1045,
+                270,
+                324,
+                40
+              ],
+              "n": 2,
+              "text": "Học tiếp sang bước kế",
+              "pos": "below"
+            }
+          ],
+          "cue": "Ở phòng lab"
+        }
+      ]
+    },
+    {
+      "id": "D07",
+      "say": "Khoá có hai loại điểm. Sao là điểm để tiêu: bạn dùng sao đổi thẻ bảo vệ chuỗi. Ích pê là điểm thành tích, quyết định cấp độ và thứ hạng, và không bị trừ khi bạn tiêu sao. Trả lời đúng một câu ở lần làm đầu được mười sao và mười ích pê. Đúng hết bài kiểm tra nhanh ngay lần đầu được thưởng thêm mười. Làm lại bài chỉ được năm ích pê, và không có sao. Giữ chuỗi trong ngày được năm ích pê. Xong một bài học được năm mươi, xong một module được năm mươi, hoàn thành khoá được một trăm. Trả lời sai thì không nhận sao hay ích pê, nên hãy đọc kỹ trước khi làm.",
+      "shots": [
+        {
+          "w": 1.1,
+          "type": "duo",
+          "title": "SAO VÀ XP",
+          "sub": "Hai loại điểm khác nhau",
+          "items": [
+            {
+              "icon": "sao",
+              "name": "Sao",
+              "lines": [
+                "Điểm để tiêu",
+                "Đổi thẻ bảo vệ chuỗi",
+                "Nhận khi trả lời đúng"
+              ],
+              "big": "Tiêu thì bị trừ"
+            },
+            {
+              "xp": true,
+              "name": "XP",
+              "lines": [
+                "Điểm thành tích",
+                "Quyết định cấp độ",
+                "Quyết định thứ hạng tháng"
+              ],
+              "big": "Không bao giờ bị trừ"
+            }
+          ]
+        },
+        {
+          "w": 2.4,
+          "type": "table",
+          "title": "CÁCH NHẬN ĐIỂM",
+          "sub": "Làm đúng ngay lần đầu để nhận đủ",
+          "cols": [
+            "Việc bạn làm",
+            "Sao",
+            "XP"
+          ],
+          "rows": [
+            [
+              "Đúng một câu ở lần làm đầu",
+              "+10",
+              "+10"
+            ],
+            [
+              "Đúng hết bài kiểm tra ngay lần đầu",
+              "+10",
+              "+10"
+            ],
+            [
+              "Làm lại bài kiểm tra nhanh",
+              "0",
+              "+5"
+            ],
+            [
+              "Giữ chuỗi trong ngày",
+              "0",
+              "+5"
+            ],
+            [
+              "Xong một bài · xong một module",
+              "0",
+              "+50 · +50"
+            ],
+            [
+              "Hoàn thành khoá · xuất sắc",
+              "0",
+              "+100 · +100"
+            ]
+          ],
+          "note": "Trả lời sai thì không nhận sao hay XP.",
+          "cue": "Trả lời đúng một câu"
+        }
+      ]
+    },
+    {
+      "id": "D08",
+      "say": "Ích pê cộng dồn suốt khoá và không bao giờ mất. Có bảy cấp độ: Tập sự, Học việc, Thợ Canva, Thợ lành nghề, Nhà thiết kế, Chuyên gia, và cuối cùng là Bậc thầy Canva, ở mốc hai nghìn ích pê. Thanh tiến độ ở cột phải cho bạn biết còn bao nhiêu nữa để lên cấp.",
+      "shots": [
+        {
+          "w": 1.7,
+          "type": "levels",
+          "title": "BẢY CẤP ĐỘ",
+          "sub": "XP cộng dồn, không bao giờ mất",
+          "now": 2,
+          "levels": [
+            [
+              "Tập sự",
+              0
+            ],
+            [
+              "Học việc",
+              100
+            ],
+            [
+              "Thợ Canva",
+              250
+            ],
+            [
+              "Thợ lành nghề",
+              500
+            ],
+            [
+              "Nhà thiết kế",
+              900
+            ],
+            [
+              "Chuyên gia",
+              1400
+            ],
+            [
+              "Bậc thầy Canva",
+              2000
+            ]
+          ]
+        },
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "TIẾN ĐỘ LÊN CẤP",
+          "sub": "Còn bao nhiêu XP nữa",
+          "img": "khoa_capdo",
+          "crop": {
+            "c": [
+              1150,
+              760
+            ],
+            "w": 1100
+          },
+          "hl": [
+            {
+              "rect": [
+                1394,
+                829,
+                302,
+                196
+              ],
+              "n": 1,
+              "text": "Cấp độ và tiến độ",
+              "pos": "left"
+            }
+          ],
+          "cue": "Thanh tiến độ"
+        }
+      ]
+    },
+    {
+      "id": "D09",
+      "say": "Ôn tập nhanh hoạt động giống Anki. Những câu bạn đã làm sẽ quay lại ở cột phải đúng lúc bạn sắp quên. Sau mỗi câu, bạn tự chọn mức. Chọn Lại, câu quay lại sau mười phút. Chọn Khó, sau một ngày. Chọn Được, sau ba ngày. Chọn Dễ, sau năm ngày. Lần sau, khoảng cách tiếp tục kéo dài, tối đa sáu mươi ngày. Mỗi thẻ ôn được một sao, tối đa mười sao mỗi ngày.",
+      "shots": [
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "ÔN TẬP NHANH",
+          "sub": "Câu hỏi quay lại đúng lúc sắp quên",
+          "img": "on_tap",
+          "crop": {
+            "c": [
+              960,
+              540
+            ],
+            "w": 760
+          },
+          "hl": []
+        },
+        {
+          "w": 1.8,
+          "type": "table",
+          "title": "ÔN TẬP NHANH",
+          "sub": "Bạn chọn mức, máy hẹn ngày ôn lại",
+          "cols": [
+            "Bạn chọn",
+            "Lần ôn đầu",
+            "Các lần sau"
+          ],
+          "rows": [
+            [
+              "<span class=\"tag again\">Lại</span>",
+              "10 phút nữa",
+              "10 phút nữa, đếm lại từ đầu"
+            ],
+            [
+              "<span class=\"tag hard\">Khó</span>",
+              "1 ngày",
+              "khoảng cách cũ × 1,2"
+            ],
+            [
+              "<span class=\"tag good\">Được</span>",
+              "3 ngày",
+              "khoảng cách cũ × 2,5"
+            ],
+            [
+              "<span class=\"tag easy\">Dễ</span>",
+              "5 ngày",
+              "khoảng cách cũ × 3,25"
+            ]
+          ],
+          "note": "Khoảng cách tối đa 60 ngày. Mỗi thẻ ôn được +1 sao, tối đa 10 sao mỗi ngày.",
+          "cue": "Sau mỗi câu"
+        }
+      ]
+    },
+    {
+      "id": "D10",
+      "say": "Chuỗi ngày học là ngọn lửa của bạn. Mỗi ngày học đủ một nửa số phút mục tiêu của lộ trình là giữ được chuỗi. Lộ trình Tự do chỉ cần năm phút. Thời gian được tính khi bạn đang mở bài và có thao tác, hoặc đang xem video. Lỡ một ngày, nếu có thẻ bảo vệ thì thẻ tự dùng và chuỗi được giữ. Một thẻ giá một trăm sao, giữ tối đa hai thẻ. Muốn đổi lộ trình, bấm Đổi lộ trình ở trang cá nhân. Lộ trình mới có hiệu lực từ ngày hôm sau, và mỗi bảy ngày đổi được một lần.",
+      "shots": [
+        {
+          "w": 1.3,
+          "type": "shot",
+          "title": "CHUỖI NGÀY HỌC",
+          "sub": "Học đủ số phút để giữ ngọn lửa",
+          "img": "khoa",
+          "crop": {
+            "c": [
+              1400,
+              390
+            ],
+            "w": 1000
+          },
+          "hl": [
+            {
+              "rect": [
+                1394,
+                251,
+                302,
+                266
+              ],
+              "n": 1,
+              "text": "Chuỗi ngày học",
+              "pos": "left"
+            }
+          ]
+        },
+        {
+          "w": 1.3,
+          "type": "shot",
+          "title": "THẺ BẢO VỆ",
+          "sub": "Lỡ một ngày, thẻ tự dùng",
+          "img": "khoa",
+          "crop": {
+            "c": [
+              1400,
+              390
+            ],
+            "w": 1000
+          },
+          "hl": [
+            {
+              "rect": [
+                1410,
+                392,
+                270,
+                90
+              ],
+              "n": 2,
+              "text": "100 sao đổi một thẻ, giữ tối đa 2",
+              "pos": "left"
+            }
+          ],
+          "cue": "Lỡ một ngày"
+        },
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "ĐỔI LỘ TRÌNH",
+          "sub": "Có hiệu lực từ ngày hôm sau",
+          "img": "ca_nhan",
+          "crop": {
+            "c": [
+              900,
+              300
+            ],
+            "w": 1100
+          },
+          "hl": [
+            {
+              "rect": [
+                863,
+                283,
+                93,
+                27
+              ],
+              "n": 3,
+              "text": "Đổi lộ trình, mỗi 7 ngày một lần",
+              "pos": "below"
+            }
+          ],
+          "cue": "Muốn đổi lộ trình"
+        }
+      ]
+    },
+    {
+      "id": "D11",
+      "say": "Cả khoá dùng một bảng xếp hạng chung theo tháng, xếp theo ích pê kiếm được trong tháng. Bằng điểm thì chuỗi dài hơn đứng trên. Bảng có ba thẻ: Tháng này, Tháng trước và Bảng vàng. Sang tháng mới, bảng làm mới nhưng cấp độ của bạn vẫn giữ. Ngày một hằng tháng, năm người đứng đầu và người tiến bộ nhất nhận thư chúc mừng cùng phần thưởng.",
+      "shots": [
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "BẢNG XẾP HẠNG",
+          "sub": "Một bảng chung theo XP của tháng",
+          "img": "xep_hang",
+          "crop": {
+            "c": [
+              830,
+              540
+            ],
+            "w": 900
+          },
+          "hl": [
+            {
+              "rect": [
+                417,
+                373,
+                820,
+                66
+              ],
+              "n": 1,
+              "text": "Hạng của bạn trong tháng",
+              "pos": "below"
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "BẢNG XẾP HẠNG",
+          "sub": "Tháng này · Tháng trước · Bảng vàng",
+          "img": "xep_hang",
+          "crop": {
+            "c": [
+              830,
+              540
+            ],
+            "w": 900
+          },
+          "hl": [
+            {
+              "rect": [
+                417,
+                316,
+                495,
+                46
+              ],
+              "n": 3,
+              "text": "Ba thẻ xem bảng",
+              "pos": "right",
+              "dx": 20
+            }
+          ],
+          "cue": "Bảng có ba thẻ"
+        },
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "BẢNG XẾP HẠNG",
+          "sub": "Top 3 đứng trên bục",
+          "img": "xep_hang",
+          "crop": {
+            "c": [
+              830,
+              540
+            ],
+            "w": 900
+          },
+          "hl": [
+            {
+              "rect": [
+                417,
+                510,
+                820,
+                285
+              ],
+              "n": 2,
+              "text": "Top 3 của tháng",
+              "pos": "inside"
+            }
+          ],
+          "cue": "Ngày một hằng tháng"
+        }
+      ]
+    },
+    {
+      "id": "D12",
+      "say": "Về huy hiệu: xong một bài học được sao bạc, xong một module được huy hiệu vàng. Còn có huy hiệu chuỗi bảy ngày, chuỗi ba mươi ngày, và chăm ôn tập. Thiết kế xuất sắc là huy hiệu do giáo viên trao cho sản phẩm nổi bật. Chứng nhận gồm hai loại: hoàn thành khoá khi thử thách cuối khoá từ bảy mươi điểm, và hoàn thành xuất sắc từ tám mươi lăm điểm. Chứng nhận gửi kèm thư chúc mừng qua email, và bạn cần xác nhận Gmail để nhận.",
+      "shots": [
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "HUY HIỆU",
+          "sub": "Xem đầy đủ ở trang cá nhân",
+          "img": "ca_nhan2",
+          "crop": {
+            "c": [
+              960,
+              330
+            ],
+            "w": 1100
+          },
+          "hl": []
+        },
+        {
+          "w": 1.3,
+          "type": "row2",
+          "title": "HUY HIỆU VÀ CHỨNG NHẬN",
+          "sub": "Thành quả của bạn",
+          "items": [
+            {
+              "name": "Huy hiệu",
+              "lines": [
+                "Sao bạc: xong một bài học",
+                "Huy hiệu vàng: xong một module",
+                "Chuỗi 7 và 30 ngày · Chăm ôn tập",
+                "Thiết kế xuất sắc: giáo viên trao"
+              ],
+              "icons": [
+                [
+                  "I3D:huy-chuong",
+                  "Sao bạc"
+                ],
+                [
+                  "I3D:cup",
+                  "Huy hiệu vàng"
+                ],
+                [
+                  "I3D:lua",
+                  "Chuỗi ngày"
+                ]
+              ]
+            },
+            {
+              "name": "Chứng nhận (PDF)",
+              "lines": [
+                "Hoàn thành: thử thách từ 70/100",
+                "Xuất sắc: từ 85/100",
+                "Gửi kèm thư chúc mừng"
+              ],
+              "img": "CERT",
+              "imgh": 330
+            }
+          ],
+          "cue": "Chứng nhận gồm"
+        }
+      ]
+    },
+    {
+      "id": "D13",
+      "say": "Bạn chỉnh giao diện theo ý mình. Nút sáng tối đổi giữa chế độ sáng, tối, hoặc theo máy. Bánh răng cho phép bật tắt nhạc nền, âm thanh hiệu ứng và tiếng ếch Tếch, đổi cỡ chữ, giảm chuyển động, và bật hoặc tắt email nhắc học lúc bảy giờ rưỡi tối.",
+      "shots": [
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "GIAO DIỆN VÀ ÂM THANH",
+          "sub": "Chỉnh theo ý bạn",
+          "img": "cai_dat",
+          "crop": {
+            "c": [
+              1580,
+              130
+            ],
+            "w": 760
+          },
+          "hl": [
+            {
+              "rect": [
+                1595,
+                12,
+                58,
+                36
+              ],
+              "n": 1,
+              "text": "Sáng · tối · theo máy",
+              "pos": "below",
+              "dx": -230
+            },
+            {
+              "rect": [
+                1735,
+                10,
+                40,
+                40
+              ],
+              "n": 2,
+              "text": "Bánh răng",
+              "pos": "below",
+              "dx": -20,
+              "dy": 60
+            }
+          ]
+        },
+        {
+          "w": 1.2,
+          "type": "shot",
+          "title": "BÁNH RĂNG CÀI ĐẶT",
+          "sub": "Âm thanh, cỡ chữ, email nhắc học",
+          "img": "cai_dat",
+          "crop": [
+            1370,
+            40,
+            550,
+            680
+          ],
+          "hl": [
+            {
+              "rect": [
+                1510,
+                70,
+                390,
+                630
+              ],
+              "spot": true,
+              "n": 3,
+              "text": "Nhạc nền, hiệu ứng, cỡ chữ, nhắc học 19:30",
+              "pos": "left"
+            }
+          ],
+          "cue": "Bánh răng cho phép"
+        }
+      ]
+    },
+    {
+      "id": "D14",
+      "say": "Bấm ảnh đại diện rồi chọn Trang cá nhân và thành tích. Ở đây có cấp độ và ích pê, chuỗi và kỷ lục, sao, thẻ bảo vệ, huy hiệu, chứng nhận, lịch học mười hai tuần, hạng của bạn, và nút Đổi lộ trình.",
+      "shots": [
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "TRANG CÁ NHÂN",
+          "sub": "Thành tích của bạn ở một nơi",
+          "img": "ca_nhan",
+          "crop": {
+            "c": [
+              960,
+              400
+            ],
+            "w": 1250
+          },
+          "hl": [
+            {
+              "rect": [
+                1165,
+                520,
+                187,
+                120
+              ],
+              "n": 1,
+              "text": "Cấp độ và XP",
+              "pos": "above"
+            }
+          ]
+        },
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "LỊCH HỌC 12 TUẦN",
+          "sub": "Mỗi ô là một ngày bạn giữ chuỗi",
+          "img": "ca_nhan",
+          "crop": {
+            "c": [
+              900,
+              800
+            ],
+            "w": 1100
+          },
+          "hl": [],
+          "cue": "lịch học"
+        }
+      ]
+    },
+    {
+      "id": "D15",
+      "say": "Cần giúp thì có hai nơi. Hỏi bài ở Diễn đàn Hỏi đáp. Còn góp ý, báo lỗi hay nhờ trợ giúp, bấm nút Góp ý có hình ếch ở góc dưới bên phải màn hình, ban quản trị đọc hết.",
+      "shots": [
+        {
+          "w": 1,
+          "type": "shot",
+          "title": "CẦN GIÚP?",
+          "sub": "Hỏi bài ở Diễn đàn Hỏi đáp",
+          "img": "khoa",
+          "crop": {
+            "c": [
+              400,
+              440
+            ],
+            "w": 760
+          },
+          "hl": [
+            {
+              "rect": [
+                253,
+                460,
+                250,
+                26
+              ],
+              "n": 1,
+              "text": "Diễn đàn Hỏi đáp",
+              "pos": "right",
+              "dx": 20
+            }
+          ]
+        },
+        {
+          "w": 1.1,
+          "type": "shot",
+          "title": "GÓP Ý, BÁO LỖI",
+          "sub": "Nút ếch ở góc dưới bên phải",
+          "img": "gop_y",
+          "crop": [
+            1290,
+            560,
+            630,
+            450
+          ],
+          "hl": [
+            {
+              "rect": [
+                1510,
+                613,
+                390,
+                383
+              ],
+              "spot": true,
+              "n": 2,
+              "text": "Góp ý · Cần trợ giúp · Báo lỗi",
+              "pos": "left"
+            }
+          ],
+          "cue": "Còn góp ý"
+        }
+      ]
+    },
+    {
+      "id": "D16",
+      "say": "Tóm lại, có năm điều cần nhớ. Một, học xong mục trước thì mục sau mới mở. Hai, làm đúng ngay lần đầu để nhận sao. Ba, vào học mỗi ngày một chút để giữ chuỗi. Bốn, ích pê quyết định cấp độ và thứ hạng tháng. Năm, kẹt thì bấm nút Góp ý. Bây giờ, hãy quay lại khoá học và bấm Tiếp tục học. Bài tiếp theo là Hướng dẫn học tập và lộ trình.",
+      "shots": [
+        {
+          "type": "summary",
+          "title": "TỔNG KẾT MỤC ②",
+          "sub": "Năm điều cần nhớ",
+          "frog": "cheer",
+          "items": [
+            "Học xong mục trước, mục sau mới mở",
+            "Làm đúng ngay lần đầu để nhận sao",
+            "Vào học mỗi ngày một chút để giữ chuỗi",
+            "XP quyết định cấp độ và thứ hạng tháng",
+            "Kẹt thì bấm nút Góp ý"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D17",
+      "hold": 5.0,
+      "shots": [
+        {
+          "type": "end",
+          "module": "Mở đầu khoá học | Mục ③",
+          "title": "HƯỚNG DẪN HỌC TẬP VÀ LỘ TRÌNH",
+          "size": 80,
+          "subtitle": "Bài tiếp theo",
+          "subtop": 540
+        }
+      ]
+    }
+  ]
+}
