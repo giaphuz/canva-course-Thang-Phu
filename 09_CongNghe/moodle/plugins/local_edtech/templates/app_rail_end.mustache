@@ -1,0 +1,48 @@
+{{!
+    @template local_edtech/app_rail_end
+
+    Cột phải, phần dưới: huy hiệu (đã nhận/tổng) và bảng xếp hạng rút gọn.
+}}
+{{#hub.isstudent}}
+<section class="ea-sec">
+    <header class="ea-sec__head"><h2>Huy hiệu</h2><small>{{hub.badgecount}}/{{hub.badgetotal}}</small></header>
+    <div class="ea-box">
+        {{#hasbadges}}<div class="ea-badges ea-badges--flat">{{#badges}}<img src="{{image}}" alt="{{name}}" title="{{name}}" width="48" height="48">{{/badges}}</div>{{/hasbadges}}
+        {{^hasbadges}}<p class="ea-box__hint">Xong một bài nhận sao bạc, xong một module nhận huy hiệu vàng.</p>{{/hasbadges}}
+        <a class="ea-link" href="{{profileurl}}">Xem thành tích</a>
+    </div>
+</section>
+{{/hub.isstudent}}
+
+<section class="ea-sec">
+    <header class="ea-sec__head"><h2>Bảng xếp hạng</h2>{{#hub.boards}}{{#active}}<small>{{short}}</small>{{/active}}{{/hub.boards}}</header>
+    <div class="ea-box">
+        {{#hub.nopath}}
+        <p class="ea-box__hint">Chọn lộ trình để vào bảng xếp hạng của lộ trình đó.</p>
+        {{#hub.pathchoiceurl}}<a class="ea-btn ea-btn--soft ea-btn--block" href="{{hub.pathchoiceurl}}">Chọn lộ trình</a>{{/hub.pathchoiceurl}}
+        {{/hub.nopath}}
+        {{#hub.boards}}{{#active}}
+        {{#empty}}<p class="ea-box__hint">Chưa có ai trong bảng {{pathlabel}}.</p>{{/empty}}
+        <ol class="ea-lb">
+            {{#rows}}
+            <li class="ea-lb__row{{#isme}} is-me{{/isme}}">
+                <span class="ea-lb__rank">{{#medal}}<svg class="ea-i ea-i--rank{{medal}}" role="img" aria-label="Hạng {{medal}}"><use href="#edt-i-medal"/></svg>{{/medal}}{{^medal}}{{rank}}{{/medal}}</span>
+                {{{avatar}}}
+                <span class="ea-lb__name">{{name}}{{#isme}} <em>(bạn)</em>{{/isme}}</span>
+                <span class="ea-lb__streak" title="Chuỗi ngày học"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-flame"/></svg>{{streak}}</span>
+            </li>
+            {{/rows}}
+        </ol>
+        {{#hasme}}{{#me}}
+        <ol class="ea-lb ea-lb--me" start="{{rank}}">
+            <li class="ea-lb__row is-me">
+                <span class="ea-lb__rank">{{rank}}</span>{{{avatar}}}
+                <span class="ea-lb__name">{{name}} <em>(bạn)</em></span>
+                <span class="ea-lb__streak"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-flame"/></svg>{{streak}}</span>
+            </li>
+        </ol>
+        {{/me}}{{/hasme}}
+        {{/active}}{{/hub.boards}}
+        <a class="ea-link" href="{{boardurl}}">Xem đầy đủ</a>
+    </div>
+</section>

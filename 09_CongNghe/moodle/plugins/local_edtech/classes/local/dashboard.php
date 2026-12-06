@@ -307,6 +307,9 @@ class dashboard {
             'customizeurl' => (new \moodle_url('/local/edtech/customize.php'))->out(false),
             'upcoming' => $upcoming,
             'hasupcoming' => !empty($upcoming),
+            'hub' => self::hub_data($course, $user),
+            'quizurl' => (new \moodle_url('/local/edtech/quizzes.php'))->out(false),
+            'isquiz' => false,
             'week' => $week,
             'totalweek' => $totalweek,
             'badges' => $badges,
@@ -325,6 +328,17 @@ class dashboard {
             'logo' => (new \moodle_url('/local/edtech/pix/logo-full.png'))->out(false),
             'logomark' => (new \moodle_url('/local/edtech/pix/logo-mark.png'))->out(false),
         ];
+    }
+
+    /** Dữ liệu cột phải (ôn tập, chuỗi, thẻ bảo vệ, huy hiệu, xếp hạng); dùng lại phần của khối Moodle. */
+    protected static function hub_data(\stdClass $course, \stdClass $user): array {
+        $d = hub::export((int) $course->id, $user);
+        unset($d['initialjson']);
+        // Bảng xếp hạng: chỉ hiện bảng đang chọn trong cột hẹp.
+        foreach ($d['boards'] as &$b) {
+            $b['pathlabel'] = $b['pathlabel'] ?? '';
+        }
+        return $d;
     }
 
     /** Lời của ếch Tếch: bỏ câu chào (tiêu đề đã chào) và chỗ nhắc tới mục lục/cột của Moodle gốc. */

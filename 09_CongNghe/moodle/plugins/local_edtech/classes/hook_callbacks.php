@@ -342,6 +342,8 @@ class hook_callbacks {
                 $active = 'board';
             } else if (strpos($path, '/local/edtech/review.php') !== false) {
                 $active = 'review';
+            } else if (strpos($path, '/local/edtech/quizzes.php') !== false) {
+                $active = 'quiz';
             } else if (strpos($path, '/local/edtech/profile.php') !== false || preg_match('~/user/profile\.php$~', $path)) {
                 $active = 'profile';
             }
@@ -349,6 +351,7 @@ class hook_callbacks {
             $hook->add_html($sprite . $OUTPUT->render_from_template('local_edtech/skin_nav', [
                 'homeurl' => (new \moodle_url('/local/edtech/home.php'))->out(false),
                 'pathurl' => (new \moodle_url('/local/edtech/path.php'))->out(false),
+                'quizurl' => (new \moodle_url('/local/edtech/quizzes.php'))->out(false),
                 'reviewurl' => (new \moodle_url('/local/edtech/review.php'))->out(false),
                 'boardurl' => (new \moodle_url('/local/edtech/leaderboard.php'))->out(false),
                 'profileurl' => (new \moodle_url('/local/edtech/profile.php'))->out(false),
@@ -357,6 +360,7 @@ class hook_callbacks {
                 'frogside' => util::frog_anim_url('idle'),
                 'ispath' => $active === 'path',
                 'isreview' => $active === 'review',
+                'isquiz' => $active === 'quiz',
                 'isboard' => $active === 'board',
                 'isprofile' => $active === 'profile',
             ]));

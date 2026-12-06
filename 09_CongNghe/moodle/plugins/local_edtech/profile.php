@@ -46,6 +46,17 @@ $rank = $st->path ? leaderboard::rank_of($userid, $st->path, $courseid) : 0;
 // Cùng cách tính với trang Tổng quan (số hoạt động đã xong / số hoạt động có theo dõi), để hai trang không lệch nhau.
 $progress = assistant::hero($course, $user)['percent'];
 
+// Vai trò hiện trên hồ sơ.
+if (is_siteadmin($userid)) {
+    $rolelabel = 'Quản trị viên';
+} else if (has_capability('moodle/course:update', $coursecontext, $userid)) {
+    $rolelabel = 'Giáo viên';
+} else if ($st->role === 'teacher' && $st->rolestatus === 'pending') {
+    $rolelabel = 'Giáo viên (chờ duyệt)';
+} else {
+    $rolelabel = 'Học viên';
+}
+
 // Huy hiệu của khoá: đã nhận có màu, chưa nhận để xám.
 $issued = $DB->get_records_sql_menu('SELECT badgeid, dateissued FROM {badge_issued} WHERE userid = ?', [$userid]);
 $badges = [];
@@ -109,6 +120,7 @@ $data = [
     'hascerts' => !empty($certs),
     'level' => $level,
     'haslevel' => $level !== null,
+    'rolelabel' => $rolelabel,
     'courseurl' => (new moodle_url('/course/view.php', ['id' => $courseid]))->out(false),
     'logouturl' => (new moodle_url('/login/logout.php', ['sesskey' => sesskey()]))->out(false),
     'boardurl' => (new moodle_url('/local/edtech/leaderboard.php'))->out(false),

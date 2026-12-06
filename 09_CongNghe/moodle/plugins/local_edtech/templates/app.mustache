@@ -14,6 +14,8 @@
                 <svg class="ea-i" aria-hidden="true"><use href="#edt-i-house"/></svg><span>Tổng quan</span></a>
             <a class="ea-nav__i {{#ispath}}is-on{{/ispath}}" href="{{pathurl}}" {{#ispath}}aria-current="page"{{/ispath}}>
                 <svg class="ea-i" aria-hidden="true"><use href="#edt-i-graduation-cap"/></svg><span>Lộ trình</span></a>
+            <a class="ea-nav__i " href="{{quizurl}}" >
+                <svg class="ea-i" aria-hidden="true"><use href="#edt-i-list-checks"/></svg><span>Quiz</span></a>
             <a class="ea-nav__i" href="{{reviewurl}}">
                 <svg class="ea-i" aria-hidden="true"><use href="#edt-i-brain"/></svg><span>Ôn tập</span></a>
             <a class="ea-nav__i" href="{{boardurl}}">
@@ -110,6 +112,7 @@
                 <span class="ea-mod__txt">
                     {{#code}}<small>{{code}}</small>{{/code}}
                     <strong>{{title}}</strong>
+                    <span class="ea-mod__st {{#complete}}is-done{{/complete}}{{^complete}}{{#locked}}is-lock{{/locked}}{{^locked}}is-go{{/locked}}{{/complete}}">{{#complete}}Hoàn thành{{/complete}}{{^complete}}{{#locked}}Chưa mở{{/locked}}{{^locked}}Đang học{{/locked}}{{/complete}}</span>
                     <em>{{#locked}}Sắp mở{{/locked}}{{^locked}}{{#hasprogress}}{{done}}/{{total}} hoạt động{{#lessoncount}} · {{lessoncount}} bài{{/lessoncount}}{{/hasprogress}}{{^hasprogress}}{{itemcount}} tài liệu{{/hasprogress}}{{/locked}}</em>
                 </span>
                 <svg class="ea-i ea-mod__chev" aria-hidden="true"><use href="#edt-i-chevron-down"/></svg>
@@ -151,21 +154,12 @@
             </div>
         </section>
 
-        <section class="ea-sec">
+        <section class="ea-sec ea-sec--stats">
             <header class="ea-sec__head"><h2>Thống kê</h2></header>
             {{> local_edtech/app_stats}}
         </section>
 
-        <section class="ea-sec">
-            <header class="ea-sec__head"><h2>Mục tiêu hôm nay</h2></header>
-            <div class="ea-goal">
-                <span class="ea-ring ea-ring--lg" role="img" aria-label="{{todaypercent}}%">
-                    <svg viewBox="0 0 52 52" aria-hidden="true"><circle class="ea-ring__bg" cx="26" cy="26" r="22"/><circle class="ea-ring__fg" cx="26" cy="26" r="22" stroke-dasharray="138.23" stroke-dashoffset="{{todayring}}"/></svg>
-                    <b>{{todaypercent}}%</b>
-                </span>
-                <p>{{#hastarget}}<strong>{{todaymin}}/{{needmin}} phút</strong> để giữ chuỗi ngày hôm nay.{{/hastarget}}{{^hastarget}}{{#haspath}}Chỉ cần vào học là giữ được chuỗi.{{/haspath}}{{^haspath}}Chọn lộ trình để có mục tiêu mỗi ngày.{{/haspath}}{{/hastarget}}</p>
-            </div>
-        </section>
+        {{> local_edtech/app_rail}}
 
         <section class="ea-sec">
             <header class="ea-sec__head"><h2>Tuần này</h2><small>{{totalweek}} phút</small></header>
@@ -179,17 +173,13 @@
             </div>
         </section>
 
-        {{#hasbadges}}
-        <section class="ea-sec">
-            <header class="ea-sec__head"><h2>Huy hiệu</h2><small>{{badgecount}} đã nhận</small></header>
-            <div class="ea-badges">{{#badges}}<img src="{{image}}" alt="{{name}}" title="{{name}}" width="52" height="52">{{/badges}}</div>
-        </section>
-        {{/hasbadges}}
+        {{> local_edtech/app_rail_end}}
     </aside>
 
     <nav class="ea-tabs" aria-label="Điều hướng chính">
         <a class="{{#ishome}}is-on{{/ishome}}" href="{{homeurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-house"/></svg><span>Tổng quan</span></a>
         <a class="{{#ispath}}is-on{{/ispath}}" href="{{pathurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-graduation-cap"/></svg><span>Lộ trình</span></a>
+        <a class="" href="{{quizurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-list-checks"/></svg><span>Quiz</span></a>
         <a href="{{reviewurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-brain"/></svg><span>Ôn tập</span></a>
         <a href="{{boardurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-trophy"/></svg><span>Xếp hạng</span></a>
         <a href="{{profileurl}}"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-user-round"/></svg><span>Hồ sơ</span></a>

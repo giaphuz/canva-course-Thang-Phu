@@ -1,0 +1,45 @@
+{{!
+    @template local_edtech/app_rail
+
+    Cột phải, phần trên: Ôn tập nhanh và thẻ chuỗi ngày học (sao, thẻ bảo vệ, đổi thẻ).
+}}
+{{#hub.isstudent}}
+<section class="ea-sec">
+    <a class="ea-review {{#hasdue}}is-due{{/hasdue}}" href="{{reviewurl}}">
+        <span class="ea-tile ea-tone-pink"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-brain"/></svg></span>
+        <span class="ea-review__txt"><strong>Ôn tập nhanh</strong><small data-region="edtech-due">{{due}} câu đến hạn</small></span>
+        <span class="ea-btn ea-btn--sm">Ôn ngay</span>
+    </a>
+</section>
+
+<section class="ea-sec">
+    <div class="ea-streak">
+        <div class="ea-streak__top">
+            <span class="ea-flame {{#hub.summary.earnedtoday}}is-lit{{/hub.summary.earnedtoday}}" aria-hidden="true"><svg class="ea-i" aria-hidden="true"><use href="#edt-i-flame"/></svg></span>
+            <div>
+                <p class="ea-streak__num"><b data-region="edtech-streak">{{hub.summary.streak}}</b> ngày liên tiếp</p>
+                <small>{{#haspath}}{{pathlabel}} · {{/haspath}}Kỷ lục {{hub.summary.beststreak}} ngày</small>
+            </div>
+        </div>
+        {{#hub.hasthreshold}}
+        <p class="ea-streak__today">Hôm nay <b data-region="edtech-today">{{hub.summary.todayminutes}}</b>/{{hub.summary.needminutes}} phút để giữ chuỗi</p>
+        <span class="ea-bar ea-bar--flame"><i data-region="edtech-todaybar" style="width: {{hub.summary.percent}}%"></i></span>
+        {{/hub.hasthreshold}}
+        {{^hub.hasthreshold}}
+        <p class="ea-streak__today">{{#hub.summary.earnedtoday}}Đã giữ chuỗi hôm nay.{{/hub.summary.earnedtoday}}{{^hub.summary.earnedtoday}}Vào học mỗi ngày là giữ được chuỗi.{{/hub.summary.earnedtoday}}</p>
+        {{/hub.hasthreshold}}
+
+        <div class="ea-wallet">
+            <p><svg class="ea-i ea-i--star" aria-hidden="true"><use href="#edt-i-star"/></svg> <b data-region="edtech-stars">{{hub.summary.stars}}</b> sao</p>
+            <p class="ea-wallet__shield" aria-label="Thẻ bảo vệ chuỗi: {{hub.summary.freezes}} trên {{hub.summary.maxfreezes}}">
+                <svg class="ea-i" aria-hidden="true"><use href="#edt-i-shield"/></svg>
+                {{#hub.slots}}<span class="ea-slot{{#filled}} is-filled{{/filled}}" data-region="edtech-slot"></span>{{/hub.slots}}
+            </p>
+        </div>
+        <button type="button" class="ea-btn ea-btn--soft ea-btn--block" data-action="edtech-buyfreeze"{{^hub.canbuy}} aria-disabled="true"{{/hub.canbuy}}>
+            Đổi thẻ bảo vệ · {{hub.summary.freezeprice}} <svg class="ea-i ea-i--star" aria-hidden="true"><use href="#edt-i-star"/></svg>
+        </button>
+        <p class="ea-streak__note" data-region="edtech-freeze-note">{{#hub.freezefull}}Đang giữ tối đa {{hub.summary.maxfreezes}} thẻ.{{/hub.freezefull}}{{^hub.freezefull}}{{#hub.needsfreeze}}Còn thiếu {{hub.needsfreeze}} sao.{{/hub.needsfreeze}}{{^hub.needsfreeze}}Lỡ một ngày, thẻ tự dùng.{{/hub.needsfreeze}}{{/hub.freezefull}}</p>
+    </div>
+</section>
+{{/hub.isstudent}}
