@@ -39,12 +39,14 @@ $groups = [
         ['Ai đã học đến đâu', 'Bảng ô xanh: ai xong hoạt động nào.', 'list-checks', $u('/local/edtech/students.php', ['tab' => 'progress'])],
         ['Bảng điểm', 'Điểm từng học viên theo từng bài.', 'chart-column', $u('/local/edtech/students.php', ['tab' => 'grades'])],
         ['Chấm bài tập', 'Xem bài nộp và cho điểm.', 'pencil-ruler', $u('/mod/assign/index.php', ['id' => $cid])],
+        ['Báo cáo 14 ngày', 'Ai vào học mỗi ngày, bài nào được xem nhiều.', 'trending-up', $u('/local/edtech/reports.php')],
         ['Bảng xếp hạng', 'Xếp hạng chuỗi ngày học của lớp.', 'trophy', $u('/local/edtech/leaderboard.php')],
     ],
     'Soạn nội dung' => [
         ['Đổi màu và tên module', 'Chọn màu, đặt tên, xem trước ngay.', 'sparkles', $u('/local/edtech/customize.php', ['tab' => 'mod'])],
         ['Sắp xếp hoạt động', 'Đổi thứ tự, ẩn/hiện, ngày hạn, điều kiện mở.', 'book-open', $u('/local/edtech/customize.php', ['tab' => 'act'])],
-        ['Thêm hoặc sửa nội dung', 'Bật chế độ chỉnh sửa để thêm bài, video, quiz.', 'file-text', $u('/course/view.php', ['id' => $cid, 'classic' => 1])],
+        ['Thêm hoạt động mới', 'Chọn loại: bài học, video, quiz, bài tập...', 'file-text', $u('/local/edtech/addactivity.php')],
+        ['Chỉnh sửa trực tiếp trong khoá', 'Kéo thả, sửa nhanh ở chế độ chỉnh sửa Moodle.', 'pencil-ruler', $u('/course/view.php', ['id' => $cid, 'classic' => 1])],
         ['Lời thoại video', 'Sửa chữ chạy theo video.', 'presentation', $u('/local/edtech/transcripts.php')],
         ['Ngân hàng câu hỏi', 'Soạn và sửa câu hỏi trắc nghiệm.', 'brain', $u('/local/edtech/questions.php')],
     ],
@@ -58,7 +60,8 @@ $groups = [
 ];
 if (is_siteadmin()) {
     $groups['Cho quản trị viên'] = [
-        ['Người dùng', 'Tìm, xác nhận, khoá hoặc mở khoá tài khoản.', 'user-round', $u('/local/edtech/users.php')],
+        ['Người dùng', 'Tìm, xác nhận, khoá, sửa hồ sơ, đặt lại mật khẩu.', 'user-round', $u('/local/edtech/users.php')],
+        ['Hồ sơ của tôi', 'Sửa tên, email, thông tin cá nhân.', 'house', $u('/local/edtech/edituser.php')],
         ['Cách đăng nhập', 'Bật tắt Google, đăng ký, xác nhận email.', 'lock', $u('/local/edtech/loginset.php')],
         ['Mọi cài đặt', 'Gõ từ khoá để tìm bất kỳ cài đặt nào.', 'monitor', $u('/local/edtech/allsettings.php')],
     ];

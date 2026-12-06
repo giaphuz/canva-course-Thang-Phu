@@ -91,7 +91,7 @@ $data = [
     'since' => userdate($user->timecreated, get_string('strftimedatefullshort', 'langconfig')),
     'pathlabel' => $sum['pathlabel'],
     'frog' => util::frog_url($sum['streak'] >= 3 ? 'cheer' : 'wave'),
-    'editurl' => (new moodle_url('/user/edit.php', ['id' => $userid]))->out(false),
+    'editurl' => (new moodle_url('/local/edtech/edituser.php', ['id' => $userid]))->out(false),
     'isme' => $userid == $USER->id,
     'summary' => $sum,
     'progress' => $progress === null ? 0 : (int) round($progress),

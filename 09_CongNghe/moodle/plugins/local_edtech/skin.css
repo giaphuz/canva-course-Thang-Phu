@@ -1367,3 +1367,20 @@ body.edtech-skin.path-mod-h5pactivity .stickyfooter {
         font-size: .56rem !important;
     }
 }
+
+/* Bài tự kiểm tra đầu vào (SCORM): không để ô trống và đường kẻ đứt khi chưa có mô tả */
+body.edtech-skin.path-mod-scorm .activity-details > :empty,
+body.edtech-skin.path-mod-scorm .activity-details .no-overflow:empty {
+    display: none;
+}
+
+body.edtech-skin.path-mod-scorm .activity-details [data-region="completionrequirements"],
+body.edtech-skin.path-mod-scorm .activity-details .completion-requirements {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+body.edtech-skin.path-mod-scorm .activity-details:not(:has(p, h2, h3, li:not([data-region] *))):not(:has([data-region="completionrequirements"] li)) {
+    display: none;
+}

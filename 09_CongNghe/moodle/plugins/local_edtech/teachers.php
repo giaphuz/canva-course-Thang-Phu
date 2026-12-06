@@ -17,11 +17,10 @@
 use local_edtech\local\state;
 
 require_once(__DIR__ . '/../../config.php');
-require_once($CFG->libdir . '/adminlib.php');
+require_once(__DIR__ . '/manage_lib.php');
 
-admin_externalpage_setup('local_edtech_teachers');
-$context = context_system::instance();
-require_capability('local/edtech:manage', $context);
+[$course, $context] = edt_manage_setup('/local/edtech/teachers.php', 'Duyệt giáo viên');
+require_capability('local/edtech:manage', context_system::instance());
 
 $action = optional_param('action', '', PARAM_ALPHA);
 $userid = optional_param('userid', 0, PARAM_INT);
@@ -60,32 +59,32 @@ if ($action && $userid && confirm_sesskey()) {
 }
 
 echo $OUTPUT->header();
-echo $OUTPUT->heading('Duyệt giáo viên');
-echo html_writer::tag('p', 'Người đăng ký chọn vai trò "Giáo viên" sẽ chờ ở đây. Duyệt: ghi danh làm giáo viên (có quyền sửa khoá). '
-    . 'Từ chối: ghi danh làm học viên. Người dùng nhận thông báo và email.', ['class' => 'edtech-muted']);
+echo edt_manage_head('Duyệt giáo viên', 'Người đăng ký chọn vai trò "Giáo viên" chờ ở đây. <b>Duyệt</b>: ghi danh làm giáo viên (có quyền sửa khoá). <b>Từ chối</b>: ghi danh làm học viên. Họ nhận thông báo và email.');
 
-$userfields = \core_user\fields::for_userpic()->get_sql('u', false, '', '', false)->selects;
-$rows = $DB->get_records_sql("SELECT s.id AS sid, s.rolestatus, s.timecreated AS requested, $userfields
+$rows = $DB->get_records_sql("SELECT s.id AS sid, s.rolestatus, s.timecreated AS requested, u.id, u.firstname, u.lastname, u.firstnamephonetic, u.lastnamephonetic,
+                                     u.middlename, u.alternatename, u.email, u.picture, u.imagealt
                                 FROM {local_edtech_state} s JOIN {user} u ON u.id = s.userid
                                WHERE s.role = 'teacher' OR s.rolestatus = 'rejected'
                             ORDER BY CASE s.rolestatus WHEN 'pending' THEN 0 ELSE 1 END, s.timecreated DESC");
+$labels = ['pending' => ['Chờ duyệt', 'warn'], 'approved' => ['Đã duyệt', 'ok'], 'rejected' => ['Đã chuyển thành học viên', '']];
 if (!$rows) {
-    echo $OUTPUT->notification('Chưa có yêu cầu nào.', 'info');
-} else {
-    $table = new html_table();
-    $table->head = ['Người đăng ký', 'Email', 'Ngày gửi', 'Trạng thái', ''];
-    $labels = ['pending' => 'Chờ duyệt', 'approved' => 'Đã duyệt', 'rejected' => 'Chuyển thành học viên'];
-    foreach ($rows as $r) {
-        $buttons = '';
-        if ($r->rolestatus === 'pending') {
-            foreach (['approve' => 'Duyệt', 'reject' => 'Từ chối'] as $act => $label) {
-                $buttons .= $OUTPUT->single_button(new moodle_url($PAGE->url, ['action' => $act, 'userid' => $r->id]), $label,
-                    'post', ['primary' => $act === 'approve']);
-            }
-        }
-        $table->data[] = [$OUTPUT->user_picture($r, ['size' => 35]) . ' ' . fullname($r), s($r->email),
-            userdate($r->requested), $labels[$r->rolestatus] ?? s($r->rolestatus), $buttons];
-    }
-    echo html_writer::table($table);
+    echo '<p class="mg__empty">Chưa có yêu cầu nào.</p>';
 }
+echo '<div class="mg__list">';
+foreach ($rows as $r) {
+    $pic = new user_picture($r);
+    $pic->size = 100;
+    [$lab, $cls] = $labels[$r->rolestatus] ?? [$r->rolestatus, ''];
+    echo '<div class="mg__row mg__row--t"><img src="' . s($pic->get_url($PAGE)->out(false)) . '" alt="" width="44" height="44">'
+        . '<span class="mg__who"><strong>' . s(fullname($r)) . '</strong><small>' . s($r->email) . '</small></span>'
+        . '<span class="mg__last">' . userdate($r->requested, '%d/%m/%Y') . '</span>'
+        . '<span><span class="mg__chip ' . $cls . '">' . s($lab) . '</span></span><span>';
+    if ($r->rolestatus === 'pending') {
+        foreach (['approve' => ['Duyệt', 'pri'], 'reject' => ['Từ chối', 'dan']] as $act => [$label, $c]) {
+            echo '<a class="mg__b ' . $c . '" href="' . s((new moodle_url($PAGE->url, ['action' => $act, 'userid' => $r->id, 'sesskey' => sesskey()]))->out(false)) . '">' . $label . '</a> ';
+        }
+    }
+    echo '</span></div>';
+}
+echo '</div></div>';
 echo $OUTPUT->footer();

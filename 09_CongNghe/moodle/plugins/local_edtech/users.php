@@ -48,7 +48,7 @@ if (!$self) {
     echo !$u->confirmed ? $act('confirm', 'Xác nhận', 'pri') : '';
     echo $u->suspended ? $act('unsuspend', 'Mở khoá') : $act('suspend', 'Khoá', 'dan');
 }
-?><a class="mg__b" href="<?php echo s((new moodle_url('/user/editadvanced.php', ['id' => $u->id]))->out(false)); ?>">Sửa hồ sơ</a></td></tr>
+?><a class="mg__b" href="<?php echo s((new moodle_url('/local/edtech/edituser.php', ['id' => $u->id]))->out(false)); ?>">Sửa hồ sơ</a></td></tr>
 <?php endforeach; ?></table></div>
 <?php
 echo $OUTPUT->footer();
