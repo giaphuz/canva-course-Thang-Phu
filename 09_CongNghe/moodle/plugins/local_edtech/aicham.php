@@ -45,7 +45,29 @@ if (!isset($kinds[$kind])) {
     $kind = 'tkdv';
 }
 $peruser = (int) get_config('local_edtech', 'aiperuser');
-$left = max(0, $peruser - aicham::count_recent((int) $USER->id));
+$unlimited = is_siteadmin();   // Quản trị viên không bị giới hạn lượt.
+$left = $unlimited ? 0 : max(0, $peruser - aicham::count_recent((int) $USER->id));
+// Loại bài nào đang mở: bài tự kiểm tra luôn mở; Module 1 đến 3 và thử thách cuối khoá mở khi học viên vào được bài đầu tiên của phần đó
+// (khoá tuần tự của Moodle quyết định). Cài đặt "mở hết" tạm thời bỏ qua việc khoá này.
+$opened = ['tkdv' => true, 'module' => true, 'final' => true];
+$unlockall = get_config('local_edtech', 'aiunlockall');   // Chưa lưu cài đặt lần nào thì coi như bật (tạm mở hết).
+if ($unlockall !== false && !(int) $unlockall && !$unlimited) {
+    $gate = ['module' => 'A1.1', 'final' => 'FINAL'];
+    $mi = get_fast_modinfo(get_course($courseid), $USER->id);
+    foreach ($gate as $k => $idn) {
+        $opened[$k] = false;
+        foreach ($mi->get_cms() as $cm) {
+            if ($cm->idnumber === $idn && $cm->uservisible) {
+                $opened[$k] = true;
+                break;
+            }
+        }
+    }
+}
+$lockhint = ['module' => 'Mở khi bạn học tới Module 1', 'final' => 'Mở khi bạn học tới thử thách cuối khoá'];
+if (!$opened[$kind]) {
+    $kind = 'tkdv';
+}
 /** Bỏ tiền tố "local_edtech/" mà Moodle tự ghép vào thông báo lỗi. */
 $clean = fn(string $m): string => preg_replace('~^local_edtech/~', '', $m);
 
@@ -61,14 +83,17 @@ if (optional_param('ajax', 0, PARAM_BOOL)) {
             throw new \moodle_exception('Tính năng AI nhận xét chưa được bật.', 'local_edtech');
         }
         require_sesskey();
+        if (!$opened[$kind]) {
+            throw new \moodle_exception('Loại bài này chưa mở: ' . ($lockhint[$kind] ?? '') . '.', 'local_edtech');
+        }
         if (!optional_param('consent', 0, PARAM_BOOL)) {
             throw new \moodle_exception('Bạn cần tích ô đồng ý gửi ảnh tới Google Gemini.', 'local_edtech');
         }
         $perday = (int) get_config('local_edtech', 'aiperday');
-        if ($peruser > 0 && aicham::count_recent((int) $USER->id) >= $peruser) {
+        if (!$unlimited && $peruser > 0 && aicham::count_recent((int) $USER->id) >= $peruser) {
             throw new \moodle_exception('Bạn đã dùng hết ' . $peruser . ' lượt nhận xét trong 24 giờ. Hãy sửa bài rồi thử lại vào ngày mai, hoặc nhờ giáo viên chấm.', 'local_edtech');
         }
-        if ($perday > 0 && aicham::count_recent() >= $perday) {
+        if (!$unlimited && $perday > 0 && aicham::count_recent() >= $perday) {
             throw new \moodle_exception('Hôm nay AI đã nhận xét đủ số bài cho phép. Hãy quay lại sau hoặc nhờ giáo viên chấm.', 'local_edtech');
         }
         $path = $_FILES['image']['tmp_name'] ?? '';
@@ -92,7 +117,7 @@ if (optional_param('ajax', 0, PARAM_BOOL)) {
         $rec->result = json_encode($result, JSON_UNESCAPED_UNICODE);
         $DB->update_record('local_edtech_aicham', $rec);
         $out(['ok' => true, 'result' => $result, 'kind' => $kindshort[$kind] ?? $kind,
-            'left' => max(0, $peruser - aicham::count_recent((int) $USER->id))]);
+            'left' => $unlimited ? 0 : max(0, $peruser - aicham::count_recent((int) $USER->id))]);
     } catch (\Throwable $e) {
         $out(['ok' => false, 'error' => $clean($e->getMessage())]);
     }
@@ -108,13 +133,15 @@ echo html_writer::tag('p', 'Tải ảnh bài làm xuất từ Canva, AI nhận x
 if (!$enabled) {
     echo $OUTPUT->notification('Tính năng AI nhận xét chưa được bật. Hãy nhờ quản trị viên bật trong Quản trị › Plugin › Khoá Canva.', 'info');
 } else {
-    $cfg = ['url' => $PAGE->url->out(false), 'sesskey' => sesskey(), 'left' => $left, 'peruser' => $peruser];
+    $cfg = ['url' => $PAGE->url->out(false), 'sesskey' => sesskey(), 'left' => $left, 'peruser' => $unlimited ? 0 : $peruser, 'unlimited' => $unlimited];
     echo html_writer::start_tag('form', ['id' => 'ai-form', 'class' => 'ai-card', 'method' => 'post', 'enctype' => 'multipart/form-data',
         'novalidate' => 'novalidate']);
     echo html_writer::tag('h3', '1. Chọn loại bài', ['class' => 'ai-h']);
     echo '<div class="ai-kinds" role="radiogroup">';
     foreach ($kindshort as $k => $label) {
-        echo '<label class="ai-chip"><input type="radio" name="kind" value="' . $k . '"' . ($k === $kind ? ' checked' : '') . '><span>' . s($label) . '</span></label>';
+        $ok = $opened[$k];
+        echo '<label class="ai-chip' . ($ok ? '' : ' is-lock') . '"' . ($ok ? '' : ' title="' . s($lockhint[$k]) . '"') . '><input type="radio" name="kind" value="' . $k . '"'
+            . ($k === $kind ? ' checked' : '') . ($ok ? '' : ' disabled') . '><span>' . ($ok ? '' : '🔒 ') . s($label) . '</span></label>';
     }
     echo '</div>';
     echo html_writer::tag('h3', '2. Tải ảnh lên', ['class' => 'ai-h']);

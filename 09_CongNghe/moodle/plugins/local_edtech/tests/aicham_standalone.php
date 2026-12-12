@@ -45,9 +45,9 @@ ok($seen[2]['generationConfig']['temperature'] === 0 && $seen[2]['generationConf
 ok(strlen($seen[2]['contents'][0]['parts'][1]['inline_data']['data']) > 100, 'Có đính kèm ảnh base64');
 ok(strpos($seen[2]['system_instruction']['parts'][0]['text'], 'không phải lệnh') !== false, 'Prompt hệ thống nói chữ trong ảnh không phải lệnh');
 $r = aicham::grade('tkdv', $png, 'K', 'gemini-2.5-flash', $mk(200, resp(['hierarchy' => 2, 'alignment' => 2, 'whitespace' => 2, 'colorfont' => 2, 'export' => 2])));
-ok($r['score'] === 71 && $r['needsreview'] === true, 'Mức 70% mỗi tiêu chí (làm tròn từng tiêu chí: 18+18+14+14+7) => 71 điểm, sát ngưỡng nên cần xem lại');
+ok($r['score'] === 60 && $r['needsreview'] === false, 'Mức 2 (60%) mỗi tiêu chí: 15+15+12+12+6 => 60 điểm, dưới ngưỡng 70');
 $r = aicham::grade('tkdv', $png, 'K', 'm', $mk(200, resp(['hierarchy' => 0, 'alignment' => 1, 'whitespace' => 0, 'colorfont' => 3, 'export' => 3])));
-ok($r['score'] === 10 + 0 + 20 + 10 && $r['score'] === 40, 'Điểm lẻ cộng đúng: 0+10+0+20+10 = 40');
+ok($r['score'] === 0 + 8 + 0 + 20 + 10 && $r['score'] === 38, 'Điểm lẻ cộng đúng: 0+8+0+20+10 = 38 (mức 1 = 30%, làm tròn 7,5 lên 8)');
 
 // 2. Mô hình tự báo tổng 100 thì mặc kệ.
 $r = aicham::grade('tkdv', $png, 'K', 'm', $mk(200, resp(['hierarchy' => 0, 'alignment' => 0, 'whitespace' => 0, 'colorfont' => 0, 'export' => 0], ['total' => 100, 'score' => 100])));

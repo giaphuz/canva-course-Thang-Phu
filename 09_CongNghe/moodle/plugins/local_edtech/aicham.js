@@ -9,7 +9,7 @@
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function err(m) { var e = $('ai-err'); e.hidden = !m; e.textContent = m || ''; }
-  function leftText() { $('ai-left').textContent = C.peruser > 0 ? 'Bạn còn ' + left + ' lượt trong 24 giờ.' : ''; }
+  function leftText() { $('ai-left').textContent = C.unlimited ? 'Quản trị viên: không giới hạn lượt.' : (C.peruser > 0 ? 'Bạn còn ' + left + ' lượt trong 24 giờ.' : ''); }
   function refresh() { $('ai-go').disabled = busy || !file || !$('ai-consent').checked || (C.peruser > 0 && left <= 0); }
 
   function pick(f) {
