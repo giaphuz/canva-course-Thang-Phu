@@ -109,7 +109,12 @@ if (optional_param('ajax', 0, PARAM_BOOL)) {
         try {
             $result = aicham::grade($kind, $bytes, (string) get_config('local_edtech', 'geminikey'), $model);
         } catch (\Throwable $e) {
-            $DB->delete_records('local_edtech_aicham', ['id' => $rec->id]); // Lỗi hệ thống không tính vào lượt của học viên.
+            if (!aicham::$answered) {
+                $DB->delete_records('local_edtech_aicham', ['id' => $rec->id]); // Chưa gọi được Gemini (mạng, quá tải): không tính lượt.
+            } else {
+                $rec->needsreview = 1; // Gemini đã trả lời nhưng kết quả hỏng: lượt vẫn tính để không bị lợi dụng gửi liên tục.
+                $DB->update_record('local_edtech_aicham', $rec);
+            }
             throw $e;
         }
         $rec->score = $result['score'];

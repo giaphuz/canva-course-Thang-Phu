@@ -71,8 +71,17 @@
 
   // ---- kết quả ----
   function verdict(s) { return s >= 85 ? 'Rất tốt' : s >= 70 ? 'Khá tốt, sửa thêm vài chỗ' : s >= 50 ? 'Cần sửa nhiều chỗ' : 'Cần làm lại phần lớn'; }
+  function notDesign(r, root) {
+    var card = el('div', 'ai-card ai-wait'); card.appendChild(el('h3', '', 'Ảnh này không giống một bài thiết kế'));
+    card.appendChild(el('p', 'edtech-muted', r.note || 'AI không thấy poster, slide hay infographic trong ảnh.'));
+    card.appendChild(el('p', '', 'Hãy mở bài làm trong Canva, chọn Chia sẻ, Tải xuống, định dạng PNG rồi tải ảnh đó lên. Lượt này vẫn được tính.'));
+    var again = el('button', 'ea-btn', 'Chọn ảnh khác'); again.type = 'button';
+    again.addEventListener('click', function () { root.hidden = true; form.hidden = false; });
+    card.appendChild(again); root.appendChild(card); root.hidden = false; root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
   function show(j) {
     var r = j.result, root = $('ai-res'); root.textContent = '';
+    if (r.isdesign === false) { return notDesign(r, root); }
     var wrap = el('div', 'ai-result'), pic = el('div', 'ai-pic'), stage = el('div', 'ai-stage'), img = el('img'); img.src = thumbUrl; img.alt = 'Bài của bạn kèm vùng AI đánh dấu';
     stage.appendChild(img); pic.appendChild(stage);
     var side = el('div', 'ai-side'), sc = el('div', 'ai-score'), ring = el('div', 'ai-ring'); ring.style.setProperty('--p', r.score);

@@ -49,6 +49,16 @@ ok($r['score'] === 60 && $r['needsreview'] === false, 'Mức 2 (60%) mỗi tiêu
 $r = aicham::grade('tkdv', $png, 'K', 'm', $mk(200, resp(['hierarchy' => 0, 'alignment' => 1, 'whitespace' => 0, 'colorfont' => 3, 'export' => 3])));
 ok($r['score'] === 0 + 8 + 0 + 20 + 10 && $r['score'] === 38, 'Điểm lẻ cộng đúng: 0+8+0+20+10 = 38 (mức 1 = 30%, làm tròn 7,5 lên 8)');
 
+// 1b. Ảnh linh tinh: mô hình báo is_design=false và không trả tiêu chí nào.
+$junk = json_encode(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(['is_design' => false, 'injection_suspected' => false, 'note' => 'Ảnh ruộng bậc thang.', 'criteria' => []])]]]]]]);
+$r = aicham::grade('tkdv', $png, 'K', 'm', $mk(200, $junk));
+ok($r['score'] === 0 && $r['isdesign'] === false && $r['needsreview'] === true && count($r['criteria']) === 5, 'Ảnh không phải thiết kế, không có tiêu chí: 0 điểm, không báo lỗi, cần xem lại');
+ok(aicham::$answered === true, 'Gemini đã trả lời thì đánh dấu lượt đã tốn hạn mức');
+$r = aicham::grade('tkdv', $png, 'K', 'm', $mk(200, resp(['hierarchy' => 3, 'alignment' => 3, 'whitespace' => 3, 'colorfont' => 3, 'export' => 3])));
+ok($r['score'] === 100 && $r['needsreview'] === true, 'Điểm tuyệt đối bị đánh dấu để người chấm xem lại');
+try { aicham::grade('tkdv', $png, 'K', 'm', $mk(500, 'x')); } catch (moodle_exception $e) { }
+ok(aicham::$answered === false, 'Lỗi mạng hoặc 5xx thì không tính là đã tốn hạn mức');
+
 // 2. Mô hình tự báo tổng 100 thì mặc kệ.
 $r = aicham::grade('tkdv', $png, 'K', 'm', $mk(200, resp(['hierarchy' => 0, 'alignment' => 0, 'whitespace' => 0, 'colorfont' => 0, 'export' => 0], ['total' => 100, 'score' => 100])));
 ok($r['score'] === 0, 'Bỏ qua tổng điểm mô hình tự báo');

@@ -24,6 +24,9 @@ namespace local_edtech\local;
  */
 class aicham {
     /** Các mức đạt mô hình được chọn; mức là chỉ số 0 đến 3. */
+    /** Đúng khi Gemini đã trả lời 2xx trong lần grade() gần nhất: lượt đó đã tốn hạn mức nên trang phải tính vào giới hạn dù kết quả đọc lỗi. */
+    public static $answered = false;
+
     const LEVELS = [0, 0.3, 0.6, 1.0];
     const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/';
     const MAXBYTES = 4 * 1024 * 1024;
@@ -160,6 +163,17 @@ class aicham {
         }
         $max = self::maxscore($rubric);
         $isdesign = !isset($r['is_design']) || $r['is_design'] !== false;
+        if (!$isdesign) {
+            // Ảnh linh tinh (phong cảnh, ảnh người, ảnh trắng...): không có gì để chấm, không đòi mô hình trả đủ tiêu chí.
+            $crit = [];
+            foreach ($rubric as $id => $def) {
+                $crit[] = ['id' => $id, 'name' => $def[0], 'max' => $def[1], 'level' => 0, 'points' => 0,
+                    'evidence' => 'Ảnh này không phải bài thiết kế nên chưa chấm được.',
+                    'suggestion' => 'Xuất bài làm từ Canva thành PNG (Chia sẻ, Tải xuống, PNG) rồi tải lên lại.', 'relearn' => $def[3], 'box' => null];
+            }
+            return ['score' => 0, 'raw' => 0, 'max' => $max, 'criteria' => $crit, 'needsreview' => true,
+                'reason' => 'Ảnh có vẻ không phải một bài thiết kế hoàn chỉnh', 'note' => trim((string) ($r['note'] ?? '')), 'isdesign' => false];
+        }
         $byid = [];
         foreach ($r['criteria'] as $c) {
             if (is_array($c) && isset($c['id'], $rubric[$c['id']]) && !isset($byid[$c['id']])) {
@@ -191,6 +205,9 @@ class aicham {
         }
         if (!empty($r['injection_suspected'])) {
             $reasons[] = 'Trong ảnh có chữ giống câu ra lệnh cho AI; AI đã bỏ qua';
+        }
+        if ($score >= 95) {
+            $reasons[] = 'Điểm rất cao: người chấm nên xem lại để chắc AI không bị đánh lừa hoặc chấm quá dễ';
         }
         if ($score >= 65 && $score <= 75) {
             $reasons[] = 'Điểm sát ngưỡng 70, cần người chấm xem lại';
@@ -259,6 +276,7 @@ class aicham {
         if (!preg_match('/^[a-z0-9.\-]+$/', $model)) {
             throw new \moodle_exception('Tên mô hình trong cài đặt không hợp lệ.', 'local_edtech');
         }
+        self::$answered = false;
         $mime = self::validate_image($imagebytes);
         $json = json_encode(self::build_request($kind, $imagebytes, $mime), JSON_UNESCAPED_UNICODE);
         $url = self::ENDPOINT . $model . ':generateContent';
@@ -273,6 +291,7 @@ class aicham {
         if ($http < 200 || $http >= 300) {
             throw new \moodle_exception('Gemini đang gặp lỗi (mã ' . $http . '). Hãy thử lại sau.', 'local_edtech');
         }
+        self::$answered = true;
         return self::parse_response($kind, $body);
     }
 
