@@ -1,5 +1,5 @@
 /* Trang AI nhận xét bài nộp: dùng bảng màu và nút của giao diện học viên (--a-*, .ea-btn). */
-.ai-page { max-width: 980px; }
+.ai-page { max-width: 1180px; }
 .ai-card { background: var(--a-card); border-radius: 20px; padding: 22px 24px; margin: 16px 0; box-shadow: 0 1px 0 var(--a-line), var(--a-shadow); }
 .ai-h { font-size: 1.05rem; font-weight: 900; margin: 0 0 10px; color: var(--a-ink); }
 .ai-h:not(:first-child) { margin-top: 22px; }
@@ -33,7 +33,7 @@
 .ai-bar i { display: block; height: 100%; width: 4%; background: linear-gradient(90deg, var(--a-cyan), var(--a-blue)); border-radius: 6px; transition: width .6s ease; }
 @media (prefers-reduced-motion: reduce) { .ai-spin { animation-duration: 3s; } .ai-bar i { transition: none; } }
 /* kết quả */
-.ai-result { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; align-items: start; }
+.ai-result { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 20px; align-items: start; }
 .ai-pic { position: sticky; top: 12px; background: var(--a-card); border-radius: 20px; padding: 12px; box-shadow: 0 1px 0 var(--a-line), var(--a-shadow); }
 .ai-stage { position: relative; line-height: 0; border-radius: 12px; overflow: hidden; }
 .ai-stage img { width: 100%; height: auto; display: block; }
@@ -65,3 +65,23 @@
 
 .ai-chip.is-lock { cursor: not-allowed; opacity: .55; }
 .ai-chip.is-lock span { background: var(--a-soft); }
+
+.ai-zoom { display: block; width: 100%; margin: 0 0 10px; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--a-soft); color: var(--a-blue); font: 800 .95rem var(--a-font); cursor: pointer; }
+.ai-zoom:hover { background: var(--a-line); }
+.ai-noscroll { overflow: hidden; }
+.ai-modal { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; background: rgba(10, 12, 40, .92); color: #fff; font-family: var(--a-font); }
+.ai-modal__bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; }
+.ai-modal__t { flex: 1; font-weight: 800; }
+.ai-mbtn { border: 0; border-radius: 10px; padding: 8px 14px; background: rgba(255,255,255,.16); color: #fff; font: 800 .9rem var(--a-font); cursor: pointer; }
+.ai-mbtn:hover { background: rgba(255,255,255,.28); }
+.ai-mbtn--x { background: var(--a-cyan); color: #0b2a5b; }
+.ai-modal__scroll { flex: 1; overflow: auto; display: flex; padding: 8px 16px; }
+.ai-stage--big { display: inline-block; margin: auto; line-height: 0; overflow: visible; border-radius: 6px; background: #fff; }
+.ai-stage--big img { width: auto; height: auto; max-width: 96vw; max-height: calc(100vh - 230px); }
+.ai-modal.is-full .ai-stage--big { margin: 0; }
+.ai-modal.is-full .ai-stage--big img { max-width: none; max-height: none; }
+.ai-modal .ai-box:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.ai-modal__cap { min-height: 96px; max-height: 32vh; overflow: auto; padding: 12px 20px 16px; background: var(--a-card); color: var(--a-ink); line-height: 1.45; }
+.ai-modal__cap p { margin: 4px 0 0; font-size: .95rem; color: var(--a-ink2); }
+.ai-modal__cap p b { color: var(--a-ink); }
+.ai-cap__h { display: flex; align-items: center; gap: 10px; }
