@@ -35,7 +35,7 @@ if ($hassiteconfig) {
     $settings->add(new admin_setting_configpasswordunmask('local_edtech/geminikey', 'Khoá API Gemini',
         'Tạo tại Google AI Studio (aistudio.google.com, mục Get API key). Lưu trong cơ sở dữ liệu Moodle.', ''));
     $settings->add(new admin_setting_configtext('local_edtech/geminimodel', 'Tên mô hình Gemini',
-        'Mặc định gemini-2.5-flash. Tên mô hình và hạn mức miễn phí do Google thay đổi; nếu báo lỗi, xem danh sách mô hình hiện hành trong AI Studio.', 'gemini-2.5-flash', PARAM_ALPHANUMEXT));
+        'Mặc định gemini-3.8-flash. Tên mô hình và hạn mức miễn phí do Google thay đổi; nếu báo lỗi, xem danh sách mô hình hiện hành trong AI Studio.', 'gemini-3.8-flash', PARAM_ALPHANUMEXT));
     $settings->add(new admin_setting_configtext('local_edtech/aiperuser', 'Số lần AI chấm tối đa mỗi học viên mỗi 24 giờ', '', 3, PARAM_INT));
     $settings->add(new admin_setting_configtext('local_edtech/aiperday', 'Tổng số lần AI chấm tối đa mỗi 24 giờ (cả khoá)',
         'Đặt thấp hơn hạn mức miễn phí của khoá để không hết hạn mức giữa chừng. 0 là không giới hạn.', 50, PARAM_INT));

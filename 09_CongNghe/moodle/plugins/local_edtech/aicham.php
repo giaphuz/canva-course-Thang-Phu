@@ -32,25 +32,38 @@ if (!is_enrolled($context, $USER, '', true) && !has_capability('local/edtech:vie
 
 $PAGE->set_url(new moodle_url('/local/edtech/aicham.php'));
 $PAGE->set_context($context);
-$PAGE->set_pagelayout('standard');
+$PAGE->set_pagelayout('incourse');
+$PAGE->set_course(get_course($courseid));
 $PAGE->set_title('AI nhận xét bài nộp');
-$PAGE->set_heading('AI nhận xét bài nộp');
+$PAGE->set_heading(format_string(get_course($courseid)->fullname));
 
 $enabled = (bool) get_config('local_edtech', 'aienabled') && (string) get_config('local_edtech', 'geminikey') !== '';
 $kinds = aicham::kinds();
-$result = null;
-$error = '';
-$kind = optional_param('kind', 'module', PARAM_ALPHA);
+$kindshort = ['tkdv' => 'Poster Module 0', 'module' => 'Sản phẩm Module 1 đến 3', 'final' => 'Infographic cuối khoá'];
+$kind = optional_param('kind', 'tkdv', PARAM_ALPHA);
+if (!isset($kinds[$kind])) {
+    $kind = 'tkdv';
+}
+$peruser = (int) get_config('local_edtech', 'aiperuser');
+$left = max(0, $peruser - aicham::count_recent((int) $USER->id));
+/** Bỏ tiền tố "local_edtech/" mà Moodle tự ghép vào thông báo lỗi. */
+$clean = fn(string $m): string => preg_replace('~^local_edtech/~', '', $m);
 
-if ($enabled && data_submitted() && confirm_sesskey()) {
+// ---- Chấm bài (trả JSON cho trình duyệt; trang không tải lại nên có trạng thái chờ) ----
+if (optional_param('ajax', 0, PARAM_BOOL)) {
+    $out = function (array $a): void {
+        @header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($a, JSON_UNESCAPED_UNICODE);
+        exit;
+    };
     try {
-        if (!isset($kinds[$kind])) {
-            throw new \moodle_exception('Loại bài không hợp lệ.', 'local_edtech');
+        if (!$enabled) {
+            throw new \moodle_exception('Tính năng AI nhận xét chưa được bật.', 'local_edtech');
         }
+        require_sesskey();
         if (!optional_param('consent', 0, PARAM_BOOL)) {
             throw new \moodle_exception('Bạn cần tích ô đồng ý gửi ảnh tới Google Gemini.', 'local_edtech');
         }
-        $peruser = (int) get_config('local_edtech', 'aiperuser');
         $perday = (int) get_config('local_edtech', 'aiperday');
         if ($peruser > 0 && aicham::count_recent((int) $USER->id) >= $peruser) {
             throw new \moodle_exception('Bạn đã dùng hết ' . $peruser . ' lượt nhận xét trong 24 giờ. Hãy sửa bài rồi thử lại vào ngày mai, hoặc nhờ giáo viên chấm.', 'local_edtech');
@@ -63,8 +76,8 @@ if ($enabled && data_submitted() && confirm_sesskey()) {
             throw new \moodle_exception('Chưa chọn ảnh, hoặc ảnh tải lên không thành công (tối đa 4 MB).', 'local_edtech');
         }
         $bytes = file_get_contents($path);
-        $model = (string) (get_config('local_edtech', 'geminimodel') ?: 'gemini-2.5-flash');
-        // Ghi trước một dòng giữ chỗ để hai lần gửi đồng thời không vượt giới hạn; cập nhật sau khi có kết quả.
+        $model = (string) (get_config('local_edtech', 'geminimodel') ?: 'gemini-3.8-flash');
+        // Giữ chỗ trước để hai lần gửi đồng thời không vượt giới hạn; cập nhật sau khi có kết quả.
         $rec = (object) ['userid' => $USER->id, 'kind' => $kind, 'score' => 0, 'needsreview' => 1, 'model' => $model,
             'result' => null, 'timecreated' => time()];
         $rec->id = $DB->insert_record('local_edtech_aicham', $rec);
@@ -78,64 +91,59 @@ if ($enabled && data_submitted() && confirm_sesskey()) {
         $rec->needsreview = (int) $result['needsreview'];
         $rec->result = json_encode($result, JSON_UNESCAPED_UNICODE);
         $DB->update_record('local_edtech_aicham', $rec);
-    } catch (\moodle_exception $e) {
-        $error = $e->getMessage();
+        $out(['ok' => true, 'result' => $result, 'kind' => $kindshort[$kind] ?? $kind,
+            'left' => max(0, $peruser - aicham::count_recent((int) $USER->id))]);
+    } catch (\Throwable $e) {
+        $out(['ok' => false, 'error' => $clean($e->getMessage())]);
     }
 }
 
+$PAGE->requires->css(new moodle_url('/local/edtech/aicham.css', ['v' => @filemtime(__DIR__ . '/aicham.css')]));
 echo $OUTPUT->header();
-echo html_writer::tag('p', 'Nộp ảnh bài làm của bạn (xuất từ Canva) để AI nhận xét theo bảng tiêu chí, trước khi nộp cho giáo viên. '
-    . 'Đây chỉ là <b>gợi ý để bạn tự sửa</b>: điểm AI không thay điểm của người chấm và không vào sổ điểm.');
+echo html_writer::start_div('edtech-page ai-page');
+echo html_writer::tag('h2', 'AI nhận xét bài nộp');
+echo html_writer::tag('p', 'Tải ảnh bài làm xuất từ Canva, AI nhận xét theo bảng tiêu chí và chỉ ra chỗ cần sửa ngay trên ảnh. '
+    . 'Đây chỉ là gợi ý để bạn tự sửa: điểm AI không thay điểm của người chấm và không vào sổ điểm.', ['class' => 'edtech-muted']);
 
 if (!$enabled) {
     echo $OUTPUT->notification('Tính năng AI nhận xét chưa được bật. Hãy nhờ quản trị viên bật trong Quản trị › Plugin › Khoá Canva.', 'info');
-    echo $OUTPUT->footer();
-    exit;
-}
-if ($error !== '') {
-    echo $OUTPUT->notification(s($error), 'error');
-}
+} else {
+    $cfg = ['url' => $PAGE->url->out(false), 'sesskey' => sesskey(), 'left' => $left, 'peruser' => $peruser];
+    echo html_writer::start_tag('form', ['id' => 'ai-form', 'class' => 'ai-card', 'method' => 'post', 'enctype' => 'multipart/form-data',
+        'novalidate' => 'novalidate']);
+    echo html_writer::tag('h3', '1. Chọn loại bài', ['class' => 'ai-h']);
+    echo '<div class="ai-kinds" role="radiogroup">';
+    foreach ($kindshort as $k => $label) {
+        echo '<label class="ai-chip"><input type="radio" name="kind" value="' . $k . '"' . ($k === $kind ? ' checked' : '') . '><span>' . s($label) . '</span></label>';
+    }
+    echo '</div>';
+    echo html_writer::tag('h3', '2. Tải ảnh lên', ['class' => 'ai-h']);
+    echo '<label class="ai-drop" id="ai-drop" for="ai-file"><input type="file" id="ai-file" accept="image/png,image/jpeg,image/webp">'
+        . '<span class="ai-drop__empty"><b>Bấm để chọn ảnh</b> hoặc kéo thả vào đây<small>PNG, JPG hoặc WebP, tối đa 4 MB, cạnh ngắn từ 400px</small></span>'
+        . '<img id="ai-thumb" alt="Ảnh bạn đã chọn" hidden></label>';
+    echo '<label class="ai-consent"><input type="checkbox" id="ai-consent"> <span>Tôi hiểu ảnh này sẽ được gửi tới Google Gemini (gói miễn phí). '
+        . 'Google có thể dùng nội dung gửi qua gói này để cải thiện sản phẩm. Tôi không gửi ảnh có thông tin cá nhân hay bí mật (tên, email, số điện thoại, CCCD).</span></label>';
+    echo '<div class="ai-actions"><button type="submit" class="ea-btn" id="ai-go" disabled>Nhờ AI nhận xét</button>'
+        . '<span class="ai-left" id="ai-left"></span></div>';
+    echo '<p class="ai-err" id="ai-err" role="alert" hidden></p>';
+    echo html_writer::end_tag('form');
 
-if ($result) {
-    $title = 'Điểm tham khảo: ' . $result['score'] . '/100 · ' . s($kinds[$kind]);
-    echo html_writer::tag('h3', $title);
-    if ($result['needsreview']) {
-        echo $OUTPUT->notification('Cần người chấm xem lại: ' . s($result['reason']) . '.', 'warning');
-    }
-    if ($result['note'] !== '') {
-        echo html_writer::tag('p', s($result['note']));
-    }
-    $table = new html_table();
-    $table->head = ['Tiêu chí', 'Điểm', 'AI thấy gì', 'Nên sửa'];
-    foreach ($result['criteria'] as $c) {
-        $learn = ($c['level'] < 3 && $c['relearn']) ? html_writer::tag('small', ' (ôn lại: ' . s($c['relearn']) . ')', ['class' => 'text-muted']) : '';
-        $table->data[] = [s($c['name']), $c['points'] . '/' . $c['max'], s($c['evidence']), s($c['suggestion']) . $learn];
-    }
-    echo html_writer::table($table);
-    echo html_writer::tag('p', 'AI có thể nhận xét sai. Hãy xem như ý kiến của một người bạn nhìn thoáng qua, và đối chiếu với bảng tiêu chí và bài giảng.',
-        ['class' => 'text-muted']);
-    echo html_writer::tag('hr', '');
+    echo '<section class="ai-card ai-wait" id="ai-wait" hidden aria-live="polite"><div class="ai-spin" aria-hidden="true"></div>'
+        . '<h3 id="ai-wait-t">Đang gửi ảnh…</h3><p class="edtech-muted" id="ai-wait-s">AI đang xem bài của bạn. Việc này có thể mất vài chục giây, bạn cứ để trang mở.</p>'
+        . '<div class="ai-bar"><i id="ai-bar-i"></i></div><small class="edtech-muted" id="ai-wait-time"></small></section>';
+    echo '<section id="ai-res" hidden></section>';
+    echo '<noscript><p class="ai-err">Trang này cần bật JavaScript.</p></noscript>';
+    echo html_writer::tag('p', 'AI có thể nhận xét sai. Hãy xem như ý kiến của một người bạn nhìn thoáng qua và đối chiếu với bảng tiêu chí của bài.',
+        ['class' => 'edtech-muted ai-foot']);
+    $PAGE->requires->js(new moodle_url('/local/edtech/aicham.js', ['v' => @filemtime(__DIR__ . '/aicham.js')]));
+    echo html_writer::tag('script', 'window.AICHAM=' . json_encode($cfg) . ';');
 }
-
-$left = max(0, (int) get_config('local_edtech', 'aiperuser') - aicham::count_recent((int) $USER->id));
-echo html_writer::start_tag('form', ['method' => 'post', 'enctype' => 'multipart/form-data', 'action' => $PAGE->url->out(false)]);
-echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
-echo html_writer::div(html_writer::tag('label', 'Loại bài', ['for' => 'kind']) . ' ' .
-    html_writer::select($kinds, 'kind', $kind, false, ['id' => 'kind']), 'mb-3');
-echo html_writer::div(html_writer::tag('label', 'Ảnh PNG, JPG hoặc WebP, tối đa 4 MB, cạnh ngắn từ 400px', ['for' => 'image']) . '<br>' .
-    html_writer::empty_tag('input', ['type' => 'file', 'name' => 'image', 'id' => 'image', 'accept' => 'image/png,image/jpeg,image/webp', 'required' => 'required']), 'mb-3');
-echo html_writer::div(html_writer::empty_tag('input', ['type' => 'checkbox', 'name' => 'consent', 'value' => 1, 'id' => 'consent', 'required' => 'required']) . ' ' .
-    html_writer::tag('label', 'Tôi hiểu ảnh này sẽ được gửi tới Google Gemini (gói miễn phí). Google có thể dùng nội dung gửi qua gói này để cải thiện sản phẩm và có thể có người đọc duyệt. '
-    . 'Tôi không gửi ảnh có thông tin cá nhân hay bí mật (tên, email, số điện thoại, CCCD).', ['for' => 'consent']), 'mb-3');
-echo html_writer::tag('p', 'Bạn còn ' . $left . ' lượt trong 24 giờ.', ['class' => 'text-muted']);
-echo html_writer::empty_tag('input', ['type' => 'submit', 'class' => 'btn btn-primary', 'value' => 'Nhờ AI nhận xét']);
-echo html_writer::end_tag('form');
 
 // Giáo viên: các bài AI đánh dấu cần xem lại.
 if (has_capability('local/edtech:viewallboards', $context)) {
     $rows = $DB->get_records_sql('SELECT a.*, u.firstname, u.lastname FROM {local_edtech_aicham} a JOIN {user} u ON u.id = a.userid
         WHERE a.result IS NOT NULL ORDER BY a.timecreated DESC', [], 0, 30);
-    echo html_writer::tag('h3', 'Lượt chấm gần đây (giáo viên xem)', ['class' => 'mt-4']);
+    echo html_writer::tag('h3', 'Lượt chấm gần đây (giáo viên xem)', ['class' => 'ai-h mt-4']);
     $t = new html_table();
     $t->head = ['Thời gian', 'Học viên', 'Loại bài', 'Điểm AI (tham khảo)', 'Xem lại?'];
     foreach ($rows as $r) {
@@ -144,4 +152,5 @@ if (has_capability('local/edtech:viewallboards', $context)) {
     }
     echo $rows ? html_writer::table($t) : html_writer::tag('p', 'Chưa có lượt nào.');
 }
+echo html_writer::end_div();
 echo $OUTPUT->footer();

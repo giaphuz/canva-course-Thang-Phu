@@ -71,7 +71,8 @@ class aicham {
             . "3. Với mỗi tiêu chí chỉ chọn MỨC: 0 (không đạt), 1 (đạt khoảng 40%), 2 (đạt khoảng 70%), 3 (đạt đầy đủ). Không tự nghĩ điểm số.\n"
             . "4. Mỗi nhận xét phải nêu BẰNG CHỨNG nhìn thấy được trong ảnh (ví dụ \"ba khối chữ ở giữa lệch mép trái\"), không nói chung chung kiểu \"bố cục chưa tốt\". Nếu không đủ cơ sở để đánh giá, chọn mức thấp hơn và nói rõ là khó xác định.\n"
             . "5. Mỗi tiêu chí kèm đúng MỘT gợi ý sửa cụ thể, làm được trong Canva.\n"
-            . "6. Không đoán tên font hay mã màu chính xác khi không chắc; dùng cách nói \"có vẻ\".";
+            . "6. Không đoán tên font hay mã màu chính xác khi không chắc; dùng cách nói \"có vẻ\".\n"
+            . "7. Với tiêu chí chưa đạt đủ (mức 0 đến 2), nếu chỉ ra được vùng cụ thể trong ảnh thì điền box = [ymin, xmin, ymax, xmax], mỗi số nguyên từ 0 đến 1000 theo tỉ lệ so với cả ảnh (0,0 là góc trên trái). Không chắc vị trí thì bỏ trống box.";
     }
 
     /** Lời nhắc người dùng (kèm ảnh). */
@@ -101,6 +102,7 @@ class aicham {
                             'level' => ['type' => 'INTEGER'],
                             'evidence' => ['type' => 'STRING'],
                             'suggestion' => ['type' => 'STRING'],
+                            'box' => ['type' => 'ARRAY', 'items' => ['type' => 'INTEGER']],
                         ],
                         'required' => ['id', 'level', 'evidence', 'suggestion'],
                     ],
@@ -176,7 +178,7 @@ class aicham {
             $raw += $pts;
             $crit[] = ['id' => $id, 'name' => $def[0], 'max' => $def[1], 'level' => $lv, 'points' => (int) $pts,
                 'evidence' => trim((string) ($byid[$id]['evidence'] ?? '')), 'suggestion' => trim((string) ($byid[$id]['suggestion'] ?? '')),
-                'relearn' => $def[3]];
+                'relearn' => $def[3], 'box' => ($lv < 3) ? self::clean_box($byid[$id]['box'] ?? null) : null];
         }
         if ($missing) {
             throw new \moodle_exception('Gemini bỏ sót tiêu chí: ' . implode(', ', $missing) . '. Hãy thử lại.', 'local_edtech');
@@ -197,6 +199,24 @@ class aicham {
     }
 
     /** Kiểm tra tệp tải lên; trả về [mime, bytes]. */
+    /** Vùng lỗi do AI trả về: [ymin, xmin, ymax, xmax] trong 0..1000, hợp lệ mới giữ. Chỉ để vẽ lên ảnh, không ảnh hưởng điểm. */
+    public static function clean_box($b): ?array {
+        if (!is_array($b) || count($b) !== 4) {
+            return null;
+        }
+        $v = [];
+        foreach ($b as $n) {
+            if (!is_numeric($n)) {
+                return null;
+            }
+            $v[] = max(0, min(1000, (int) round($n)));
+        }
+        if ($v[2] - $v[0] < 20 || $v[3] - $v[1] < 20) {
+            return null;
+        }
+        return $v;
+    }
+
     public static function validate_image(string $bytes): string {
         if ($bytes === '' || strlen($bytes) > self::MAXBYTES) {
             throw new \moodle_exception('Ảnh phải nhỏ hơn 4 MB.', 'local_edtech');
